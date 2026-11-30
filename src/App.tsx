@@ -5,10 +5,11 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, PlayerInput, SkillTables } from "./lib/engine";
 import { deckPlayerResults, flagDefaults, migrateSkillName } from "./lib/engine";
 import type { Deck } from "./lib/deck";
-import { DEFAULT_CHEM, LINEUP, YEAR_ANCHOR, blankPlayer, newId, normalizeDeck, normalizeRoster, resizeBullpen } from "./lib/deck";
+import { DEFAULT_CHEM, LINEUP, YEAR_ANCHOR, blankPlayer, isDeck, newId, normalizeDeck, normalizeRoster, resizeBullpen } from "./lib/deck";
 import { DEFAULT_TACTICS, ROLE_LIMITS, bullpenCounts, bullpenRole } from "./lib/bullpen";
 import type { BullpenRole } from "./lib/bullpen";
 import { BullpenControls } from "./components/BullpenControls";
+import developmentDeck from "./data/developmentDeck.json";
 import { readStoredDecks } from "./lib/deckStorage";
 import { applyDeckUpdate } from "./lib/playerUpdates";
 import { selectDeckScoreSide, type DeckScoreRegion, type DeckScoreSide } from "./lib/deckScoreTargets";
@@ -63,6 +64,8 @@ function blankDeck(name: string, legacyDefaults = false): Deck {
 
 function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null } {
   let recovery: string | null = null;
+  let decks: Deck[] = [];
+  let activeId: string | undefined;
   try {
     recovery = localStorage.getItem(RECOVERY_KEY);
     const raw = localStorage.getItem(DECKS_KEY);
@@ -71,16 +74,26 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
     if (source) {
       const restored = readStoredDecks(source, raw === null);
       if (restored.damaged) recovery = source;
-      if (restored.decks.length) {
-        const activeId = restored.decks.some(d => d.id === restored.activeId) ? restored.activeId! : restored.decks[0].id;
-        return { decks: restored.decks, activeId, recovery };
-      }
+      decks = restored.decks;
+      activeId = restored.activeId;
     }
   } catch {
-    // 저장소 접근 실패 시에도 빈 덱으로 화면은 열 수 있다.
+    // 저장소를 읽지 못해도 기본 덱으로 시작한다.
   }
-  const d = blankDeck("");
-  return { decks: [d], activeId: d.id, recovery };
+  let active = decks.find(d => d.id === activeId);
+  if (import.meta.env.DEV || import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1") {
+    if (active?.name !== developmentDeck.name) active = decks.find(d => d.name === developmentDeck.name);
+    if (!active && isDeck(developmentDeck)) {
+      active = normalizeDeck(developmentDeck);
+      decks.push(active);
+    }
+  }
+  active ??= decks[0];
+  if (!active) {
+    active = blankDeck("");
+    decks.push(active);
+  }
+  return { decks, activeId: active.id, recovery };
 }
 
 function migrateTables(t: SkillTables): SkillTables {
