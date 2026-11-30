@@ -126,6 +126,7 @@
 .editor-matchup .editor-live-bars h3 {font-size:.9rem;color:var(--muted);padding-bottom:.55rem}
 .stat-contributions {display:flex;flex-wrap:wrap;gap:.3rem .85rem;padding:0;margin:0;list-style:none;font-size:.83rem;line-height:1.5;color:var(--chart-label)}
 .stat-contributions li {display:inline-flex;align-items:center;gap:.3rem}
+.stat-contributions i {width:.55rem;height:.55rem;border-radius:2px;flex:none}
 .stat-contributions b {color:var(--text);font-variant-numeric:tabular-nums}
 .skill-gain {background:var(--own-bar)}
 .skill-loss {background:var(--opponent-bar)}

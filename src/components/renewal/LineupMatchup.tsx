@@ -3,17 +3,27 @@ import type { Kind, PlayerInput, PlayerResult } from "../../lib/engine";
 import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
 import { effectSourceLabel } from "../../lib/skillEffects";
 import { statBar, partNames, type PartKey } from "../../lib/statChart";
-import { StatBars, chartScale, type ChartView } from "./StatBars";
+import { StatBars, chartScale, type EditorChartView } from "./StatBars";
 import "./styles/lineup-matchup.css";
 
+const editorViewKey = "rivals.editor.chartView";
 const kinds = ["batter", "pitcher"] as const;
 const roleName = {batter: "타자", pitcher: "투수"};
 export function LineupMatchup({players, results, back, editing, growthInputs, children}: {
   players: PlayerInput[]; results: PlayerResult[]; back?: () => void; editing?: PlayerInput;
   growthInputs?: (index: number) => ReactNode; children?: ReactNode;
 }) {
-  const [comparisonView, setView] = useState<ChartView>("skills");
-  const view = editing ? "combined" : comparisonView;
+  const [comparisonView, setView] = useState<"skills" | "growth">("skills");
+  const [editorView, setEditorView] = useState<EditorChartView>(() => {
+    try { return localStorage.getItem(editorViewKey) === "detailed" ? "detailed" : "combined"; }
+    catch { return "combined"; }
+  });
+  function selectEditorView(next: EditorChartView) {
+    setEditorView(next);
+    try { localStorage.setItem(editorViewKey, next); }
+    catch { /* The current editor still works if browser storage is unavailable. */ }
+  }
+  const view = editing ? editorView : comparisonView;
   const [picked, setPicked] = useState<Partial<Record<Kind, number>>>({});
   const [situation, setSituation] = useState(initialSituation);
   const [additional, setAdditional] = useState<Record<number, ExtraStats[Kind]>>({});
@@ -68,6 +78,10 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
   }
   return <section className={editing ? "lineup-matchup editor-matchup" : "panel lineup-matchup"} aria-label={editing ? "능력치 변화 그래프" : "타자 VS 투수"}>
     <header>{editing ? <h3>능력치 구성</h3> : <div><h2>타자 VS 투수</h2><p>선수 한 명을 고르면 내 스킬 가산과 상대에게 주는 감소량을 볼 수 있습니다.</p></div>}
+      {editing && <div className="stat-view-switch" role="group" aria-label="능력치 그래프 보기">
+        <button type="button" aria-pressed={editorView === "combined"} onClick={() => selectEditorView("combined")}>스킬 증감</button>
+        <button type="button" aria-pressed={editorView === "detailed"} onClick={() => selectEditorView("detailed")}>육성 상세</button>
+      </div>}
       {back && <button onClick={back}>라인업 보기</button>}</header>
     {editing && <div className="match-results editor-live-bars">{renderResult(editing.kind)}</div>}
     {children}

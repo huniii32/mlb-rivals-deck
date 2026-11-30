@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from "react";
 import { partNames, type StatBar, type StatPart } from "../../lib/statChart";
 
-export type ChartView = "skills" | "growth" | "combined";
+export type EditorChartView = "combined" | "detailed";
+export type ChartView = "skills" | "growth" | EditorChartView;
 const fmt = (n: number) => Number(n.toFixed(2)).toLocaleString("ko-KR");
 const signed = (n: number) => n > 0 ? "+" + fmt(n) : fmt(n);
 const skillPart = (part: StatPart) => part.key === "own" || part.key === "opponent";
 
-const inView = (part: StatPart, view: ChartView) => skillPart(part) === (view === "skills");
+const inView = (part: StatPart, view: ChartView) => view === "detailed" || skillPart(part) === (view === "skills");
 
 export function chartScale(rows: StatBar[], view: ChartView) {
   if (view === "combined") {
@@ -81,7 +82,7 @@ export function StatBars({rows, low, high, role, input, view, paired, growthInpu
           <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
           <div className="stat-outcome">
             {skills && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
-            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : view === "combined" ? "적용 후" : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
+            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : view === "growth" ? "육성 합계" : "적용 후"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
           </div>
         </div>
         {!r.tracked && <label className="stat-baseline-input">기준값
@@ -100,6 +101,8 @@ export function StatBars({rows, low, high, role, input, view, paired, growthInpu
           <li>기준 <b>{r.base === undefined ? "미입력" : fmt(r.base)}</b></li>
           <li>내 스킬 <b data-change={Math.sign(r.own)}>{signed(r.own)}</b></li>
           {paired && <li>상대 스킬 <b data-change={Math.sign(r.opponent)}>{signed(r.opponent)}</b></li>}
+        </ul> : view === "detailed" ? <ul className="stat-contributions" aria-label={r.stat + " 구성"}>
+          {parts.map(p => <li key={p.key}><i aria-hidden="true" className={"part-" + p.key}/>{partNames[p.key]} <b>{p.key === "base" || p.key === "manual" ? fmt(p.value) : signed(p.value)}</b></li>)}
         </ul> : parts.length > 0 && <details className="growth-breakdown"><summary>{r.stat} 구성 수치</summary>
           <dl>{parts.map(p => <div key={p.key}><dt><i className={'part-'+p.key}/>{partNames[p.key]}</dt>
             <dd>{p.key==="base" || p.key==="manual" ? fmt(p.value) : signed(p.value)}</dd></div>)}</dl>
