@@ -56,3 +56,17 @@ const [soloPitchResult] = deckPlayerResults({players:[pitcher],chem:DEFAULT_CHEM
 const unknownBatter = calculateMatchup(undefined,{player:pitcher,result:soloPitchResult},[pitcher],initialSituation,{batter:{},pitcher:{}});
 assert.ok(unknownBatter.totals.batter.every(row=>row.base === undefined && row.opponent === -11));
 assert.deepEqual(unknownBatter.conditionalReductions.map(r=>[r.stats,r.delta,r.unknown]),[[["파워","정확","선구"],-10,true]]);
+
+// A lone HOF batter can edit growth and toggle the batted ball without an opposing baseline.
+batter.skills = ["[S0] 하드히터 (-)", "[S0] 자유 스윙", "[S0] 스피드&컨택", ""];
+batter.order = 2;
+const [ruthResult] = deckPlayerResults({players:[batter],chem:DEFAULT_CHEM,flags:{},yearInputs:{}},{overrides:{},customs:[]});
+const ruth = (s: Partial<Situation>) => calculateMatchup({player:batter,result:ruthResult},undefined,[batter],{...initialSituation,...s},{batter:{},pitcher:{}});
+assert.deepEqual(ruth({}).totals.pitcher.map(row => row.opponent), [-11,-11,-6,-3,0,0]);
+assert.equal(ruth({}).totals.batter[0].own, 11 + 2 * (ruthResult.final[1] * .02));
+assert.equal(ruth({zone:"inside",direction:"pull"}).totals.batter[0].own - ruth({}).totals.batter[0].own, 15);
+assert.equal(ruth({runners:true}).totals.pitcher[0].opponent, -8);
+assert.ok(ruth({}).totals.pitcher.every(row => row.base === undefined));
+batter.skills = ["[S1] 빌드업","","",""];
+assert.equal(ruth({appearance:5}).totals.batter[0].own,10);
+assert.equal(ruth({appearance:8}).totals.batter[0].own,0);

@@ -80,7 +80,7 @@ export function RenewalPlayerEditor({
   function statRow(label: string, field: StatField) {
     return (
       <div className="stat-input-row" key={field}>
-        <span>{label}</span>
+        <span>{["base","train","spec"].includes(field) && <i className={"input-stat-key part-"+field} aria-hidden="true"/>}{label}</span>
         {stats.map((stat, i) =>
           numberInput(
             `${stat} ${label}`,
@@ -263,7 +263,7 @@ export function RenewalPlayerEditor({
           기본·훈련·특훈 수치를 입력하세요. 훈련재분배 후에는 훈련 수치만 바꾸면
           됩니다.
         </p>
-        <div className="editor-stat-layout"><div className="stat-inputs">
+        <div className="editor-stat-layout"><div className="stat-inputs"><div className="primary-stat-inputs">
           <div className="stat-input-row stat-head">
             <span>항목</span>
             {stats.map((stat) => (
@@ -273,6 +273,7 @@ export function RenewalPlayerEditor({
           {statRow("기본", "base")}
           {statRow("훈련", "train")}
           {statRow("특훈", "spec")}
+          </div><div className="additional-stat-inputs">
           <details className="stat-more">
             <summary>
               추가 능력치 · 시너지 · 라커룸{black ? " · 블랙 보너스" : ""}
@@ -355,7 +356,7 @@ export function RenewalPlayerEditor({
               </strong>
             ))}
           </div>
-        </div>
+        </div></div>
           <LineupMatchup key={p.excelRow} players={players} results={results} editing={p}/>
         </div>
       </section>

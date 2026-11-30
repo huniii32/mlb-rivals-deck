@@ -121,3 +121,19 @@
 .outgoing-bar {display:flex;justify-content:flex-end;background:var(--soft);height:.55rem;border-radius:4px;overflow:hidden}
 .outgoing-bar i {background:var(--opponent-bar)}
 .outgoing-reductions p {margin:.5rem 0 0;font-size:.88rem}
+
+.editor-live-bars .stat-ruler {height:.95rem;margin:.4rem 0 .55rem}
+.editor-live-bars .ruler-segment + .ruler-segment {box-shadow:inset 1px 0 var(--paper)}
+.editor-matchup .editor-live-bars {margin:.45rem 0}
+.editor-matchup .editor-live-bars > section {border:0;padding:0}
+.editor-matchup .editor-live-bars h3 {font-size:.9rem;color:var(--muted);padding-bottom:.55rem}
+.stat-contributions {display:flex;flex-wrap:wrap;gap:.3rem .85rem;padding:0;margin:0;list-style:none;font-size:.83rem;line-height:1.5;color:var(--chart-label)}
+.stat-contributions li {display:inline-flex;align-items:center;gap:.3rem}
+.stat-contributions b {color:var(--text);font-variant-numeric:tabular-nums}
+.stat-contributions i,.input-stat-key {display:inline-block;width:.6rem;height:.6rem;border-radius:2px;flex:none}
+.input-stat-key {margin-inline-end:.35rem}
+@media(max-width:900px) {
+  .editor-stat-layout > .stat-inputs {display:contents}
+  .editor-stat-layout .primary-stat-inputs,.editor-stat-layout .additional-stat-inputs {border:1px solid var(--line);border-radius:10px;padding:0 .7rem}
+  .editor-stat-layout .additional-stat-inputs {order:2}
+}

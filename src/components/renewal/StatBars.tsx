@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { partNames, type StatBar, type StatPart } from "../../lib/statChart";
 
-export type ChartView = "skills" | "growth";
+export type ChartView = "skills" | "growth" | "combined";
 const fmt = (n: number) => Number(n.toFixed(2)).toLocaleString("ko-KR");
 const signed = (n: number) => n > 0 ? "+" + fmt(n) : fmt(n);
 const skillPart = (part: StatPart) => part.key === "own" || part.key === "opponent";
+
+const inView = (part: StatPart, view: ChartView) => view === "combined" || skillPart(part) === (view === "skills");
 
 export function chartScale(rows: StatBar[], view: ChartView) {
   let positive = 0, negative = 0;
   for (const row of rows) {
     let gains = 0, losses = 0;
     for (const part of row.parts) {
-      if (skillPart(part) !== (view === "skills")) continue;
+      if (!inView(part, view)) continue;
       gains += Math.max(0, part.value);
       losses += Math.max(0, -part.value);
     }
@@ -48,16 +50,16 @@ export function StatBars({rows, low, high, role, input, view, paired}: {
   const skills = view === "skills";
   return <div className="stat-chart" data-view={view}>
     {rows.filter(r => r.tracked || expanded).map(r => {
-      const parts = r.parts.filter(p => skillPart(p) === skills);
+      const parts = r.parts.filter(p => inView(p, view));
       const delta = r.own + r.opponent;
-      const result = skills ? r.base === undefined ? undefined : r.net : r.base;
+      const result = view === "growth" ? r.base : r.base === undefined ? undefined : r.net;
       const labels = parts.map(p => partNames[p.key] + " " + signed(p.value)).join(" · ");
       return <div className="stat-chart-row" key={r.stat} data-stat={r.stat}>
         <div className="chart-row-title">
           <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
           <div className="stat-outcome">
-            {skills && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
-            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
+            {view !== "growth" && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
+            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : view === "combined" ? "합계" : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
           </div>
         </div>
         {!r.tracked && <label className="stat-baseline-input">기준값
@@ -70,7 +72,9 @@ export function StatBars({rows, low, high, role, input, view, paired}: {
         {skills ? <div className="stat-effect-labels">
           {paired && <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>}
           <span className="own-label">내 스킬 <b>{signed(r.own)}</b></span>
-        </div> : parts.length > 0 && <details className="growth-breakdown"><summary>{r.stat} 구성 수치</summary>
+        </div> : view === "combined" ? <ul className="stat-contributions" aria-label={r.stat + " 구성"}>
+          {parts.map(p => <li key={p.key}><i className={'part-'+p.key}/>{partNames[p.key]} <b>{p.key === "base" || p.key === "manual" ? fmt(p.value) : signed(p.value)}</b></li>)}
+        </ul> : parts.length > 0 && <details className="growth-breakdown"><summary>{r.stat} 구성 수치</summary>
           <dl>{parts.map(p => <div key={p.key}><dt><i className={'part-'+p.key}/>{partNames[p.key]}</dt>
             <dd>{p.key==="base" || p.key==="manual" ? fmt(p.value) : signed(p.value)}</dd></div>)}</dl>
         </details>}

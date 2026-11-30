@@ -4,8 +4,9 @@ import { WBC_SOURCE } from "./wbcSkills";
 export type EffectTarget = "본인" | "상대 투수" | "상대 타자" | "팀 타자" | "등판 중인 팀 투수";
 export type MatchRule = "always" | "country2" | "country4" | "leadoff" | "firstStarter" | "keystone" | "catcher" | "hitOrder"
   | "relief" | "tieBehind" | "tieAhead" | "firstThreeOuts" | "velocity" | "firstThreeBatters"
+  | "starter" | "relieverRole" | "closer" | "topTwo" | "emptyBases" | "inZone" | "pull" | "opposite" | "bullpen" | "rankLive"
   | "leagueLive" | "runner" | "league" | "home" | "away" | "firstTwoPA" | "firstSevenBatters";
-export type MatchFormula = "specialDeck" | "maestro" | { reliefStart: number } | { percent: number; basis: "stamina" | "runField" };
+export type MatchFormula = "specialDeck" | "maestro" | "contact2" | "frontLoadedPA" | { perAppearance: number } | { byInning: [number,number,number] } | { reliefStart: number } | { percent: number; basis: "stamina" | "runField" };
 export interface StatEffect {
   rule: MatchRule;
   formula?: MatchFormula;
@@ -15,7 +16,11 @@ export interface StatEffect {
   when: string;
   selected?: boolean;
 }
-interface Description { source: string; published?: string; effects: StatEffect[] }
+interface Description { source: string; published?: string; note?: string; effects: StatEffect[] }
+export function effectSourceLabel(url: string, published?: string) {
+  if (url.startsWith("https://gamewith.jp/")) return "GameWith · S레벨 공략";
+  return published ? published + " 공지 당시 효과" : "공식 효과 설명";
+}
 
 const pitch = "구위 변화", hit = "파워 정확 선구", all = "전체";
 const row = (target: EffectTarget, stats: string, change: number | string, when = "기본 효과", selected?: boolean, rule: MatchRule = "always", formula?: MatchFormula): StatEffect =>
@@ -94,7 +99,40 @@ export function skillEffects(kind: Kind, label: string): Description | undefined
     if (name === "레버리지릴리퍼") return describe(source(17590), opp(hit, base, rp, undefined, "relief"),
       opp("파워 정확 인내", [7,8,9,10,11,13,16][level], "중계 등판 후 첫 3아웃을 잡기 전", matchVariant(variant, /3아웃 O|3아웃 이전/, /3아웃 X|3아웃 이후/), "firstThreeOuts"));
   }
+  if (level <= 7 && (name === "빌드업" || name === "오버페이스")) {
+    const building = name === "빌드업";
+    const opponent = opp(batter ? (building ? "변화" : "구위") : (building ? "정확" : "파워"),
+      batter && building ? [1,1,2,2,3,4,5,6][level] : level + 1);
+    if (!batter) return describe(source(13020,10), opponent, own(pitch, building ? "2 / 5 / 7" : "7 / 5 / 2",
+      "1~3회 / 4~6회 / 7~9회", undefined, "always", {byInning: building ? [2,5,7] : [7,5,2]}));
+    const step = level >= 5 ? 3 : 2;
+    return describe(source(13020,10), opponent, building
+      ? own(hit, `타석당 +${step} (최대 +10)`, "첫 7타석", undefined, "always", {perAppearance: step})
+      : own("파워 정확", "+8 / +6 / +4 / +2", "첫 7타석", undefined, "always", "frontLoadedPA"));
+  }
+  if (!batter && name === "전문화" && level <= 6) return describe(source(7711), own(pitch, level + 2),
+    own("지구력", level + 3, "선발 등판", undefined, "starter"), own("제구", level + 3, "중계 등판", undefined, "relieverRole"),
+    own("구속", level + 3, "마무리 등판", undefined, "closer"));
+  if (batter && name === "배팅머신" && (level === 4 || level === 6))
+    return describe(source(level === 4 ? 178 : 6425, 23), own(hit, level === 4 ? 6 : 8));
+  if (!batter && name === "집중력" && level <= 7)
+    return describe(source(11519), opp("파워 정확", [1,1,2,2,3,3,4,5][level]),
+      own(pitch, level + 1, "주자가 있을 때", undefined, "runner"));
   if (level !== 4) return;
+  const hofGuide = "https://gamewith.jp/mlb9inrivals/564730";
+  const goldGuide = "https://gamewith.jp/mlb9inrivals/428645";
+  const contact = (stats: string) => own(stats, "스킬 적용 전 정확의 2%", "스킬 적용 전 정확의 2%", undefined, "always", "contact2");
+  if (batter && name === "하드히터") return describe(hofGuide, opp("구속 변화 구위 제구", 3),
+    own("파워", 5, "스트라이크 존 안의 공 타격", undefined, "inZone"),
+    own("파워", 10, "당겨치기", undefined, "pull"), own("정확", 10, "밀어치기", undefined, "opposite"));
+  if (batter && name === "자유스윙") return describe(hofGuide, own(hit, 5), contact("파워"),
+    opp("구속 변화 구위", 3, "주자 없음", undefined, "emptyBases"));
+  if (batter && name === "스피드&컨택") return {...describe(hofGuide, opp(pitch, 5), contact("파워 정확"),
+    own(hit + " 주루", 6, "1·2번 타순", undefined, "topTwo")), note: "평균 타구 각도 −3"};
+  if (name === "순위경쟁") return describe(goldGuide, own(batter ? "파워 정확 인내" : pitch + " 제구", 5),
+    own(batter ? "파워 인내 수비" : pitch + " 수비", 1, batter ? "랭킹 대전·랭킹 토너먼트·라이브 매치·타점 배틀·랭킹 슬러거" : "랭킹 대전·랭킹 토너먼트·라이브 매치", undefined, "rankLive"));
+  if (!batter && name === "더블스토퍼") return describe(goldGuide, own(pitch, 4),
+    opp(hit, 6, "중계 또는 마무리 등판", undefined, "bullpen"));
   switch (name) {
     case "파워피쳐": return batter ? undefined : describe(source(16259), own(pitch, 10),
       opp(hit, 10, "이 투수의 구속이 현재 상대 타자의 인내보다 높을 때", ox, "velocity"));

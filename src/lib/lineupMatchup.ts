@@ -13,19 +13,22 @@ export interface Situation {
   mode: "rank" | "league" | "live";
   batterHome: boolean;
   runners: boolean;
+  zone?: "inside" | "outside";
+  direction?: "pull" | "center" | "opposite";
+  inning: number;
   outs: number;
   faced: number;
   appearance: number;
   specialDeck?: number;
 }
 export const initialSituation: Situation = {
-  score: "tie", mode: "rank", batterHome: true, runners: false, outs: 0, faced: 1, appearance: 1,
+  score: "tie", mode: "rank", batterHome: true, runners: false, inning: 1, outs: 0, faced: 1, appearance: 1,
 };
 type Stats = Partial<Record<string, number>>;
 export type ExtraStats = Record<Kind, Stats>;
 export interface MatchStat { stat: string; base?: number; own: number; opponent: number }
 export interface EffectLine { description: string; status: "applied" | "off" | "unknown" }
-export interface MatchSkill { name: string; lines: EffectLine[]; source?: string; published?: string }
+export interface MatchSkill { name: string; lines: EffectLine[]; note?: string; source?: string; published?: string }
 
 export function calculateMatchup(batter: Contestant | undefined, pitcher: Contestant | undefined, roster: PlayerInput[], s: Situation, extra: ExtraStats) {
   const stats = (kind: Kind, side?: Contestant): MatchStat[] => {
@@ -58,6 +61,15 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
       case "firstThreeBatters": controls.add("faced"); return s.faced <= 3;
       case "firstSevenBatters": controls.add("faced"); return s.faced <= 7;
       case "firstTwoPA": controls.add("appearance"); return s.appearance <= 2;
+      case "starter": return p.pos.startsWith("SP");
+      case "relieverRole": return isRelief;
+      case "closer": return relief === "closer";
+      case "bullpen": return relief !== null;
+      case "rankLive": controls.add("mode"); return s.mode === "rank" || s.mode === "live";
+      case "topTwo": return p.order === "" ? undefined : p.order === 1 || p.order === 2;
+      case "inZone": controls.add("zone"); return s.zone === undefined ? undefined : s.zone === "inside";
+      case "pull": case "opposite": controls.add("direction"); return s.direction === undefined ? undefined : s.direction === rule;
+      case "emptyBases": controls.add("runners"); return !s.runners;
       case "runner": controls.add("runners"); return s.runners;
       case "tieBehind": controls.add("score"); return s.score !== "ahead";
       case "tieAhead": controls.add("score"); return s.score !== "behind";
@@ -76,6 +88,14 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
     }
   }
   function amount(effect: StatEffect, name: string, kind: Kind) {
+    if (effect.formula === "frontLoadedPA") {
+      controls.add("appearance");
+      return s.appearance <= 7 ? Math.max(2, 10 - 2 * s.appearance) : 0;
+    }
+    if (effect.formula === "contact2") {
+      const contact = totals.batter.find(r => r.stat === "정확")?.base;
+      return contact === undefined ? undefined : contact * 2 / 100;
+    }
     if (effect.formula === "specialDeck") {
       controls.add("specialDeck");
       if (s.specialDeck !== undefined) return Math.floor(s.specialDeck / 100);
@@ -86,6 +106,14 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
     if (effect.formula === "maestro") { controls.add("outs"); return Math.min(12, s.outs); }
     const formula = effect.formula;
     if (typeof formula === "object") {
+      if ("byInning" in formula) {
+        controls.add("inning");
+        return formula.byInning[Math.floor((s.inning - 1) / 3)] ?? 0;
+      }
+      if ("perAppearance" in formula) {
+        controls.add("appearance");
+        return s.appearance <= 7 ? Math.min(10, s.appearance * formula.perAppearance) : 0;
+      }
       if ("reliefStart" in formula) { controls.add("outs"); return Math.max(2, formula.reliefStart - s.outs); }
       usesRatio = true;
       const sourceStats = formula.basis === "stamina" ? ["지구력"] : ["주루","수비"];
@@ -111,10 +139,11 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
       const description = skillEffects(kind, wbc?.name ?? name);
       if (!description) {
         partial = true;
-        skill.lines.push({status:"unknown", description:"스탯 증감 수치 미확인"});
+        skill.lines.push({status:"unknown", description:"이 스킬·레벨은 그래프 자동 합산 미지원. 스킬 입력란의 ‘능력치 효과’에서 참고 자료를 확인하세요."});
         continue;
       }
       skill.source = description.source;
+      skill.note = description.note;
       skill.published = description.published;
       const rpOnly = description.effects.some(e => e.rule === "relief");
       if ((rpOnly && !isRelief) || (/\bWBC\b|WORLD BASEBALL CLASSIC/i.test(name) && !isWbcCard(player.card))) {

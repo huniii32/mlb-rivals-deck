@@ -21,3 +21,6 @@ assert.match(archivedSkillEffect("pitcher", "[S2] 하드 트레이닝")!.text, /
 assert.equal(archivedSkillEffect("pitcher", "[S3] 하드 트레이닝"), undefined);
 assert.equal(archivedSkillEffect("batter", "[S2] 하드 트레이닝"), undefined);
 assert.match(archivedSkillEffect("pitcher", "[S] 돌풍의 주인공 (-)")!.text, /상대 타자/);
+assert.match(archivedSkillEffect("batter", "[S2] 오버페이스")!.text, /구위 능력치를 7 감소/);
+assert.equal(archivedSkillEffect("batter", "[S4] 오버페이스"), undefined);
+assert.equal(skillEffects("batter", "[S1] 자유 스윙"), undefined);

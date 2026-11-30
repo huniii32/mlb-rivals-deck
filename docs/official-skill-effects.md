@@ -4,7 +4,7 @@
 동일 스킬이 반복 등장하면 원문의 날짜를 함께 표시합니다. 가장 최근 행을 현재 효과로 자동 확정하지 않았습니다.
 이미지 전용 표·본문 문장·다른 형태의 표는 누락될 수 있으므로 [공지 색인](official-skill-notices.md)과 원문도 함께 확인하세요.
 
-추출된 스킬 표기 103개. 이름은 원문 표기를 유지합니다.
+추출된 스킬 표기 107개. 이름은 원문 표기를 유지합니다.
 
 ## (타자) 키플레이어
 
@@ -222,6 +222,20 @@
 | --- | --- |
 | WAR 리더 (투수) | 변화, 구위 능력치가 9 증가합니다.상대 타자의 파워, 정확, 선구 능력치를 6 감소시킵니다. |
 
+## WORLD BASEBALL CLASSIC 사령관
+
+- 2026-11-18 · [[안내] v4.08.00 업데이트 안내(11/18 19:40 내용 추가)](https://community.withhive.com/MLB9IRIVALS/ko/board/9/18420)
+
+> - World Baseball Classic 카드는 [고급 스킬 변경권], [최고급 스킬 변경권]을 사용하여 스킬 변경 시 일정 확률로 [World Baseball Classic 티어 스킬]을 획득할 수 있습니다.
+
+> ※ World Baseball Classic 카드를 제외한 다른 타입의 카드에서는 World Baseball Classic 티어 스킬을 획득할 수 없습니다.
+
+> ※ 스킬 설명에 표시된 수치는 스킬 레벨(S / S1 / S2)에 따라 달라집니다
+
+| 스킬명 | 설명 |
+| --- | --- |
+| WORLD BASEBALL CLASSIC 사령관 | 상대 투수의 구위, 변화 능력치를 (6/7/8) 감소시킵니다.포수 배치 시 모든 능력치가 (9/10/11) 증가합니다. |
+
 ## WORLD BASEBALL CLASSIC 스타터
 
 - 2026-06-17 · [[안내] 2026 시즌 7차 Live 업데이트 (6/18 10:58 확률표 추가)](https://community.withhive.com/MLB9IRIVALS/ko/board/10/16182)
@@ -235,6 +249,48 @@
 | 스킬명 | 설명 |
 | --- | --- |
 | WORLD BASEBALL CLASSIC 스타터 | 상대 투수의 구위, 변화 능력치를 (6/7/8) 감소 시킵니다.1번 타순 배치 시 모든 능력치가 (7/8/9) 증가합니다. |
+
+## WORLD BASEBALL CLASSIC 키스톤
+
+- 2026-11-18 · [[안내] v4.08.00 업데이트 안내(11/18 19:40 내용 추가)](https://community.withhive.com/MLB9IRIVALS/ko/board/9/18420)
+
+> - World Baseball Classic 카드는 [고급 스킬 변경권], [최고급 스킬 변경권]을 사용하여 스킬 변경 시 일정 확률로 [World Baseball Classic 티어 스킬]을 획득할 수 있습니다.
+
+> ※ World Baseball Classic 카드를 제외한 다른 타입의 카드에서는 World Baseball Classic 티어 스킬을 획득할 수 없습니다.
+
+> ※ 스킬 설명에 표시된 수치는 스킬 레벨(S / S1 / S2)에 따라 달라집니다
+
+| 스킬명 | 설명 |
+| --- | --- |
+| WORLD BASEBALL CLASSIC 키스톤 | 상대 투수의 구위, 변화 능력치를 (6/7/8) 감소시킵니다.SS 또는 2B 배치 시 파워, 정확, 선구, 수비 능력치가 (9/10/11) 증가합니다. |
+
+## WORLD BASEBALL CLASSIC 하모니(타자)
+
+- 2026-11-18 · [[안내] v4.08.00 업데이트 안내(11/18 19:40 내용 추가)](https://community.withhive.com/MLB9IRIVALS/ko/board/9/18420)
+
+> - World Baseball Classic 카드는 [고급 스킬 변경권], [최고급 스킬 변경권]을 사용하여 스킬 변경 시 일정 확률로 [World Baseball Classic 티어 스킬]을 획득할 수 있습니다.
+
+> ※ World Baseball Classic 카드를 제외한 다른 타입의 카드에서는 World Baseball Classic 티어 스킬을 획득할 수 없습니다.
+
+> ※ 스킬 설명에 표시된 수치는 스킬 레벨(S / S1 / S2)에 따라 달라집니다
+
+| 스킬명 | 설명 |
+| --- | --- |
+| WORLD BASEBALL CLASSIC 하모니(타자) | 상대 투수의 구위, 변화 능력치를 (6/7/8) 감소시킵니다.라인업에 자신과 동일한 국가 선수를 2명 이상 배치 시 파워, 정확, 선구 능력치가 (5/5/5) 증가합니다.라인업에 자신과 동일한 국가 선수를 4명 이상 배치 시 파워, 정확, 선구 능력치가 추가로 (7/7/7) 증가합니다.(라인업 배치 효과는 스킬을 보유한 선수 자신도 포함하며, WORLD BASEBALL CLASSIC 카드 뒷면에 기재된 국가 기준으로 카운팅합니다.) |
+
+## WORLD BASEBALL CLASSIC 하모니(투수)
+
+- 2026-11-18 · [[안내] v4.08.00 업데이트 안내(11/18 19:40 내용 추가)](https://community.withhive.com/MLB9IRIVALS/ko/board/9/18420)
+
+> - World Baseball Classic 카드는 [고급 스킬 변경권], [최고급 스킬 변경권]을 사용하여 스킬 변경 시 일정 확률로 [World Baseball Classic 티어 스킬]을 획득할 수 있습니다.
+
+> ※ World Baseball Classic 카드를 제외한 다른 타입의 카드에서는 World Baseball Classic 티어 스킬을 획득할 수 없습니다.
+
+> ※ 스킬 설명에 표시된 수치는 스킬 레벨(S / S1 / S2)에 따라 달라집니다
+
+| 스킬명 | 설명 |
+| --- | --- |
+| WORLD BASEBALL CLASSIC 하모니(투수) | 상대 타자의 파워, 정확 능력치를 (6/7/8) 감소시킵니다.라인업에 자신과 동일한 국가 선수를 2명 이상 배치 시 구위, 변화 능력치가 (5/5/5) 증가합니다.라인업에 자신과 동일한 국가 선수를 4명 이상 배치 시 구위, 변화 능력치가 추가로 (7/7/7) 증가합니다.(라인업 배치 효과는 스킬을 보유한 선수도 포함하며, WORLD BASEBALL CLASSIC 카드 뒷면에 기재된 국가 기준으로 카운팅합니다.) |
 
 ## 강한 어깨
 
@@ -1666,3 +1722,7 @@
 
 
 레벨 표기: [SS·SS+와 S0~S4 대응](skill-level-mapping.md). 원문 등급은 보존합니다.
+
+2026-11-30에 공식 게시판 8개의 11월 6~30일 공개 글 61건을 추가 대조했습니다. S레벨 웹 참고 자료는 [전체표](../public/references/skill-effects-20261130.xlsx)에 한국어로 수록했습니다. 웹 표에는 골드 83개, HOF 45개, 모먼트 48개, WBC 20개, 블랙 27개의 타자·투수 항목이 있습니다. 같은 스킬이 공식 표에도 나올 수 있습니다.
+
+공략 표와 공식 공지의 설명이 다를 때는 게시 시점과 역할을 확인해야 합니다. 예를 들어 모먼트 투수 스탠드아웃의 공식 기준은 등판 후 9타자 동안 구위·변화·제구 추가 +5입니다. [공식 공지](https://community.withhive.com/MLB9IRIVALS/ko/board/10/15078)
