@@ -367,6 +367,7 @@ export function RenewalPlayerEditor({
               kind={p.kind}
               value={p.skills[i]}
               applied={r.skillDetails[i]}
+              baseline={Object.fromEntries(stats.map((stat, j) => [stat, r.final[j]]))}
               tables={tables}
               onChange={(name) => {
                 const skills = [...p.skills] as PlayerInput["skills"];

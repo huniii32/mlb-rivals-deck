@@ -1,3 +1,4 @@
+import { SkillEffectDetails } from "../SkillEffectDetails";
 import { useState } from "react";
 import {
   LOOKUP,
@@ -172,7 +173,7 @@ export function SkillLab({ tables }: { tables: SkillTables }) {
                     </div>
                     {opts.length > 1 ? (
                       <label className="skill-condition">
-                        <span>조건</span>
+                        <span>점수 조건</span>
                         <select
                           aria-label={`${side ? "비교" : "현재"} 스킬 ${slot + 1} 조건`}
                           value={chosen}
@@ -187,16 +188,17 @@ export function SkillLab({ tables }: { tables: SkillTables }) {
                       </label>
                     ) : (
                       <div className="slot-condition-none">
-                        <span>조건</span>
+                        <span>점수 조건</span>
                         <small>
                           {!chosen
                             ? "스킬을 먼저 선택하세요"
-                            : condition(chosen) === "-"
-                              ? "추가 조건 없음"
+                            : ["-", "조건 없음"].includes(condition(chosen))
+                              ? "단일 점수"
                               : condition(chosen)}
                         </small>
                       </div>
                     )}
+                    <SkillEffectDetails kind={kind} name={chosen} />
                   </div>
                 );
               })}

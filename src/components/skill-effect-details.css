@@ -1,0 +1,32 @@
+.skill-effect-details {
+  min-width: 0;
+  color: var(--ink, inherit);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.skill-effect-details summary {
+  cursor: pointer;
+  color: var(--blue, inherit);
+  font-weight: 700;
+  padding: 0.35rem 0;
+}
+.skill-effect-details ul {
+  display: grid;
+  gap: 0.65rem;
+  list-style: none;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+}
+.skill-effect-details li {
+  border-inline-start: 2px solid var(--line, currentColor);
+  padding-inline-start: 0.6rem;
+}
+.skill-effect-details .effect-situation, .skill-effect-details small {
+  color: var(--muted, inherit);
+  font-size: 0.8rem;
+}
+.effect-situation span { display: inline-block; margin-inline-start: 0.4rem; }
+.skill-effect-details .effect-stat { margin-top: 0.12rem; }
+.effect-stat > b { margin-inline-end: 0.25rem; }
+.skill-effect-details a { text-decoration: underline; }
