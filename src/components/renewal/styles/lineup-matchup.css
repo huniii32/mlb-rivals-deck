@@ -112,3 +112,12 @@
 .growth-breakdown dl div {display:flex;justify-content:space-between;align-items:center;gap:.25rem}
 .growth-breakdown dd {margin:0;font-weight:700}
 .renewal .extra-stats-toggle {margin-top:.85rem;font-size:.85rem;padding:.4rem .65rem;white-space:normal}
+.lineup-matchup .single-contestant {grid-template-columns:minmax(0,1fr)}
+.outgoing-reductions {margin:.85rem 0;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.outgoing-reductions h3 {margin:0;font-size:1rem}
+.outgoing-reductions dl {display:grid;gap:.45rem;margin:.65rem 0 0;max-width:32rem}
+.outgoing-reductions dl div {display:grid;grid-template-columns:3rem 1fr;align-items:center;gap:.75rem}
+.outgoing-reductions dd {margin:0;display:grid;grid-template-columns:1fr 3rem;gap:.75rem;align-items:center;color:var(--loss-ink);text-align:right;font-variant-numeric:tabular-nums}
+.outgoing-bar {display:flex;justify-content:flex-end;background:var(--soft);height:.55rem;border-radius:4px;overflow:hidden}
+.outgoing-bar i {background:var(--opponent-bar)}
+.outgoing-reductions p {margin:.5rem 0 0;font-size:.88rem}

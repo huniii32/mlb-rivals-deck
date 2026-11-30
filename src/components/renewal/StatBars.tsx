@@ -40,8 +40,8 @@ function Segments({parts, low, high, label}: {
   </div>;
 }
 
-export function StatBars({rows, low, high, role, input, view}: {
-  rows: StatBar[]; low: number; high: number; role: string; view: ChartView;
+export function StatBars({rows, low, high, role, input, view, paired}: {
+  rows: StatBar[]; low: number; high: number; role: string; view: ChartView; paired: boolean;
   input: (stat: string, value?: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -57,7 +57,7 @@ export function StatBars({rows, low, high, role, input, view}: {
           <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
           <div className="stat-outcome">
             {skills && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
-            <span className="outcome-value"><small>{skills ? "대결 시" : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
+            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
           </div>
         </div>
         {!r.tracked && <label className="stat-baseline-input">기준값
@@ -68,7 +68,7 @@ export function StatBars({rows, low, high, role, input, view}: {
         </label>}
         <Segments parts={parts} low={low} high={high} label={r.stat + " · " + (labels || "반영된 수치 없음")}/>
         {skills ? <div className="stat-effect-labels">
-          <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>
+          {paired && <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>}
           <span className="own-label">내 스킬 <b>{signed(r.own)}</b></span>
         </div> : parts.length > 0 && <details className="growth-breakdown"><summary>{r.stat} 구성 수치</summary>
           <dl>{parts.map(p => <div key={p.key}><dt><i className={'part-'+p.key}/>{partNames[p.key]}</dt>

@@ -9,7 +9,8 @@ Object.assign(player,{name:"타자",base:[70,75,72],train:[15,10,5],spec:[3,2,1]
 const [result] = deckPlayerResults({players:[player],chem:DEFAULT_CHEM,flags:{},yearInputs:{}},{overrides:{},customs:[]});
 const who = {player,result};
 const solo = calculateMatchup(who,undefined,[player],initialSituation,{batter:{},pitcher:{}});
-assert.equal(solo.totals.pitcher.length,0);
+assert.ok(solo.totals.pitcher.every(r=>r.base === undefined && r.own === 0));
+assert.deepEqual(solo.totals.pitcher.filter(r=>r.opponent !== 0).map(r=>[r.stat,r.opponent]),[["변화",-6],["구위",-6]]);
 assert.equal(solo.totals.batter[0].own,9);
 const row = statBar(who,{...solo.totals.batter[0],opponent:-14},0);
 const part = (k:string)=>row.parts.find(p=>p.key===k)?.value;

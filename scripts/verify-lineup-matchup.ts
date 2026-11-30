@@ -49,3 +49,10 @@ assert.equal(r.totals.pitcher[0].own,10);
 r=run({}, {batter:{"주루":150,"수비":190},pitcher:{"지구력":170}});
 assert.equal(r.totals.batter[0].own,10);
 assert.equal(r.totals.pitcher[0].own,11);
+
+// The selected pitcher can inflict a known debuff before the opposing batter is known.
+pitcher.skills = ["[S0] 마에스트로(선발)","[S0] 파워 피쳐(구속>인내) O","",""];
+const [soloPitchResult] = deckPlayerResults({players:[pitcher],chem:DEFAULT_CHEM,flags:{},yearInputs:{}},{overrides:{},customs:[]});
+const unknownBatter = calculateMatchup(undefined,{player:pitcher,result:soloPitchResult},[pitcher],initialSituation,{batter:{},pitcher:{}});
+assert.ok(unknownBatter.totals.batter.every(row=>row.base === undefined && row.opponent === -11));
+assert.deepEqual(unknownBatter.conditionalReductions.map(r=>[r.stats,r.delta,r.unknown]),[[["파워","정확","선구"],-10,true]]);

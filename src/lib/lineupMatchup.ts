@@ -28,14 +28,15 @@ export interface EffectLine { description: string; status: "applied" | "off" | "
 export interface MatchSkill { name: string; lines: EffectLine[]; source?: string; published?: string }
 
 export function calculateMatchup(batter: Contestant | undefined, pitcher: Contestant | undefined, roster: PlayerInput[], s: Situation, extra: ExtraStats) {
-  const stats = (side: Contestant): MatchStat[] => {
-    const kind = side.player.kind;
+  const stats = (kind: Kind, side?: Contestant): MatchStat[] => {
     const tracked = kind === "batter" ? BATTER_STATS.length : PITCHER_STATS.length;
     return matchStats[kind].map((stat, i) => ({
-      stat, base: i < tracked ? side.result.final[i] : extra[kind][stat], own: 0, opponent: 0,
+      stat, base: !side ? undefined : i < tracked ? side.result.final[i] : extra[kind][stat], own: 0, opponent: 0,
     }));
   };
-  const totals = { batter: batter ? stats(batter) : [], pitcher: pitcher ? stats(pitcher) : [] };
+  // An unknown opponent has stat names for outgoing effects, but no baseline or skills.
+  const totals = { batter: stats("batter", batter), pitcher: stats("pitcher", pitcher) };
+  const conditionalReductions: {skill: string; when: string; stats: string[]; delta: number; unknown: boolean}[] = [];
   const skills: Record<Kind, MatchSkill[]> = { batter: [], pitcher: [] };
   const controls = new Set<keyof Situation | "velocity">();
   const relief = pitcher ? bullpenRole(pitcher.player) : null;
@@ -70,7 +71,7 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
       case "velocity": {
         controls.add("velocity");
         const speed = extra.pitcher["구속"], patience = extra.batter["인내"];
-        return speed === undefined || patience === undefined ? undefined : speed > patience;
+        return !batter || !pitcher || speed === undefined || patience === undefined ? undefined : speed > patience;
       }
     }
   }
@@ -132,6 +133,9 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
         const when = typeof effect.formula === "object" && "reliefStart" in effect.formula ? "중계 등판 후 현재 아웃 수 기준" : effect.when;
         const ratio = typeof effect.formula === "object" && "basis" in effect.formula ? String(effect.change) : "";
         const detail = `${ratio || when} · ${target} ${effect.stats.join("·")}`;
+        if ((!batter || !pitcher) && !self && on !== true && delta !== undefined && delta < 0) {
+          conditionalReductions.push({skill:name, when, stats:effect.stats, delta, unknown:on === undefined});
+        }
         if (on === false) { skill.lines.push({status:"off", description:detail}); continue; }
         if (on === undefined || delta === undefined) {
           partial = true;
@@ -148,5 +152,5 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
       }
     }
   }
-  return { totals, skills, controls, partial, usesRatio };
+  return { totals, skills, controls, partial, usesRatio, conditionalReductions };
 }
