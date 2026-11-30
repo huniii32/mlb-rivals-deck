@@ -1,27 +1,35 @@
 import { useState } from "react";
 import type { Kind, PlayerInput, PlayerResult } from "../../lib/engine";
 import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
+import { statBar } from "../../lib/statChart";
+import { StatBars } from "./StatBars";
 import "./styles/lineup-matchup.css";
 
 const kinds = ["batter", "pitcher"] as const;
 const roleName = {batter: "타자", pitcher: "투수"};
-const numberText = (n: number) => Number(n.toFixed(2)).toLocaleString("ko-KR");
-const signed = (n: number) => n > 0 ? "+" + numberText(n) : numberText(n);
-
-export function LineupMatchup({players, results, back}: {
-  players: PlayerInput[]; results: PlayerResult[]; back: () => void;
+export function LineupMatchup({players, results, back, editing}: {
+  players: PlayerInput[]; results: PlayerResult[]; back?: () => void; editing?: PlayerInput;
 }) {
   const [picked, setPicked] = useState<Partial<Record<Kind, number>>>({});
   const [situation, setSituation] = useState(initialSituation);
   const [additional, setAdditional] = useState<Record<number, ExtraStats[Kind]>>({});
-  const roster = players.map((player, i) => ({player, result: results[i]})).filter(c => c.player.name.trim());
+  const roster = players.map((player, i) => ({player, result: results[i]})).filter(c => c.player.name.trim() || c.player.excelRow === editing?.excelRow);
   const choose = (kind: Kind) => {
     const options = roster.filter(c => c.player.kind === kind);
+    if (editing?.kind === kind) return options.find(c => c.player.excelRow === editing.excelRow);
     return options.find(c => c.player.excelRow === picked[kind]) ?? options[0];
   };
   const batter = choose("batter"), pitcher = choose("pitcher");
-  const extra = {batter: additional[batter?.player.excelRow] ?? {}, pitcher: additional[pitcher?.player.excelRow] ?? {}};
-  const match = batter && pitcher && calculateMatchup(batter, pitcher, players, situation, extra);
+  const extra = {batter: batter ? additional[batter.player.excelRow] ?? {} : {}, pitcher: pitcher ? additional[pitcher.player.excelRow] ?? {} : {}};
+  const match = editing || (batter && pitcher) ? calculateMatchup(batter, pitcher, players, situation, extra) : undefined;
+  const shown = editing?.kind === "pitcher" ? ["pitcher","batter"] as const : kinds;
+  const bars = (kind: Kind) => {
+    const who = kind === "batter" ? batter : pitcher;
+    return match && who ? match.totals[kind].map((r,i)=>statBar(who,r,i)) : [];
+  };
+  const charts = {batter:bars("batter"),pitcher:bars("pitcher")};
+  const everyRow = [...charts.batter,...charts.pitcher];
+  const low = Math.min(0,...everyRow.map(r=>r.net)), high = Math.max(1,...everyRow.map(r=>r.gain));
   function change<K extends keyof Situation>(key: K, value: Situation[K]) {
     setSituation(prev => ({...prev, [key]: value}));
   }
@@ -33,11 +41,11 @@ export function LineupMatchup({players, results, back}: {
         else if (Number.isSafeInteger(value) && value >= min) change(key, value);
       }}/></label>
   );
-  return <section className="panel lineup-matchup" aria-label="타자 VS 투수">
-    <header><div><h2>타자 VS 투수</h2><p>내 라인업의 두 선수가 서로 상대할 때, 등록 스킬로 변하는 능력치를 확인하세요.</p></div>
-      <button onClick={back}>라인업 보기</button></header>
+  return <section className={editing ? "lineup-matchup editor-matchup" : "panel lineup-matchup"} aria-label={editing ? "능력치 변화 그래프" : "타자 VS 투수"}>
+    <header>{editing ? <h3>능력치 변화</h3> : <div><h2>타자 VS 투수</h2><p>두 선수의 훈련·스킬 가산과 상대 스킬 감소를 비교하세요.</p></div>}
+      {back && <button onClick={back}>라인업 보기</button>}</header>
     <div className="match-pair">
-      {kinds.map(kind => <label key={kind}>{roleName[kind]}
+      {kinds.filter(kind => kind !== editing?.kind).map(kind => <label key={kind}>{editing ? "상대 " : ""}{roleName[kind]}
         <select aria-label={roleName[kind] + " 선택"} value={choose(kind)?.player.excelRow ?? ""} disabled={!choose(kind)}
           onChange={e => setPicked({...picked, [kind]: Number(e.target.value)})}>
           {!choose(kind) && <option value="">등록 선수 없음</option>}
@@ -46,7 +54,7 @@ export function LineupMatchup({players, results, back}: {
         </select></label>)}
     </div>
     {match ? <>
-      {match.controls.size > 0 && <fieldset className="match-situation"><legend>대결 상황</legend>
+      {match.controls.size > 0 && <details className="match-controls" open={!editing}><summary>대결 상황 설정</summary><fieldset className="match-situation"><legend>대결 상황</legend>
         {match.controls.has("mode") && <label>경기 모드<select value={situation.mode} onChange={e=>change("mode", e.target.value as Situation["mode"])}>
           <option value="rank">랭킹 대전</option><option value="league">리그 모드</option><option value="live">라이브 매치</option></select></label>}
         {match.controls.has("score") && <label>투수 팀 점수 상황<select value={situation.score} onChange={e=>change("score",e.target.value as Situation["score"])}>
@@ -59,24 +67,17 @@ export function LineupMatchup({players, results, back}: {
         {match.controls.has("faced") && numberControl("faced","등판 후 몇 번째 타자",1)}
         {match.controls.has("appearance") && numberControl("appearance","타자의 몇 번째 타석",1)}
         {match.controls.has("specialDeck") && numberControl("specialDeck","스페셜 덱스코어",0)}
-        {match.controls.has("velocity") && <p>파워 피쳐는 아래 표에 입력한 투수 구속과 타자 인내를 비교합니다.</p>}
-      </fieldset>}
+        {match.controls.has("velocity") && <p>파워 피쳐는 그래프에서 입력한 투수 구속과 타자 인내를 비교합니다.</p>}
+      </fieldset></details>}
       {match.partial && <p className="match-note" role="status">확인된 효과만 합산했습니다. 빠진 스킬과 조건은 선수별 적용 내역에서 볼 수 있습니다.</p>}
-      <div className="match-results">{kinds.map(kind => {
+      <div className="match-results">{shown.map(kind => {
         const who = kind === "batter" ? batter : pitcher;
+        if (!who) return null;
         const key = who.player.excelRow;
         return <section key={kind} aria-label={roleName[kind] + " 대결 결과"}>
-          <h3>{who.player.name} <small>{roleName[kind]}</small></h3>
-          <table><thead><tr>{["능력치","기준","내 스킬","상대 스킬","대결 시"].map(t => <th key={t} scope="col">{t}</th>)}</tr></thead>
-            <tbody>{match.totals[kind].map(({stat, base, own, opponent}, i) =>
-              <tr key={stat}><th scope="row">{stat}</th><td>{i < (kind === "batter" ? 3 : 2) ? numberText(base!) :
-                <input type="number" aria-label={roleName[kind] + " " + stat + " 기준값"} min="0" placeholder="입력" value={base ?? ""}
-                  onChange={e => {
-                    const value = e.target.value === "" ? undefined : e.target.valueAsNumber;
-                    if (value !== undefined && (!Number.isFinite(value) || value < 0)) return;
-                    setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}));
-                  }}/>}</td><td data-gain={own > 0}>{signed(own)}</td><td data-loss={opponent < 0}>{signed(opponent)}</td>
-                <td><b>{base === undefined ? "—" : numberText(base + own + opponent)}</b></td></tr>)}</tbody></table>
+          <h3>{who.player.name || "편집 중인 선수"} <small>{roleName[kind]}</small></h3>
+          <StatBars rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
+            setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}))}/>
           <details className="match-ledger"><summary>스킬 적용 내역 · {match.skills[kind].length}개</summary>
             {!match.skills[kind].length && <p>등록한 스킬이 없습니다.</p>}
             {match.skills[kind].map((skill, i) => <div key={i}><strong>{skill.name}</strong><ul>
@@ -86,7 +87,7 @@ export function LineupMatchup({players, results, back}: {
         </section>;
       })}</div>
       {match.usesRatio && <p className="match-foot">하드 트레이닝·5툴의 비율 효과는 공지 수치와 점수표 구간에 맞춰 소수점을 내린 예상값입니다. 지구력 또는 주루·수비를 입력하면 해당 기준값으로 다시 계산합니다.</p>}
-      <p className="match-foot">기준값은 선수 편집의 적용 능력치입니다. 빈칸에 게임 수치를 입력하면 대결 시 수치까지 볼 수 있습니다. 이 화면의 입력은 덱 점수에 영향을 주지 않습니다.</p>
+      <p className="match-foot">막대 끝의 선은 효과 적용 후 수치입니다. 빗금은 감소량입니다. 기타 보너스에는 강화·초월·덱스코어·스킬 기본 +3 등이 포함됩니다.</p>
     </> : <p className="match-note">내 라인업에 타자와 투수를 한 명씩 등록하거나 덱 도구에서 저장한 덱을 불러오세요.</p>}
   </section>;
 }

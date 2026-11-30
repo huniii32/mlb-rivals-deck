@@ -1,4 +1,5 @@
 import {lazy, Suspense, useState} from "react";
+import { LineupMatchup } from "./LineupMatchup";
 import { PlayerArt, gradeColor } from "../../components/CardArt";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
@@ -37,6 +38,7 @@ export function RenewalPlayerEditor({
   player: p,
   players,
   result: r,
+  results,
   update,
   counts,
   close,
@@ -46,6 +48,7 @@ export function RenewalPlayerEditor({
   player: PlayerInput;
   players: PlayerInput[];
   result: PlayerResult;
+  results: PlayerResult[];
   update: (patch: Partial<PlayerInput>) => void;
   counts: Record<BullpenRole, number>;
   close: () => void;
@@ -260,7 +263,7 @@ export function RenewalPlayerEditor({
           기본·훈련·특훈 수치를 입력하세요. 훈련재분배 후에는 훈련 수치만 바꾸면
           됩니다.
         </p>
-        <div className="stat-inputs">
+        <div className="editor-stat-layout"><div className="stat-inputs">
           <div className="stat-input-row stat-head">
             <span>항목</span>
             {stats.map((stat) => (
@@ -352,6 +355,8 @@ export function RenewalPlayerEditor({
               </strong>
             ))}
           </div>
+        </div>
+          <LineupMatchup key={p.excelRow} players={players} results={results} editing={p}/>
         </div>
       </section>
       <section className="editor-section">

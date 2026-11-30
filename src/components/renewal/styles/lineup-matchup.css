@@ -22,3 +22,41 @@
 .match-ledger ul {padding-left:1.2rem;margin:.4rem 0;font-size:.88rem;line-height:1.6}
 .match-note {background:var(--soft);border-radius:.5rem;padding:.75rem 1rem;line-height:1.5}
 @media(max-width:780px){.match-results{grid-template-columns:1fr}.match-pair{gap:.45rem}.match-pair select{min-width:0}.match-pair label{min-width:0}}
+
+.renewal .player-dialog:has(.editor-stat-layout) {width:min(1120px,calc(100% - 32px))}
+.editor-stat-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.editor-stat-layout > * {min-width:0}
+.editor-matchup {background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(.65rem,1vw,1.1rem)}
+.editor-matchup .match-pair,.editor-matchup .match-results {grid-template-columns:1fr}
+.editor-matchup h3 {margin:0}
+.editor-matchup .match-results section {padding:.6rem .75rem}
+.stat-chart {display:grid;gap:.85rem;font-variant-numeric:tabular-nums}
+.chart-row-title {display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+.chart-row-title > span {margin-left:auto;color:var(--muted)}
+.chart-row-title strong {color:var(--text);font-size:1.02rem}
+.chart-row-title input[type=number] {width:4.7rem;padding:.25rem}
+.chart-track {position:relative;height:14px;background:var(--soft);border-radius:3px;overflow:hidden;margin:.32rem 0}
+.chart-part,.chart-end {position:absolute;top:0;bottom:0}
+.chart-part+.chart-part {box-shadow:inset 1px 0 0 #ffffff45}
+.part-base {background:#71859c}
+.part-train {background:#3293d6}
+.part-spec {background:#e7a83f}
+.part-position {background:#a081d6}
+.part-other {background:#829785}
+.part-correction {background:#b07a58}
+.part-manual {background:#708298}
+.part-own {background:#13ad96}
+.part-opponent {background:#d65365}
+.chart-track .deduction {background-image:repeating-linear-gradient(135deg,transparent 0 3px,#361b2860 3px 5px)}
+.chart-end {width:2px;background:var(--text);box-shadow:0 0 0 1px var(--paper)}
+.chart-values {display:flex;flex-wrap:wrap;gap:.17rem .55rem;color:var(--muted);font-size:.75rem;line-height:1.5}
+.chart-values span {display:inline-flex;align-items:center;gap:.22rem}
+.chart-values i {width:.52rem;height:.52rem;border-radius:2px}
+.stat-chart > button {justify-self:start;white-space:normal;font-size:.8rem}
+.match-controls > summary {cursor:pointer;font-weight:650}
+.editor-matchup .match-note {font-size:.83rem;padding:.55rem .7rem}
+@media(max-width:900px){.editor-stat-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.renewal .player-dialog:has(.editor-stat-layout){width:calc(100% - 24px)}}
+.chart-track:has(.deduction) {height:20px}
+.chart-track:has(.deduction) .chart-part:not(.deduction) {bottom:7px}
+.chart-track .deduction {top:auto;height:6px}

@@ -27,7 +27,7 @@ export interface MatchStat { stat: string; base?: number; own: number; opponent:
 export interface EffectLine { description: string; status: "applied" | "off" | "unknown" }
 export interface MatchSkill { name: string; lines: EffectLine[]; source?: string; published?: string }
 
-export function calculateMatchup(batter: Contestant, pitcher: Contestant, roster: PlayerInput[], s: Situation, extra: ExtraStats) {
+export function calculateMatchup(batter: Contestant | undefined, pitcher: Contestant | undefined, roster: PlayerInput[], s: Situation, extra: ExtraStats) {
   const stats = (side: Contestant): MatchStat[] => {
     const kind = side.player.kind;
     const tracked = kind === "batter" ? BATTER_STATS.length : PITCHER_STATS.length;
@@ -35,10 +35,10 @@ export function calculateMatchup(batter: Contestant, pitcher: Contestant, roster
       stat, base: i < tracked ? side.result.final[i] : extra[kind][stat], own: 0, opponent: 0,
     }));
   };
-  const totals = { batter: stats(batter), pitcher: stats(pitcher) };
+  const totals = { batter: batter ? stats(batter) : [], pitcher: pitcher ? stats(pitcher) : [] };
   const skills: Record<Kind, MatchSkill[]> = { batter: [], pitcher: [] };
   const controls = new Set<keyof Situation | "velocity">();
-  const relief = bullpenRole(pitcher.player);
+  const relief = pitcher ? bullpenRole(pitcher.player) : null;
   const isRelief = relief !== null && relief !== "closer";
   let partial = false;
   let usesRatio = false;
@@ -98,7 +98,9 @@ export function calculateMatchup(batter: Contestant, pitcher: Contestant, roster
     }
     return typeof effect.change === "number" ? effect.change : undefined;
   }
-  for (const {player} of [batter, pitcher]) {
+  for (const side of [batter, pitcher]) {
+    if (!side) continue;
+    const {player} = side;
     const kind = player.kind;
     const opponent = kind === "batter" ? "pitcher" : "batter";
     for (const name of player.skills.filter(n => n.trim())) {
