@@ -30,33 +30,85 @@
 .editor-matchup .match-pair,.editor-matchup .match-results {grid-template-columns:1fr}
 .editor-matchup h3 {margin:0}
 .editor-matchup .match-results section {padding:.6rem .75rem}
-.stat-chart {display:grid;gap:.85rem;font-variant-numeric:tabular-nums}
-.chart-row-title {display:flex;align-items:center;gap:.5rem;font-size:.9rem}
-.chart-row-title > span {margin-left:auto;color:var(--muted)}
-.chart-row-title strong {color:var(--text);font-size:1.02rem}
-.chart-row-title input[type=number] {width:4.7rem;padding:.25rem}
-.chart-track {position:relative;height:14px;background:var(--soft);border-radius:3px;overflow:hidden;margin:.32rem 0}
-.chart-part,.chart-end {position:absolute;top:0;bottom:0}
-.chart-part+.chart-part {box-shadow:inset 1px 0 0 #ffffff45}
-.part-base {background:#71859c}
-.part-train {background:#3293d6}
-.part-spec {background:#e7a83f}
-.part-position {background:#a081d6}
-.part-other {background:#829785}
-.part-correction {background:#b07a58}
-.part-manual {background:#708298}
-.part-own {background:#13ad96}
-.part-opponent {background:#d65365}
-.chart-track .deduction {background-image:repeating-linear-gradient(135deg,transparent 0 3px,#361b2860 3px 5px)}
-.chart-end {width:2px;background:var(--text);box-shadow:0 0 0 1px var(--paper)}
-.chart-values {display:flex;flex-wrap:wrap;gap:.17rem .55rem;color:var(--muted);font-size:.75rem;line-height:1.5}
-.chart-values span {display:inline-flex;align-items:center;gap:.22rem}
-.chart-values i {width:.52rem;height:.52rem;border-radius:2px}
-.stat-chart > button {justify-self:start;white-space:normal;font-size:.8rem}
 .match-controls > summary {cursor:pointer;font-weight:650}
 .editor-matchup .match-note {font-size:.83rem;padding:.55rem .7rem}
 @media(max-width:900px){.editor-stat-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.renewal .player-dialog:has(.editor-stat-layout){width:calc(100% - 24px)}}
-.chart-track:has(.deduction) {height:20px}
-.chart-track:has(.deduction) .chart-part:not(.deduction) {bottom:7px}
-.chart-track .deduction {top:auto;height:6px}
+
+/* Both contestants share the scale of the selected view. */
+.lineup-matchup {
+  --own-bar: #168672;
+  --opponent-bar: #c25466;
+  --gain-ink: #086751;
+  --loss-ink: #9c354d;
+  --gain-bg: #e1f5ee;
+  --loss-bg: #fce9ed;
+  --chart-label: #526177;
+}
+.night .lineup-matchup {
+  --own-bar: #41c4a8;
+  --opponent-bar: #ee8998;
+  --gain-ink: #80e8ce;
+  --loss-ink: #ffb3c0;
+  --gain-bg: #153d38;
+  --loss-bg: #452a38;
+  --chart-label: #b2bfd1;
+}
+.renewal .stat-view-switch {
+  display:inline-flex; padding:3px; gap:3px; border-radius:10px; background:var(--soft); border:1px solid var(--line);
+  margin-top:.5rem;
+}
+.renewal .stat-view-switch button {
+  padding:.45rem 1rem; border:1px solid transparent; background:transparent; border-radius:7px;
+  color:var(--chart-label); font-weight:650; font-size:.9rem;
+}
+.renewal .stat-view-switch button[aria-pressed=true] {
+  background:var(--paper); border-color:var(--line); color:var(--text); box-shadow:0 1px 3px #15203122;
+}
+.lineup-matchup .match-results {align-items:start;margin-top:.85rem}
+.lineup-matchup .match-results > section {padding:clamp(.85rem,1.6vw,1.35rem);border-radius:14px}
+.lineup-matchup .match-results h3 {
+  display:flex;align-items:center;gap:.6rem;margin:0;padding:0 0 .85rem;border-bottom:1px solid var(--line);
+  font-size:1.25rem;line-height:1.3;
+}
+.lineup-matchup .match-results h3 small {font-size:.8rem;color:var(--chart-label);font-weight:550}
+.stat-chart {font-variant-numeric:tabular-nums}
+.stat-chart-row {padding:.85rem 0 .8rem;border-bottom:1px solid var(--line)}
+.chart-row-title,.chart-row-title > div {display:flex;align-items:center;gap:.55rem}
+.chart-row-title {justify-content:space-between;min-height:2.25rem}
+.chart-row-title > div {flex-wrap:wrap}
+.chart-row-title b {font-size:1rem}
+.stat-baseline,.outcome-value small {font-size:.82rem;color:var(--chart-label)}
+.stat-outcome {justify-content:flex-end}
+.outcome-value {display:flex;align-items:baseline;gap:.32rem}
+.outcome-value strong {font-size:1.5rem;line-height:1;font-weight:750;letter-spacing:-.04em}
+.stat-delta {border-radius:6px;padding:.08rem .42rem;font-size:.83rem;font-weight:700}
+.stat-delta[data-sign=gain] {color:var(--gain-ink);background:var(--gain-bg)}
+.stat-delta[data-sign=loss] {color:var(--loss-ink);background:var(--loss-bg)}
+.stat-ruler {position:relative;height:9px;border-radius:6px;background:var(--soft);margin:.5rem 0;overflow:hidden}
+[data-view=skills] .stat-ruler {background:var(--line)}
+.ruler-segment {position:absolute;inset-block:0}
+.ruler-zero {position:absolute;inset-block:0;width:2px;transform:translateX(-1px);background:var(--text)}
+.part-own {background:var(--own-bar)}
+.part-opponent {background:var(--opponent-bar)}
+.part-base,.part-manual {background:#7388a6}
+.part-train {background:#398dd1}
+.part-spec {background:#dca037}
+.part-position {background:#9874cc}
+.part-other {background:#80a393}
+.part-correction {background:#ae7959}
+.stat-effect-labels {display:flex;align-items:center;justify-content:space-between;color:var(--chart-label);font-size:.85rem}
+.stat-effect-labels span,.growth-legend span,.growth-breakdown dt {display:flex;align-items:center;gap:.35rem}
+.stat-effect-labels span::before,.growth-legend i,.growth-breakdown i {content:"";width:.5rem;height:.5rem;border-radius:2px;flex:none}
+.opponent-label::before {background:var(--opponent-bar)}
+.own-label::before {background:var(--own-bar)}
+.stat-effect-labels b {color:var(--text);font-size:.96rem}
+.lineup-matchup .stat-baseline-input {display:flex;align-items:center;gap:.5rem;color:var(--chart-label);font-size:.85rem}
+.lineup-matchup .stat-baseline-input input {width:5rem;text-align:right;padding:.25rem .5rem}
+.growth-legend {display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:.75rem 0;font-size:.85rem;color:var(--chart-label)}
+.growth-breakdown summary {font-size:.85rem;cursor:pointer;color:var(--chart-label)}
+.growth-breakdown dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.45rem 1.2rem;
+  background:var(--soft);border-radius:8px;padding:.75rem;margin:.4rem 0 0;font-size:.85rem}
+.growth-breakdown dl div {display:flex;justify-content:space-between;align-items:center;gap:.25rem}
+.growth-breakdown dd {margin:0;font-weight:700}
+.renewal .extra-stats-toggle {margin-top:.85rem;font-size:.85rem;padding:.4rem .65rem;white-space:normal}

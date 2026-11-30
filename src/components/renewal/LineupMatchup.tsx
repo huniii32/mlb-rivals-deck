@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Kind, PlayerInput, PlayerResult } from "../../lib/engine";
 import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
-import { statBar } from "../../lib/statChart";
-import { StatBars } from "./StatBars";
+import { statBar, partNames, type PartKey } from "../../lib/statChart";
+import { StatBars, chartScale, type ChartView } from "./StatBars";
 import "./styles/lineup-matchup.css";
 
 const kinds = ["batter", "pitcher"] as const;
@@ -10,6 +10,7 @@ const roleName = {batter: "타자", pitcher: "투수"};
 export function LineupMatchup({players, results, back, editing}: {
   players: PlayerInput[]; results: PlayerResult[]; back?: () => void; editing?: PlayerInput;
 }) {
+  const [view, setView] = useState<ChartView>("skills");
   const [picked, setPicked] = useState<Partial<Record<Kind, number>>>({});
   const [situation, setSituation] = useState(initialSituation);
   const [additional, setAdditional] = useState<Record<number, ExtraStats[Kind]>>({});
@@ -29,7 +30,8 @@ export function LineupMatchup({players, results, back, editing}: {
   };
   const charts = {batter:bars("batter"),pitcher:bars("pitcher")};
   const everyRow = [...charts.batter,...charts.pitcher];
-  const low = Math.min(0,...everyRow.map(r=>r.net)), high = Math.max(1,...everyRow.map(r=>r.gain));
+  const {low, high} = chartScale(everyRow, view);
+  const growthKeys = (Object.keys(partNames) as PartKey[]).filter(key => key !== "own" && key !== "opponent" && everyRow.some(r => r.parts.some(p => p.key === key)));
   function change<K extends keyof Situation>(key: K, value: Situation[K]) {
     setSituation(prev => ({...prev, [key]: value}));
   }
@@ -70,13 +72,18 @@ export function LineupMatchup({players, results, back, editing}: {
         {match.controls.has("velocity") && <p>파워 피쳐는 그래프에서 입력한 투수 구속과 타자 인내를 비교합니다.</p>}
       </fieldset></details>}
       {match.partial && <p className="match-note" role="status">확인된 효과만 합산했습니다. 빠진 스킬과 조건은 선수별 적용 내역에서 볼 수 있습니다.</p>}
+      <div className="stat-view-switch" role="group" aria-label="그래프 보기">
+        <button type="button" aria-pressed={view === "skills"} onClick={()=>setView("skills")}>스킬 증감</button>
+        <button type="button" aria-pressed={view === "growth"} onClick={()=>setView("growth")}>육성 구성</button>
+      </div>
+      {view === "growth" && <div className="growth-legend">{growthKeys.map(key=><span key={key}><i className={'part-'+key}/>{partNames[key]}</span>)}</div>}
       <div className="match-results">{shown.map(kind => {
         const who = kind === "batter" ? batter : pitcher;
         if (!who) return null;
         const key = who.player.excelRow;
         return <section key={kind} aria-label={roleName[kind] + " 대결 결과"}>
           <h3>{who.player.name || "편집 중인 선수"} <small>{roleName[kind]}</small></h3>
-          <StatBars rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
+          <StatBars view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
             setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}))}/>
           <details className="match-ledger"><summary>스킬 적용 내역 · {match.skills[kind].length}개</summary>
             {!match.skills[kind].length && <p>등록한 스킬이 없습니다.</p>}
@@ -87,7 +94,7 @@ export function LineupMatchup({players, results, back, editing}: {
         </section>;
       })}</div>
       {match.usesRatio && <p className="match-foot">하드 트레이닝·5툴의 비율 효과는 공지 수치와 점수표 구간에 맞춰 소수점을 내린 예상값입니다. 지구력 또는 주루·수비를 입력하면 해당 기준값으로 다시 계산합니다.</p>}
-      <p className="match-foot">막대 끝의 선은 효과 적용 후 수치입니다. 빗금은 감소량입니다. 기타 보너스에는 강화·초월·덱스코어·스킬 기본 +3 등이 포함됩니다.</p>
+      {view === "growth" && <p className="match-foot">기타 보너스에는 강화·초월·덱스코어·스킬 기본 +3 등이 포함됩니다.</p>}
     </> : <p className="match-note">내 라인업에 타자와 투수를 한 명씩 등록하거나 덱 도구에서 저장한 덱을 불러오세요.</p>}
   </section>;
 }

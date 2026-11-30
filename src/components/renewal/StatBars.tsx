@@ -1,42 +1,82 @@
 import { useState } from "react";
-import { partNames, type StatBar } from "../../lib/statChart";
+import { partNames, type StatBar, type StatPart } from "../../lib/statChart";
 
+export type ChartView = "skills" | "growth";
 const fmt = (n: number) => Number(n.toFixed(2)).toLocaleString("ko-KR");
-const signed = (n: number) => (n > 0 ? "+" : "") + fmt(n);
+const signed = (n: number) => n > 0 ? "+" + fmt(n) : fmt(n);
+const skillPart = (part: StatPart) => part.key === "own" || part.key === "opponent";
 
-export function StatBars({rows, low, high, role, input}: {
-  rows: StatBar[]; low: number; high: number; role: string;
+export function chartScale(rows: StatBar[], view: ChartView) {
+  let positive = 0, negative = 0;
+  for (const row of rows) {
+    let gains = 0, losses = 0;
+    for (const part of row.parts) {
+      if (skillPart(part) !== (view === "skills")) continue;
+      gains += Math.max(0, part.value);
+      losses += Math.max(0, -part.value);
+    }
+    positive = Math.max(positive, gains);
+    negative = Math.max(negative, losses);
+  }
+  if (view === "skills") {
+    const limit = Math.max(5, Math.ceil(Math.max(positive, negative) / 5) * 5);
+    return {low: -limit, high: limit};
+  }
+  return {low: -negative, high: Math.max(1, positive)};
+}
+
+function Segments({parts, low, high, label}: {
+  parts: StatPart[]; low: number; high: number; label: string;
+}) {
+  const unit = 100 / (high - low);
+  let pos = 0, neg = 0;
+  return <div className="stat-ruler" role="img" aria-label={label}>
+    {parts.map(({key,value}) => {
+      const start = value < 0 ? neg + value : pos;
+      if (value < 0) neg += value; else pos += value;
+      return <i key={key} className={'ruler-segment part-'+key} style={{left:(start-low)*unit+'%',width:Math.abs(value)*unit+'%'}}/>;
+    })}
+    {low < 0 && <i className="ruler-zero" style={{left:-low*unit+'%'}}/>}
+  </div>;
+}
+
+export function StatBars({rows, low, high, role, input, view}: {
+  rows: StatBar[]; low: number; high: number; role: string; view: ChartView;
   input: (stat: string, value?: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const percent = (v: number) => 100 * v / (high-low);
-  return <div className="stat-chart">
+  const skills = view === "skills";
+  return <div className="stat-chart" data-view={view}>
     {rows.filter(r => r.tracked || expanded).map(r => {
-      let pos = 0, loss = r.gain;
-      const details = r.parts.map(p=>partNames[p.key] + " " + signed(p.value)).join(" · ");
+      const parts = r.parts.filter(p => skillPart(p) === skills);
+      const delta = r.own + r.opponent;
+      const result = skills ? r.base === undefined ? undefined : r.net : r.base;
+      const labels = parts.map(p => partNames[p.key] + " " + signed(p.value)).join(" · ");
       return <div className="stat-chart-row" key={r.stat} data-stat={r.stat}>
-        <div className="chart-row-title"><b>{r.stat}</b>
-          {!r.tracked && <input aria-label={role + " " + r.stat + " 기준값"} type="number" min="0" placeholder="기준값" value={r.base ?? ""}
+        <div className="chart-row-title">
+          <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
+          <div className="stat-outcome">
+            {skills && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
+            <span className="outcome-value"><small>{skills ? "대결 시" : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
+          </div>
+        </div>
+        {!r.tracked && <label className="stat-baseline-input">기준값
+          <input aria-label={role + " " + r.stat + " 기준값"} type="number" min="0" placeholder="미입력" value={r.base ?? ""}
             onChange={e => { const n = e.target.valueAsNumber;
               if (!e.target.value) input(r.stat); else if (Number.isFinite(n) && n >= 0) input(r.stat,n);
-            }}/>}
-          <span>{r.base === undefined ? "기준 미입력" : fmt(r.base) + " →"} <strong>{r.base === undefined ? "증감 " + signed(r.net) : fmt(r.net)}</strong></span>
-        </div>
-        <div className="chart-track" role="img" aria-label={r.stat + " " + details + (r.base === undefined ? " · 증감 합계 " : " · 대결 시 ") + fmt(r.net)} title={details}>
-          {r.parts.filter(p=>p.value>0).map(p=>{
-            const start=pos; pos+=p.value;
-            return <i key={p.key} className={'chart-part part-'+p.key} style={{left:percent(start-low)+'%',width:percent(p.value)+'%'}}/>;
-          })}
-          {r.parts.filter(p=>p.value<0).map(p=>{
-            loss+=p.value;
-            return <i key={p.key} className={'chart-part deduction part-'+p.key} style={{left:percent(loss-low)+'%',width:percent(-p.value)+'%'}}/>;
-          })}
-          <i className="chart-end" style={{left:`clamp(0px, ${percent(r.net-low)}%, calc(100% - 2px))`}}/>
-        </div>
-        <div className="chart-values">{r.parts.map(p=><span key={p.key}><i className={'part-'+p.key}/>{partNames[p.key]} {p.key==='base'||p.key==='manual'?fmt(p.value):signed(p.value)}</span>)}</div>
+            }}/>
+        </label>}
+        <Segments parts={parts} low={low} high={high} label={r.stat + " · " + (labels || "반영된 수치 없음")}/>
+        {skills ? <div className="stat-effect-labels">
+          <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>
+          <span className="own-label">내 스킬 <b>{signed(r.own)}</b></span>
+        </div> : parts.length > 0 && <details className="growth-breakdown"><summary>{r.stat} 구성 수치</summary>
+          <dl>{parts.map(p => <div key={p.key}><dt><i className={'part-'+p.key}/>{partNames[p.key]}</dt>
+            <dd>{p.key==="base" || p.key==="manual" ? fmt(p.value) : signed(p.value)}</dd></div>)}</dl>
+        </details>}
       </div>;
     })}
-    <button type="button" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+    <button type="button" className="extra-stats-toggle" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
       {rows.filter(r=>!r.tracked).map(r=>r.stat).join("·")} {expanded ? "접기" : "보기 / 입력"}</button>
   </div>;
 }
