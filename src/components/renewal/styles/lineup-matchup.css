@@ -24,7 +24,7 @@
 @media(max-width:780px){.match-results{grid-template-columns:1fr}.match-pair{gap:.45rem}.match-pair select{min-width:0}.match-pair label{min-width:0}}
 
 .renewal .player-dialog:has(.editor-matchup) {width:min(1120px,calc(100% - 32px))}
-.editor-matchup {background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(.65rem,1vw,1.1rem)}
+.editor-matchup {min-width:0}
 .editor-matchup .match-pair,.editor-matchup .match-results {grid-template-columns:1fr}
 .editor-matchup h3 {margin:0}
 .editor-matchup .match-results section {padding:.6rem .75rem}
@@ -119,7 +119,7 @@
 .outgoing-bar i {background:var(--opponent-bar)}
 .outgoing-reductions p {margin:.5rem 0 0;font-size:.88rem}
 
-.editor-live-bars .stat-ruler {height:.95rem;margin:.4rem 0 .55rem}
+.editor-live-bars .stat-ruler {height:.65rem;margin:.35rem 0 .4rem}
 .editor-live-bars .ruler-segment + .ruler-segment {box-shadow:inset 1px 0 var(--paper)}
 .editor-matchup .editor-live-bars {margin:.45rem 0}
 .editor-matchup .editor-live-bars > section {border:0;padding:0}
@@ -133,36 +133,55 @@
 .stat-contributions b[data-change="1"] {color:var(--gain-ink)}
 .stat-contributions b[data-change="-1"] {color:var(--loss-ink)}
 
-.editable-stat-row {
+.editable-stat-head,.editable-stat-row {
   display:grid;
   grid-template-columns:minmax(0,1fr) clamp(12rem,27%,19rem);
-  grid-template-areas:"title inputs" "bar inputs" "legend inputs";
   column-gap:clamp(1.5rem,4vw,4rem);
   align-items:center;
 }
+.editable-stat-head {padding:.6rem 0;border-bottom:1px solid var(--line);color:var(--chart-label);font-size:.85rem;font-weight:650}
+.editable-stat-head > div {text-align:center}
+.editable-stat-row {grid-template-areas:"title inputs" "bar inputs" "legend inputs";padding:.55rem 0}
 .editable-stat-row .chart-row-title {grid-area:title}
 .editable-stat-row .stat-ruler {grid-area:bar}
 .editable-stat-row .stat-contributions {grid-area:legend}
-.stat-growth-inputs {
-  grid-area:inputs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;
+.stat-growth-inputs {grid-area:inputs}
+.editable-stat-head > div,.stat-growth-inputs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;
 }
-.renewal .stat-growth-inputs label {display:grid;gap:.3rem;text-align:center;color:var(--chart-label);font-size:.83rem}
 .renewal .stat-growth-inputs input {
   box-sizing:border-box;min-width:0;max-width:100%;width:100%;margin:0;
   padding:.5rem .15rem;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums;
 }
 @media(max-width:680px) {
-  .editable-stat-row {
+  .editable-stat-head,.editable-stat-row {
     grid-template-columns:minmax(0,1fr) minmax(7.8rem,42%);
-    grid-template-areas:"title inputs" "bar inputs" "legend legend";
     column-gap:.8rem;
   }
+  .editable-stat-row {grid-template-areas:"title inputs" "bar inputs" "legend legend"}
   .editable-stat-row .chart-row-title {min-height:0;gap:.25rem;flex-wrap:wrap}
   .editable-stat-row .stat-delta {display:none}
   .editable-stat-row .outcome-value strong {font-size:1.1rem}
   .editable-stat-row .stat-contributions {margin-top:.4rem}
-  .stat-growth-inputs {gap:.25rem}
+  .editable-stat-head > div,.stat-growth-inputs {gap:.25rem}
   .renewal .stat-growth-inputs input {appearance:textfield}
   .stat-growth-inputs input::-webkit-inner-spin-button,
   .stat-growth-inputs input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
 }
+
+.editor-matchup .outgoing-reductions {
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;
+  padding:.65rem .8rem;margin:.65rem 0;background:var(--soft);border:0;border-radius:8px;
+}
+.editor-matchup .outgoing-reductions h3 {font-size:.93rem}
+.editor-matchup .outgoing-reductions dl,.editor-matchup .outgoing-reductions dl div {
+  display:flex;align-items:baseline;gap:.35rem;
+}
+.editor-matchup .outgoing-reductions dl {flex-wrap:wrap;gap:.3rem 1rem;margin:0;font-size:.92rem}
+.editor-matchup .outgoing-reductions dd {display:block}
+.editor-matchup .outgoing-reductions p {margin:0;color:var(--chart-label)}
+.editor-stat-options > details {margin:0;border-bottom:1px solid var(--line)}
+.editor-stat-options > details:last-child {border-bottom:0}
+.editor-stat-options > details > summary {cursor:pointer;padding:.65rem 0;font-weight:650;font-size:.92rem}
+.editor-stat-options > details[open] {padding-bottom:.65rem}
+.renewal .editor-live-bars .extra-stats-toggle {background:transparent;border:0;color:var(--chart-label);margin:.2rem 0 0;padding:.5rem 0}

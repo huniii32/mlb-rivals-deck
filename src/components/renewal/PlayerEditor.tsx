@@ -93,10 +93,7 @@ export function RenewalPlayerEditor({
   }
   function growthInputs(index: number) {
     return <div className="stat-growth-inputs" role="group" aria-label={stats[index] + " 육성 입력"}>
-      {(["base", "train", "spec"] as const).map(field => <label key={field}>
-        <span>{partNames[field]}</span>
-        {statInput(field, partNames[field], index)}
-      </label>)}
+      {(["base", "train", "spec"] as const).map(field => statInput(field, partNames[field], index))}
     </div>;
   }
   const autoRows: [string, number[]][] = [
@@ -259,11 +256,6 @@ export function RenewalPlayerEditor({
         </p>}
       </section>
       <section className="editor-section">
-        <h3>능력치 입력</h3>
-        <p className="editor-hint">
-          기본·훈련·특훈 수치를 입력하세요. 훈련재분배 후에는 훈련 수치만 바꾸면
-          됩니다.
-        </p>
         <LineupMatchup key={p.excelRow} players={players} results={results} editing={p} growthInputs={growthInputs}>
           <div className="stat-inputs">
             <div className="stat-input-row stat-head">

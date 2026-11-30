@@ -59,33 +59,11 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
         else if (Number.isSafeInteger(value) && value >= min) change(key, value);
       }}/></label>
   );
-  function renderResult(kind: Kind) {
-    const who = kind === "batter" ? batter : pitcher;
-    if (!match || !who) return null;
-    const key = who.player.excelRow;
-    return <section key={kind} aria-label={roleName[kind] + " 대결 결과"}>
-      <h3>{who.player.name || "편집 중인 선수"} <small>{roleName[kind]}</small></h3>
-      <StatBars growthInputs={editing?.kind === kind ? growthInputs : undefined} paired={paired} view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
-        setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}))}/>
-      <details className="match-ledger"><summary>스킬 적용 내역 · {match.skills[kind].length}개</summary>
-        {!match.skills[kind].length && <p>등록한 스킬이 없습니다.</p>}
-        {match.skills[kind].map((skill, i) => <div key={i}><strong>{skill.name}</strong><ul>
-          {skill.lines.map((line,j) => <li key={j}><b>{({applied:"합산",off:"미적용",unknown:"미확인"})[line.status]}</b> {line.description}</li>)}</ul>
-          {skill.note && <p>{skill.note}</p>}
-          {skill.source && <a href={skill.source} target="_blank" rel="noreferrer">{effectSourceLabel(skill.source, skill.published)} ↗</a>}</div>)}
-      </details>
-    </section>;
-  }
-  return <section className={editing ? "lineup-matchup editor-matchup" : "panel lineup-matchup"} aria-label={editing ? "능력치 변화 그래프" : "타자 VS 투수"}>
-    <header>{editing ? <h3>능력치 구성</h3> : <div><h2>타자 VS 투수</h2><p>선수 한 명을 고르면 내 스킬 가산과 상대에게 주는 감소량을 볼 수 있습니다.</p></div>}
-      {editing && <div className="stat-view-switch" role="group" aria-label="능력치 그래프 보기">
-        <button type="button" aria-pressed={editorView === "combined"} onClick={() => selectEditorView("combined")}>스킬 증감</button>
-        <button type="button" aria-pressed={editorView === "detailed"} onClick={() => selectEditorView("detailed")}>육성 상세</button>
-      </div>}
-      {back && <button onClick={back}>라인업 보기</button>}</header>
-    {editing && <div className="match-results editor-live-bars">{renderResult(editing.kind)}</div>}
-    {children}
-    <div className="match-pair">
+  const calculationNotes = <>
+      {match?.skills.batter.some(skill => /자유\s*스윙|스피드\s*&\s*컨택/.test(skill.name) && skill.source?.startsWith("https://gamewith.jp/")) && <p className="match-foot">정확의 2% 효과는 스킬 적용 전 정확을 기준으로 계산하며, 게임 내 반올림 규칙이 확인될 때까지 소수로 표시합니다.</p>}
+      {match?.usesRatio && <p className="match-foot">하드 트레이닝·5툴의 비율 효과는 공지 수치와 점수표 구간에 맞춰 소수점을 내린 예상값입니다. 지구력 또는 주루·수비를 입력하면 해당 기준값으로 다시 계산합니다.</p>}
+  </>;
+  const playerSelect = (<div className="match-pair">
       {kinds.filter(kind => kind !== editing?.kind).map(kind => <label key={kind}>{editing ? "상대 " : ""}{roleName[kind]}
         <select aria-label={roleName[kind] + " 선택"} value={choose(kind)?.player.excelRow ?? ""} disabled={!roster.some(c=>c.player.kind===kind)}
           onChange={e => setPicked({...picked, [kind]: e.target.value ? Number(e.target.value) : undefined})}>
@@ -93,9 +71,8 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
           {roster.filter(c => c.player.kind === kind).map(({player:p}) =>
             <option key={p.excelRow} value={p.excelRow}>{p.name} · {p.pos}</option>)}
         </select></label>)}
-    </div>
-    {match ? <>
-      {match.controls.size > 0 && <details className="match-controls" open={!editing}><summary>대결 상황 설정</summary><fieldset className="match-situation"><legend>대결 상황</legend>
+    </div>);
+  const situationFields = match && match.controls.size > 0 && <fieldset className="match-situation"><legend>대결 상황</legend>
         {match.controls.has("mode") && <label>경기 모드<select value={situation.mode} onChange={e=>change("mode", e.target.value as Situation["mode"])}>
           <option value="rank">랭킹 대전</option><option value="league">리그 모드</option><option value="live">라이브 매치</option></select></label>}
         {match.controls.has("score") && <label>투수 팀 점수 상황<select value={situation.score} onChange={e=>change("score",e.target.value as Situation["score"])}>
@@ -114,8 +91,45 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
         {match.controls.has("appearance") && numberControl("appearance","타자의 몇 번째 타석",1)}
         {match.controls.has("specialDeck") && numberControl("specialDeck","스페셜 덱스코어",0)}
         {match.controls.has("velocity") && <p>{paired ? "파워 피쳐는 그래프에서 입력한 투수 구속과 타자 인내를 비교합니다." : "파워 피쳐의 추가 감소는 투수 구속과 상대 타자의 인내를 알아야 판정할 수 있습니다."}</p>}
-      </fieldset></details>}
-      {match.partial && <p className="match-note" role="status">확인된 효과만 합산했습니다. 빠진 스킬과 조건은 선수별 적용 내역에서 볼 수 있습니다.</p>}
+      </fieldset>;
+  function renderLedger(kind: Kind, inEditor = false) {
+    if (!match) return null;
+    return (
+      <details className="match-ledger"><summary>스킬 적용 내역 · {match.skills[kind].length}개{inEditor && match.partial && " · 일부만 반영"}</summary>
+        {!match.skills[kind].length && <p>등록한 스킬이 없습니다.</p>}
+        {match.skills[kind].map((skill, i) => <div key={i}><strong>{skill.name}</strong><ul>
+          {skill.lines.map((line,j) => <li key={j}><b>{({applied:"합산",off:"미적용",unknown:"미확인"})[line.status]}</b> {line.description}</li>)}</ul>
+          {skill.note && <p>{skill.note}</p>}
+          {skill.source && <a href={skill.source} target="_blank" rel="noreferrer">{effectSourceLabel(skill.source, skill.published)} ↗</a>}</div>)}
+        {inEditor && <>{calculationNotes}<a className="match-foot" href={import.meta.env.BASE_URL + "references/skill-effects-20261130.xlsx"} download>스킬 효과·출처 전체표 받기 (.xlsx)</a></>}
+      </details>
+    );
+  }
+  function renderResult(kind: Kind) {
+    const who = kind === "batter" ? batter : pitcher;
+    if (!match || !who) return null;
+    const key = who.player.excelRow;
+    return <section key={kind} aria-label={roleName[kind] + " 대결 결과"}>
+      {editing?.kind === kind ? <div className="editable-stat-head" aria-hidden="true">
+        <span>능력치</span><div><span>기본</span><span>훈련</span><span>특훈</span></div>
+      </div> : <h3>{who.player.name || "편집 중인 선수"} <small>{roleName[kind]}</small></h3>}
+      <StatBars growthInputs={editing?.kind === kind ? growthInputs : undefined} paired={paired} view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
+        setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}))}/>
+      {editing?.kind !== kind && renderLedger(kind)}
+    </section>;
+  }
+  return <section className={editing ? "lineup-matchup editor-matchup" : "panel lineup-matchup"} aria-label={editing ? "능력치 변화 그래프" : "타자 VS 투수"}>
+    <header>{editing ? <h3>능력치 구성</h3> : <div><h2>타자 VS 투수</h2><p>선수 한 명을 고르면 내 스킬 가산과 상대에게 주는 감소량을 볼 수 있습니다.</p></div>}
+      {editing && <div className="stat-view-switch" role="group" aria-label="능력치 그래프 보기">
+        <button type="button" aria-pressed={editorView === "combined"} onClick={() => selectEditorView("combined")}>스킬 증감</button>
+        <button type="button" aria-pressed={editorView === "detailed"} onClick={() => selectEditorView("detailed")}>육성 상세</button>
+      </div>}
+      {back && <button onClick={back}>라인업 보기</button>}</header>
+    {editing && <div className="match-results editor-live-bars">{renderResult(editing.kind)}</div>}
+    {!editing && playerSelect}
+    {match ? <>
+      {!editing && situationFields && <details className="match-controls" open><summary>대결 상황 설정</summary>{situationFields}</details>}
+      {!editing && match.partial && <p className="match-note" role="status">확인된 효과만 합산했습니다. 빠진 스킬과 조건은 선수별 적용 내역에서 볼 수 있습니다.</p>}
       {!editing && <div className="stat-view-switch" role="group" aria-label="그래프 보기">
         <button type="button" aria-pressed={view === "skills"} onClick={()=>setView("skills")}>스킬 증감</button>
         <button type="button" aria-pressed={view === "growth"} onClick={()=>setView("growth")}>육성 구성</button>
@@ -125,18 +139,24 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
         <h3>상대 {roleName[missingRole]}에게 주는 감소</h3>
         {reductions.length > 0
           ? <dl>{reductions.map(r=><div key={r.stat}><dt>{r.stat}</dt><dd>
-            <span className="outgoing-bar" aria-hidden="true"><i style={{width:(-r.opponent / reductionLimit * 100) + "%"}}/></span>
+            {!editing && <span className="outgoing-bar" aria-hidden="true"><i style={{width:(-r.opponent / reductionLimit * 100) + "%"}}/></span>}
             <strong>{r.opponent}</strong>
           </dd></div>)}</dl>
           : <p>현재 조건에서 확인된 감소 효과가 없습니다.</p>}
         {match.conditionalReductions.map((c,i)=><p key={i}><b>{c.unknown ? "조건 미확인" : "조건 미충족"}</b> · {c.skill} · {c.when} · 발동 시 {c.stats.join("·")} {c.delta}</p>)}
       </section>}
+      {editing && <div className="editor-stat-options">
+        {renderLedger(editing.kind, true)}
+        <details><summary>능력치 추가 설정</summary>{children}</details>
+        <details><summary>상대 선수·대결 설정{paired && " · " + (editing.kind === "batter" ? pitcher?.player.name : batter?.player.name)}</summary>
+          {playerSelect}{situationFields}
+        </details>
+      </div>}
       {editing ? paired && <div className="match-results">{renderResult(editing.kind === "batter" ? "pitcher" : "batter")}</div>
         : <div className={paired ? "match-results" : "match-results single-contestant"}>{kinds.map(renderResult)}</div>}
-      {match.skills.batter.some(skill => /자유\s*스윙|스피드\s*&\s*컨택/.test(skill.name) && skill.source?.startsWith("https://gamewith.jp/")) && <p className="match-foot">정확의 2% 효과는 스킬 적용 전 정확을 기준으로 계산하며, 게임 내 반올림 규칙이 확인될 때까지 소수로 표시합니다.</p>}
-      {match.usesRatio && <p className="match-foot">하드 트레이닝·5툴의 비율 효과는 공지 수치와 점수표 구간에 맞춰 소수점을 내린 예상값입니다. 지구력 또는 주루·수비를 입력하면 해당 기준값으로 다시 계산합니다.</p>}
+      {!editing && calculationNotes}
       {view === "growth" && <p className="match-foot">기타 보너스에는 강화·초월·덱스코어·스킬 기본 +3 등이 포함됩니다.</p>}
-      {editing && <a className="match-foot" href={import.meta.env.BASE_URL + "references/skill-effects-20261130.xlsx"} download>스킬 효과·출처 전체표 받기 (.xlsx)</a>}
+
     </> : <p className="match-note">{roster.length ? "위에서 확인할 타자 또는 투수를 선택하세요." : "내 라인업에 선수를 등록하거나 덱 도구에서 저장한 덱을 불러오세요."}</p>}
   </section>;
 }
