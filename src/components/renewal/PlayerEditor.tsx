@@ -94,7 +94,7 @@ export function RenewalPlayerEditor({
   function growthInputs(index: number) {
     return <div className="stat-growth-inputs" role="group" aria-label={stats[index] + " 육성 입력"}>
       {(["base", "train", "spec"] as const).map(field => <label key={field}>
-        <span><i className={"input-stat-key part-" + field} aria-hidden="true"/>{partNames[field]}</span>
+        <span>{partNames[field]}</span>
         {statInput(field, partNames[field], index)}
       </label>)}
     </div>;

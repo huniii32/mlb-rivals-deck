@@ -6,9 +6,13 @@ const fmt = (n: number) => Number(n.toFixed(2)).toLocaleString("ko-KR");
 const signed = (n: number) => n > 0 ? "+" + fmt(n) : fmt(n);
 const skillPart = (part: StatPart) => part.key === "own" || part.key === "opponent";
 
-const inView = (part: StatPart, view: ChartView) => view === "combined" || skillPart(part) === (view === "skills");
+const inView = (part: StatPart, view: ChartView) => skillPart(part) === (view === "skills");
 
 export function chartScale(rows: StatBar[], view: ChartView) {
+  if (view === "combined") {
+    const endpoints = rows.flatMap(row => [row.base ?? 0, row.net]);
+    return {low: Math.min(0, ...endpoints), high: Math.max(1, ...endpoints)};
+  }
   let positive = 0, negative = 0;
   for (const row of rows) {
     let gains = 0, losses = 0;
@@ -42,6 +46,21 @@ function Segments({parts, low, high, label}: {
   </div>;
 }
 
+function SkillChangeBar({row, low, high}: {row: StatBar; low: number; high: number}) {
+  const baseline = row.base ?? 0;
+  const delta = row.own + row.opponent;
+  const span = (from: number, to: number) => ({
+    left: (Math.min(from,to) - low) / (high-low) * 100 + "%",
+    width: Math.abs(to-from) / (high-low) * 100 + "%",
+  });
+  const baselineLabel = row.base === undefined ? "기준 미입력" : "기준 " + fmt(row.base);
+  return <div className="stat-ruler" role="img" aria-label={row.stat + " · " + baselineLabel + " · 스킬 증감 " + signed(delta)}>
+    {row.base !== undefined && <i className="ruler-segment part-base" style={span(0,baseline)}/>}
+    {delta !== 0 && <i className={"ruler-segment " + (delta > 0 ? "skill-gain" : "skill-loss")} style={span(baseline,row.net)}/>}
+    {low < 0 && <i className="ruler-zero" style={{left: -low / (high-low) * 100 + "%"}}/>}
+  </div>;
+}
+
 export function StatBars({rows, low, high, role, input, view, paired, growthInputs}: {
   rows: StatBar[]; low: number; high: number; role: string; view: ChartView; paired: boolean;
   growthInputs?: (index: number) => ReactNode;
@@ -61,8 +80,8 @@ export function StatBars({rows, low, high, role, input, view, paired, growthInpu
         <div className="chart-row-title">
           <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
           <div className="stat-outcome">
-            {view !== "growth" && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
-            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : view === "combined" ? "합계" : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
+            {skills && delta !== 0 && <span className="stat-delta" data-sign={delta>0?"gain":"loss"}>{signed(delta)}</span>}
+            <span className="outcome-value"><small>{skills ? (paired ? "대결 시" : "내 스킬 적용") : view === "combined" ? "적용 후" : "육성 합계"}</small><strong>{result === undefined ? "—" : fmt(result)}</strong></span>
           </div>
         </div>
         {!r.tracked && <label className="stat-baseline-input">기준값
@@ -71,13 +90,16 @@ export function StatBars({rows, low, high, role, input, view, paired, growthInpu
               if (!e.target.value) input(r.stat); else if (Number.isFinite(n) && n >= 0) input(r.stat,n);
             }}/>
         </label>}
-        <Segments parts={parts} low={low} high={high} label={r.stat + " · " + (labels || "반영된 수치 없음")}/>
+        {view === "combined" ? <SkillChangeBar row={r} low={low} high={high}/>
+          : <Segments parts={parts} low={low} high={high} label={r.stat + " · " + (labels || "반영된 수치 없음")}/>}
         {inputs}
         {skills ? <div className="stat-effect-labels">
           {paired && <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>}
           <span className="own-label">내 스킬 <b>{signed(r.own)}</b></span>
         </div> : view === "combined" ? <ul className="stat-contributions" aria-label={r.stat + " 구성"}>
-          {parts.map(p => <li key={p.key}><i className={'part-'+p.key}/>{partNames[p.key]} <b>{p.key === "base" || p.key === "manual" ? fmt(p.value) : signed(p.value)}</b></li>)}
+          <li>기준 <b>{r.base === undefined ? "미입력" : fmt(r.base)}</b></li>
+          <li>내 스킬 <b data-change={Math.sign(r.own)}>{signed(r.own)}</b></li>
+          {paired && <li>상대 스킬 <b data-change={Math.sign(r.opponent)}>{signed(r.opponent)}</b></li>}
         </ul> : parts.length > 0 && <details className="growth-breakdown"><summary>{r.stat} 구성 수치</summary>
           <dl>{parts.map(p => <div key={p.key}><dt><i className={'part-'+p.key}/>{partNames[p.key]}</dt>
             <dd>{p.key==="base" || p.key==="manual" ? fmt(p.value) : signed(p.value)}</dd></div>)}</dl>

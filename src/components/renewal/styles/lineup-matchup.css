@@ -127,8 +127,10 @@
 .stat-contributions {display:flex;flex-wrap:wrap;gap:.3rem .85rem;padding:0;margin:0;list-style:none;font-size:.83rem;line-height:1.5;color:var(--chart-label)}
 .stat-contributions li {display:inline-flex;align-items:center;gap:.3rem}
 .stat-contributions b {color:var(--text);font-variant-numeric:tabular-nums}
-.stat-contributions i,.input-stat-key {display:inline-block;width:.6rem;height:.6rem;border-radius:2px;flex:none}
-.input-stat-key {margin-inline-end:.35rem}
+.skill-gain {background:var(--own-bar)}
+.skill-loss {background:var(--opponent-bar)}
+.stat-contributions b[data-change="1"] {color:var(--gain-ink)}
+.stat-contributions b[data-change="-1"] {color:var(--loss-ink)}
 
 .editable-stat-row {
   display:grid;
@@ -162,5 +164,4 @@
   .renewal .stat-growth-inputs input {appearance:textfield}
   .stat-growth-inputs input::-webkit-inner-spin-button,
   .stat-growth-inputs input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
-  .stat-growth-inputs .input-stat-key {width:.42rem;height:.42rem;margin-inline-end:.2rem}
 }
