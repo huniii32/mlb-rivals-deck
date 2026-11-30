@@ -1,4 +1,5 @@
 import {lazy, Suspense, useState} from "react";
+import { partNames } from "../../lib/statChart";
 import { LineupMatchup } from "./LineupMatchup";
 import { PlayerArt, gradeColor } from "../../components/CardArt";
 import { SkillSlot } from "../../components/SkillInput";
@@ -77,26 +78,26 @@ export function RenewalPlayerEditor({
       />
     );
   }
+  function statInput(field: StatField, label: string, index: number) {
+    return numberInput(`${stats[index]} ${label}`, p[field]?.[index] ?? "", value => {
+      const values: PlayerInput["base"] = [...(p[field] ?? ["", "", ""])];
+      values[index] = value;
+      update({ [field]: values });
+    }, field === "finalOv" ? String(r.auto[index] - r.tactics[index]) : undefined);
+  }
   function statRow(label: string, field: StatField) {
-    return (
-      <div className="stat-input-row" key={field}>
-        <span>{["base","train","spec"].includes(field) && <i className={"input-stat-key part-"+field} aria-hidden="true"/>}{label}</span>
-        {stats.map((stat, i) =>
-          numberInput(
-            `${stat} ${label}`,
-            p[field]?.[i] ?? "",
-            (v) => {
-              const arr = [
-                ...(p[field] ?? ["", "", ""]),
-              ] as PlayerInput["base"];
-              arr[i] = v;
-              update({ [field]: arr });
-            },
-            field === "finalOv" ? String(r.auto[i] - r.tactics[i]) : undefined,
-          ),
-        )}
-      </div>
-    );
+    return <div className="stat-input-row" key={field}>
+      <span>{label}</span>
+      {stats.map((_, i) => statInput(field, label, i))}
+    </div>;
+  }
+  function growthInputs(index: number) {
+    return <div className="stat-growth-inputs" role="group" aria-label={stats[index] + " 육성 입력"}>
+      {(["base", "train", "spec"] as const).map(field => <label key={field}>
+        <span><i className={"input-stat-key part-" + field} aria-hidden="true"/>{partNames[field]}</span>
+        {statInput(field, partNames[field], index)}
+      </label>)}
+    </div>;
   }
   const autoRows: [string, number[]][] = [
     ["스킬 기본", [3, 3, 3]],
@@ -263,102 +264,96 @@ export function RenewalPlayerEditor({
           기본·훈련·특훈 수치를 입력하세요. 훈련재분배 후에는 훈련 수치만 바꾸면
           됩니다.
         </p>
-        <div className="editor-stat-layout"><div className="stat-inputs"><div className="primary-stat-inputs">
-          <div className="stat-input-row stat-head">
-            <span>항목</span>
-            {stats.map((stat) => (
-              <b key={stat}>{stat}</b>
-            ))}
-          </div>
-          {statRow("기본", "base")}
-          {statRow("훈련", "train")}
-          {statRow("특훈", "spec")}
-          </div><div className="additional-stat-inputs">
-          <details className="stat-more">
-            <summary>
-              추가 능력치 · 시너지 · 라커룸{black ? " · 블랙 보너스" : ""}
-            </summary>
-            {statRow("포훈 보너스", "extra")}
-            {statRow("시너지", "synergy")}
-            {statRow("라커룸", "locker")}
-            {statRow("리더 영향력", "leaderBonus")}
-            {black && (
-              <>
-                {statRow("블랙포지션", "blackPos")}
-                {statRow("블랙부스트", "blackBoost")}
-              </>
-            )}
-            <p className="editor-hint">
-              포훈 보너스는 Lv 계산분 외의 추가 수치입니다. 리더 영향력은 게임에
-              표시된 합산 버프를 입력하세요.
-            </p>
-          </details>
-          <details className="auto-breakdown">
-            <summary>자동 가산 내역 확인</summary>
-            {autoRows.map(([label, values]) => (
-              <div className="stat-input-row" key={label}>
-                <span>{label}</span>
-                {stats.map((_, i) => (
-                  <b key={i} data-bonus={label}>
-                    {values[i] >= 0 ? "+" : ""}
-                    {values[i]}
-                  </b>
-                ))}
-              </div>
-            ))}
-          </details>
-          <div className="stat-input-row auto-total">
-            <span>자동 합계</span>
-            {stats.map((_, i) => (
-              <strong key={i} data-auto-stat={stats[i]}>
-                {r.auto[i]}
-              </strong>
-            ))}
-          </div>
-          <details className="manual-values">
-            <summary>게임 수치와 다를 때만 맞추기 · 선택사항</summary>
-            <p className="editor-hint">
-              자동 계산이 게임에 표시된 능력치와 같다면 비워두세요. 다를 때만
-              게임의 수치를 입력하면 됩니다.
-            </p>
-            <div className="manual-example">
-              <strong>예: 자동 계산 175 → 게임에는 180</strong>
-              <p>
-                180을 입력하면 적용 능력치가 180이 됩니다.
-                <br />
-                이후 강화로 +2가 붙으면 <b>182</b>로 자동 변경됩니다.
-              </p>
+        <LineupMatchup key={p.excelRow} players={players} results={results} editing={p} growthInputs={growthInputs}>
+          <div className="stat-inputs">
+            <div className="stat-input-row stat-head">
+              <span>추가 설정</span>
+              {stats.map(stat => <b key={stat}>{stat}</b>)}
             </div>
-            <p className="editor-hint">
-              훈련·초월·덱스코어를 바꿀 때도 변경된 만큼 더하거나 뺍니다.
-              {p.kind === "pitcher"
-                ? " 투수는 전술 보너스를 더하기 전 수치를 입력하세요. 전술 보너스는 별도로 계산됩니다."
-                : ""}
-            </p>
-            {statRow(
-              p.kind === "pitcher" ? "최종(전술 전)" : "최종",
-              "finalOv",
-            )}
-            {p.finalOv.some((v) => v !== "") && (
-              <button
-                className="reset-final"
-                onClick={() => update({ finalOv: ["", "", ""] })}
-              >
-                입력값 지우고 자동 계산 사용
-              </button>
-            )}
-          </details>
-          <div className="stat-input-row final-total">
-            <span>적용 능력치</span>
-            {stats.map((_, i) => (
-              <strong key={i} data-final-stat={stats[i]}>
-                {r.final[i]}
-              </strong>
-            ))}
+            <details className="stat-more">
+              <summary>
+                추가 능력치 · 시너지 · 라커룸{black ? " · 블랙 보너스" : ""}
+              </summary>
+              {statRow("포훈 보너스", "extra")}
+              {statRow("시너지", "synergy")}
+              {statRow("라커룸", "locker")}
+              {statRow("리더 영향력", "leaderBonus")}
+              {black && (
+                <>
+                  {statRow("블랙포지션", "blackPos")}
+                  {statRow("블랙부스트", "blackBoost")}
+                </>
+              )}
+              <p className="editor-hint">
+                포훈 보너스는 Lv 계산분 외의 추가 수치입니다. 리더 영향력은 게임에
+                표시된 합산 버프를 입력하세요.
+              </p>
+            </details>
+            <details className="auto-breakdown">
+              <summary>자동 가산 내역 확인</summary>
+              {autoRows.map(([label, values]) => (
+                <div className="stat-input-row" key={label}>
+                  <span>{label}</span>
+                  {stats.map((_, i) => (
+                    <b key={i} data-bonus={label}>
+                      {values[i] >= 0 ? "+" : ""}
+                      {values[i]}
+                    </b>
+                  ))}
+                </div>
+              ))}
+            </details>
+            <div className="stat-input-row auto-total">
+              <span>자동 합계</span>
+              {stats.map((_, i) => (
+                <strong key={i} data-auto-stat={stats[i]}>
+                  {r.auto[i]}
+                </strong>
+              ))}
+            </div>
+            <details className="manual-values">
+              <summary>게임 수치와 다를 때만 맞추기 · 선택사항</summary>
+              <p className="editor-hint">
+                자동 계산이 게임에 표시된 능력치와 같다면 비워두세요. 다를 때만
+                게임의 수치를 입력하면 됩니다.
+              </p>
+              <div className="manual-example">
+                <strong>예: 자동 계산 175 → 게임에는 180</strong>
+                <p>
+                  180을 입력하면 적용 능력치가 180이 됩니다.
+                  <br />
+                  이후 강화로 +2가 붙으면 <b>182</b>로 자동 변경됩니다.
+                </p>
+              </div>
+              <p className="editor-hint">
+                훈련·초월·덱스코어를 바꿀 때도 변경된 만큼 더하거나 뺍니다.
+                {p.kind === "pitcher"
+                  ? " 투수는 전술 보너스를 더하기 전 수치를 입력하세요. 전술 보너스는 별도로 계산됩니다."
+                  : ""}
+              </p>
+              {statRow(
+                p.kind === "pitcher" ? "최종(전술 전)" : "최종",
+                "finalOv",
+              )}
+              {p.finalOv.some((v) => v !== "") && (
+                <button
+                  className="reset-final"
+                  onClick={() => update({ finalOv: ["", "", ""] })}
+                >
+                  입력값 지우고 자동 계산 사용
+                </button>
+              )}
+            </details>
+            <div className="stat-input-row final-total">
+              <span>적용 능력치</span>
+              {stats.map((_, i) => (
+                <strong key={i} data-final-stat={stats[i]}>
+                  {r.final[i]}
+                </strong>
+              ))}
+            </div>
           </div>
-        </div></div>
-          <LineupMatchup key={p.excelRow} players={players} results={results} editing={p}/>
-        </div>
+        </LineupMatchup>
       </section>
       <section className="editor-section">
         <h3>

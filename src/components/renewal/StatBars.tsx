@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { partNames, type StatBar, type StatPart } from "../../lib/statChart";
 
 export type ChartView = "skills" | "growth" | "combined";
@@ -42,19 +42,22 @@ function Segments({parts, low, high, label}: {
   </div>;
 }
 
-export function StatBars({rows, low, high, role, input, view, paired}: {
+export function StatBars({rows, low, high, role, input, view, paired, growthInputs}: {
   rows: StatBar[]; low: number; high: number; role: string; view: ChartView; paired: boolean;
+  growthInputs?: (index: number) => ReactNode;
   input: (stat: string, value?: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const skills = view === "skills";
   return <div className="stat-chart" data-view={view}>
-    {rows.filter(r => r.tracked || expanded).map(r => {
+    {rows.map((r, index) => {
+      if (!r.tracked && !expanded) return null;
+      const inputs = r.tracked && growthInputs?.(index);
       const parts = r.parts.filter(p => inView(p, view));
       const delta = r.own + r.opponent;
       const result = view === "growth" ? r.base : r.base === undefined ? undefined : r.net;
       const labels = parts.map(p => partNames[p.key] + " " + signed(p.value)).join(" · ");
-      return <div className="stat-chart-row" key={r.stat} data-stat={r.stat}>
+      return <div className={inputs ? "stat-chart-row editable-stat-row" : "stat-chart-row"} key={r.stat} data-stat={r.stat}>
         <div className="chart-row-title">
           <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
           <div className="stat-outcome">
@@ -69,6 +72,7 @@ export function StatBars({rows, low, high, role, input, view, paired}: {
             }}/>
         </label>}
         <Segments parts={parts} low={low} high={high} label={r.stat + " · " + (labels || "반영된 수치 없음")}/>
+        {inputs}
         {skills ? <div className="stat-effect-labels">
           {paired && <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>}
           <span className="own-label">내 스킬 <b>{signed(r.own)}</b></span>

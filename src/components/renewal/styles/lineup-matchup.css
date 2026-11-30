@@ -23,17 +23,14 @@
 .match-note {background:var(--soft);border-radius:.5rem;padding:.75rem 1rem;line-height:1.5}
 @media(max-width:780px){.match-results{grid-template-columns:1fr}.match-pair{gap:.45rem}.match-pair select{min-width:0}.match-pair label{min-width:0}}
 
-.renewal .player-dialog:has(.editor-stat-layout) {width:min(1120px,calc(100% - 32px))}
-.editor-stat-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
-.editor-stat-layout > * {min-width:0}
+.renewal .player-dialog:has(.editor-matchup) {width:min(1120px,calc(100% - 32px))}
 .editor-matchup {background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:clamp(.65rem,1vw,1.1rem)}
 .editor-matchup .match-pair,.editor-matchup .match-results {grid-template-columns:1fr}
 .editor-matchup h3 {margin:0}
 .editor-matchup .match-results section {padding:.6rem .75rem}
 .match-controls > summary {cursor:pointer;font-weight:650}
 .editor-matchup .match-note {font-size:.83rem;padding:.55rem .7rem}
-@media(max-width:900px){.editor-stat-layout{grid-template-columns:1fr}}
-@media(max-width:600px){.renewal .player-dialog:has(.editor-stat-layout){width:calc(100% - 24px)}}
+@media(max-width:600px){.renewal .player-dialog:has(.editor-matchup){width:calc(100% - 24px)}}
 
 /* Both contestants share the scale of the selected view. */
 .lineup-matchup {
@@ -132,8 +129,38 @@
 .stat-contributions b {color:var(--text);font-variant-numeric:tabular-nums}
 .stat-contributions i,.input-stat-key {display:inline-block;width:.6rem;height:.6rem;border-radius:2px;flex:none}
 .input-stat-key {margin-inline-end:.35rem}
-@media(max-width:900px) {
-  .editor-stat-layout > .stat-inputs {display:contents}
-  .editor-stat-layout .primary-stat-inputs,.editor-stat-layout .additional-stat-inputs {border:1px solid var(--line);border-radius:10px;padding:0 .7rem}
-  .editor-stat-layout .additional-stat-inputs {order:2}
+
+.editable-stat-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(12rem,27%,19rem);
+  grid-template-areas:"title inputs" "bar inputs" "legend inputs";
+  column-gap:clamp(1.5rem,4vw,4rem);
+  align-items:center;
+}
+.editable-stat-row .chart-row-title {grid-area:title}
+.editable-stat-row .stat-ruler {grid-area:bar}
+.editable-stat-row .stat-contributions {grid-area:legend}
+.stat-growth-inputs {
+  grid-area:inputs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;
+}
+.renewal .stat-growth-inputs label {display:grid;gap:.3rem;text-align:center;color:var(--chart-label);font-size:.83rem}
+.renewal .stat-growth-inputs input {
+  box-sizing:border-box;min-width:0;max-width:100%;width:100%;margin:0;
+  padding:.5rem .15rem;text-align:center;font-size:1rem;font-variant-numeric:tabular-nums;
+}
+@media(max-width:680px) {
+  .editable-stat-row {
+    grid-template-columns:minmax(0,1fr) minmax(7.8rem,42%);
+    grid-template-areas:"title inputs" "bar inputs" "legend legend";
+    column-gap:.8rem;
+  }
+  .editable-stat-row .chart-row-title {min-height:0;gap:.25rem;flex-wrap:wrap}
+  .editable-stat-row .stat-delta {display:none}
+  .editable-stat-row .outcome-value strong {font-size:1.1rem}
+  .editable-stat-row .stat-contributions {margin-top:.4rem}
+  .stat-growth-inputs {gap:.25rem}
+  .renewal .stat-growth-inputs input {appearance:textfield}
+  .stat-growth-inputs input::-webkit-inner-spin-button,
+  .stat-growth-inputs input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+  .stat-growth-inputs .input-stat-key {width:.42rem;height:.42rem;margin-inline-end:.2rem}
 }

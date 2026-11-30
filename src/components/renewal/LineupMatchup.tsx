@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Kind, PlayerInput, PlayerResult } from "../../lib/engine";
 import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
 import { effectSourceLabel } from "../../lib/skillEffects";
@@ -8,8 +8,9 @@ import "./styles/lineup-matchup.css";
 
 const kinds = ["batter", "pitcher"] as const;
 const roleName = {batter: "타자", pitcher: "투수"};
-export function LineupMatchup({players, results, back, editing}: {
+export function LineupMatchup({players, results, back, editing, growthInputs, children}: {
   players: PlayerInput[]; results: PlayerResult[]; back?: () => void; editing?: PlayerInput;
+  growthInputs?: (index: number) => ReactNode; children?: ReactNode;
 }) {
   const [comparisonView, setView] = useState<ChartView>("skills");
   const view = editing ? "combined" : comparisonView;
@@ -54,7 +55,7 @@ export function LineupMatchup({players, results, back, editing}: {
     const key = who.player.excelRow;
     return <section key={kind} aria-label={roleName[kind] + " 대결 결과"}>
       <h3>{who.player.name || "편집 중인 선수"} <small>{roleName[kind]}</small></h3>
-      <StatBars paired={paired} view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
+      <StatBars growthInputs={editing?.kind === kind ? growthInputs : undefined} paired={paired} view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
         setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}))}/>
       <details className="match-ledger"><summary>스킬 적용 내역 · {match.skills[kind].length}개</summary>
         {!match.skills[kind].length && <p>등록한 스킬이 없습니다.</p>}
@@ -69,6 +70,7 @@ export function LineupMatchup({players, results, back, editing}: {
     <header>{editing ? <h3>능력치 구성</h3> : <div><h2>타자 VS 투수</h2><p>선수 한 명을 고르면 내 스킬 가산과 상대에게 주는 감소량을 볼 수 있습니다.</p></div>}
       {back && <button onClick={back}>라인업 보기</button>}</header>
     {editing && <div className="match-results editor-live-bars">{renderResult(editing.kind)}</div>}
+    {children}
     <div className="match-pair">
       {kinds.filter(kind => kind !== editing?.kind).map(kind => <label key={kind}>{editing ? "상대 " : ""}{roleName[kind]}
         <select aria-label={roleName[kind] + " 선택"} value={choose(kind)?.player.excelRow ?? ""} disabled={!roster.some(c=>c.player.kind===kind)}
