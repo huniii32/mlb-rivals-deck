@@ -1,0 +1,24 @@
+.renewal .lineup-matchup header {display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap}
+.lineup-matchup header p,.match-foot,.match-situation p {color:var(--muted);line-height:1.6}
+.match-pair,.match-results {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.match-pair label,.match-situation label {display:grid;gap:.35rem;font-weight:650}
+.match-pair select {width:100%}
+.match-situation {display:flex;align-items:end;flex-wrap:wrap;gap:1rem;border:1px solid var(--line);border-radius:.65rem;padding:1rem;margin:1rem 0}
+.match-situation legend {font-weight:700;padding:0 .4rem}
+.match-situation input {width:9rem}
+.match-results section {min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:.65rem;padding:clamp(.5rem,1.2vw,1rem)}
+.match-results h3 {margin:.3rem 0 .8rem}
+.match-results small,.match-foot {font-size:.85rem;color:var(--muted)}
+.match-results table {border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}
+.match-results td,.match-results th {padding:.45rem .15rem;border-bottom:1px solid var(--line);text-align:right}
+.match-results th:first-child {text-align:left}
+.match-results thead {font-size:.8rem;color:var(--muted)}
+.match-results input {max-width:100%;width:4rem;text-align:right;box-sizing:border-box;padding:.25rem}
+.match-results td[data-gain=true] {color:var(--blue);font-weight:700}
+.match-results td[data-loss=true] {font-weight:700}
+.match-ledger {margin:.8rem 0 .15rem;overflow-wrap:anywhere}
+.match-ledger summary {cursor:pointer;font-weight:700}
+.match-ledger div {border-top:1px solid var(--line);padding:.7rem 0 .2rem;margin-top:.55rem}
+.match-ledger ul {padding-left:1.2rem;margin:.4rem 0;font-size:.88rem;line-height:1.6}
+.match-note {background:var(--soft);border-radius:.5rem;padding:.75rem 1rem;line-height:1.5}
+@media(max-width:780px){.match-results{grid-template-columns:1fr}.match-pair{gap:.45rem}.match-pair select{min-width:0}.match-pair label{min-width:0}}

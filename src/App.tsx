@@ -1,3 +1,4 @@
+import { LineupMatchup } from "./components/renewal/LineupMatchup";
 import { useSiteUsage } from "./lib/siteUsage";
 import { rankingEligibility } from "./lib/rankingEligibility";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -117,13 +118,14 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null);
   const [setting, setSetting] = useState<Setting | null>(null);
   const [simulatorVisit, setSimulatorVisit] = useState(0);
-  const [tab, setTab] = useState<Page>(() => {
+  const [tab, setTab] = useState<Page | "matchup">(() => {
     const hash = window.location.hash.slice(1);
     // Supabase replaces the redirect hash with login tokens; keep the event destination.
     if (new URLSearchParams(window.location.search).get("event") === "1" && (!hash || hash.startsWith("access_token=") || hash.startsWith("error="))) return "simulator";
+    if (hash === "matchup") return "matchup";
     return ["lineup", "skills", "simulator", "ranking", "news"].includes(hash) ? hash as Page : hash.startsWith("d=") ? "ranking" : "lineup";
   });
-  useSiteUsage(tab === "simulator" ? null : tab);
+  useSiteUsage(tab === "simulator" ? null : tab === "matchup" ? "lineup" : tab);
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "dark");
   const [modal, setModal] = useState<"inquiry" | "patch" | "guide" | "inbox" | null>(null);
   const [preview, setPreview] = useState<Deck | null>(null);
@@ -348,7 +350,7 @@ export default function App() {
     setSelected(null);
   };
 
-  const navigate = (page: Page) => {
+  const navigate = (page: Page | "matchup") => {
     setTab(page);
     setSelected(null);
     setSetting(null);
@@ -358,7 +360,7 @@ export default function App() {
   };
 
   return (
-    <RenewalShell page={tab} navigate={navigate} theme={theme}
+    <RenewalShell page={tab === "matchup" ? "lineup" : tab} navigate={navigate} theme={theme}
       toggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} openModal={setModal}>
       {activeMailbox?.password && activeMailbox.token && <Suspense fallback={null}>
         <InboxNotification key={`${activeMailbox.id}:${activeMailbox.token}`} deck={{ ...activeMailbox, name: deck.name }}
@@ -419,10 +421,11 @@ export default function App() {
 
       }
       {tab === "lineup" && <>
-        <RenewalLineup deck={deck} results={results} onSelect={setSelected} openSettings={setSetting} openGuide={() => setModal("guide")} />
+        <RenewalLineup openMatchup={() => navigate("matchup")} deck={deck} results={results} onSelect={setSelected} openSettings={setSetting} openGuide={() => setModal("guide")} />
         <details className="card lineup-details"><summary>선수별 점수와 덱코 상세 보기</summary><ResultPanel players={players} results={results} /></details>
       </>}
 
+      {tab === "matchup" && <LineupMatchup key={deck.id} players={players} results={results} back={() => navigate("lineup")} />}
       {setting && <RenewalDialog title={setting} close={() => setSetting(null)}>
         <div className="working-settings">
           {setting === "덱스코어" ? <DeckScorePanel wbcCount={results.filter(r => r.wbcClubOvr > 0).length} preferredTeam={deck.preferredTeam ?? ""} setPreferredTeam={preferredTeam => patchDeck({ preferredTeam })}
@@ -443,6 +446,7 @@ export default function App() {
 
       {tab === "skills" && (
         <>
+          <button onClick={() => navigate("matchup")}>내 라인업 · 타자 VS 투수</button>
           <SkillLab tables={tables} />
           <details className="card skill-advanced"><summary>나만의 스킬 점수 설정 · 신규 스킬 추가</summary>
             <SkillPanel tables={tables} setTables={setTables} />

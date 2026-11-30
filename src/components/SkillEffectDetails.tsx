@@ -31,7 +31,7 @@ export function SkillEffectDetails({ kind, name, baseline, referenceOnly }: {
           {preview.length > 0 && <small>이 효과만 적용 시 · {preview.join(" / ")}</small>}
         </li>;
       })}</ul>
-      <a href={data.source} target="_blank" rel="noreferrer">공식 효과 설명 ↗</a>
+      <a href={data.source} target="_blank" rel="noreferrer">{data.published ? data.published + " 공지 당시 효과" : "공식 효과 설명"} ↗</a>
     </> : opened && <Suspense fallback={<p>공지 자료를 불러오는 중…</p>}><ArchivedSkillEffect kind={kind} name={name} /></Suspense>}
   </details>;
 }

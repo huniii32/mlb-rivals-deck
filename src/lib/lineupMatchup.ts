@@ -1,0 +1,150 @@
+import { BATTER_STATS, PITCHER_STATS, type Kind, type PlayerInput, type PlayerResult } from "./engine";
+import { bullpenRole } from "./bullpen";
+import { skillEffects, type MatchRule, type StatEffect } from "./skillEffects";
+import { isWbcCard, resolveWbcSkill } from "./wbcSkills";
+
+export const matchStats = {
+  batter: [...BATTER_STATS, "인내", "주루", "수비"],
+  pitcher: [...PITCHER_STATS, "구속", "제구", "지구력", "수비"],
+};
+export interface Contestant { player: PlayerInput; result: PlayerResult }
+export interface Situation {
+  score: "tie" | "ahead" | "behind";
+  mode: "rank" | "league" | "live";
+  batterHome: boolean;
+  runners: boolean;
+  outs: number;
+  faced: number;
+  appearance: number;
+  specialDeck?: number;
+}
+export const initialSituation: Situation = {
+  score: "tie", mode: "rank", batterHome: true, runners: false, outs: 0, faced: 1, appearance: 1,
+};
+type Stats = Partial<Record<string, number>>;
+export type ExtraStats = Record<Kind, Stats>;
+export interface MatchStat { stat: string; base?: number; own: number; opponent: number }
+export interface EffectLine { description: string; status: "applied" | "off" | "unknown" }
+export interface MatchSkill { name: string; lines: EffectLine[]; source?: string; published?: string }
+
+export function calculateMatchup(batter: Contestant, pitcher: Contestant, roster: PlayerInput[], s: Situation, extra: ExtraStats) {
+  const stats = (side: Contestant): MatchStat[] => {
+    const kind = side.player.kind;
+    const tracked = kind === "batter" ? BATTER_STATS.length : PITCHER_STATS.length;
+    return matchStats[kind].map((stat, i) => ({
+      stat, base: i < tracked ? side.result.final[i] : extra[kind][stat], own: 0, opponent: 0,
+    }));
+  };
+  const totals = { batter: stats(batter), pitcher: stats(pitcher) };
+  const skills: Record<Kind, MatchSkill[]> = { batter: [], pitcher: [] };
+  const controls = new Set<keyof Situation | "velocity">();
+  const relief = bullpenRole(pitcher.player);
+  const isRelief = relief !== null && relief !== "closer";
+  let partial = false;
+  let usesRatio = false;
+
+  function active(rule: MatchRule, p: PlayerInput, selected?: boolean): boolean | undefined {
+    switch (rule) {
+      case "always": return true;
+      case "country2": case "country4": return selected;
+      case "firstStarter": return p.pos === "SP1";
+      case "keystone": return ["SS", "2B"].includes(p.pos);
+      case "catcher": return p.pos === "C";
+      case "leadoff": return p.order === "" ? undefined : p.order === 1;
+      case "hitOrder": return p.order === "" ? undefined : [1,2,6,7,8,9].includes(p.order);
+      case "relief": return isRelief;
+      case "firstThreeOuts": controls.add("outs"); return s.outs < 3;
+      case "firstThreeBatters": controls.add("faced"); return s.faced <= 3;
+      case "firstSevenBatters": controls.add("faced"); return s.faced <= 7;
+      case "firstTwoPA": controls.add("appearance"); return s.appearance <= 2;
+      case "runner": controls.add("runners"); return s.runners;
+      case "tieBehind": controls.add("score"); return s.score !== "ahead";
+      case "tieAhead": controls.add("score"); return s.score !== "behind";
+      case "league": controls.add("mode"); return s.mode === "league";
+      case "leagueLive": controls.add("mode"); return s.mode !== "rank";
+      case "home": case "away": {
+        controls.add("batterHome");
+        const home = p.kind === "batter" ? s.batterHome : !s.batterHome;
+        return rule === "home" ? home : !home;
+      }
+      case "velocity": {
+        controls.add("velocity");
+        const speed = extra.pitcher["구속"], patience = extra.batter["인내"];
+        return speed === undefined || patience === undefined ? undefined : speed > patience;
+      }
+    }
+  }
+  function amount(effect: StatEffect, name: string, kind: Kind) {
+    if (effect.formula === "specialDeck") {
+      controls.add("specialDeck");
+      if (s.specialDeck !== undefined) return Math.floor(s.specialDeck / 100);
+      const range = /스덱코\s*(\d+)\s*[-~]\s*(\d+)/.exec(name);
+      if (range && Math.floor(+range[1] / 100) === Math.floor(+range[2] / 100)) return Math.floor(+range[1] / 100);
+      return;
+    }
+    if (effect.formula === "maestro") { controls.add("outs"); return Math.min(12, s.outs); }
+    const formula = effect.formula;
+    if (typeof formula === "object") {
+      if ("reliefStart" in formula) { controls.add("outs"); return Math.max(2, formula.reliefStart - s.outs); }
+      usesRatio = true;
+      const sourceStats = formula.basis === "stamina" ? ["지구력"] : ["주루","수비"];
+      const values = sourceStats.map(stat => extra[kind][stat]);
+      const scaled = (value: number) => Math.floor(value * formula.percent / 100);
+      if (values.every((v): v is number => v !== undefined)) return scaled(values.reduce((a,b)=>a+b,0));
+      if (values.some(v => v !== undefined)) return;
+      const range = (formula.basis === "stamina" ? /\(지\s*(\d+)-(\d+)/ : /\(주수\s*(\d+)-(\d+)/).exec(name);
+      if (range && +range[1] <= +range[2] && scaled(+range[1]) === scaled(+range[2])) return scaled(+range[1]);
+      return;
+    }
+    return typeof effect.change === "number" ? effect.change : undefined;
+  }
+  for (const {player} of [batter, pitcher]) {
+    const kind = player.kind;
+    const opponent = kind === "batter" ? "pitcher" : "batter";
+    for (const name of player.skills.filter(n => n.trim())) {
+      const skill: MatchSkill = { name, lines: [] };
+      skills[kind].push(skill);
+      const wbc = resolveWbcSkill(player, name.replace(/^\[S\]/, "[S0]"), roster);
+      const description = skillEffects(kind, wbc?.name ?? name);
+      if (!description) {
+        partial = true;
+        skill.lines.push({status:"unknown", description:"스탯 증감 수치 미확인"});
+        continue;
+      }
+      skill.source = description.source;
+      skill.published = description.published;
+      const rpOnly = description.effects.some(e => e.rule === "relief");
+      if ((rpOnly && !isRelief) || (/\bWBC\b|WORLD BASEBALL CLASSIC/i.test(name) && !isWbcCard(player.card))) {
+        skill.lines.push({status:"off", description:rpOnly ? "중계 투수 전용" : "WBC 카드 전용"});
+        continue;
+      }
+      for (const effect of description.effects) {
+        const target = effect.target;
+        if (target === "팀 타자" || target === "등판 중인 팀 투수") {
+          skill.lines.push({status:"off", description:`${target} ${effect.stats.join("·")} +${effect.change} · 팀 동료 전용`});
+          continue;
+        }
+        const on = active(effect.rule, player, wbc?.name ? effect.selected : undefined);
+        const delta = amount(effect, name, kind);
+        const self = target === "본인";
+        const when = typeof effect.formula === "object" && "reliefStart" in effect.formula ? "중계 등판 후 현재 아웃 수 기준" : effect.when;
+        const ratio = typeof effect.formula === "object" && "basis" in effect.formula ? String(effect.change) : "";
+        const detail = `${ratio || when} · ${target} ${effect.stats.join("·")}`;
+        if (on === false) { skill.lines.push({status:"off", description:detail}); continue; }
+        if (on === undefined || delta === undefined) {
+          partial = true;
+          skill.lines.push({status:"unknown", description:detail + " · 조건 또는 수치 미확인"});
+          continue;
+        }
+        let fallback = "";
+        if (effect.formula === "specialDeck" && s.specialDeck === undefined) fallback = " (저장된 스덱코 구간)";
+        if (ratio && extra[kind][kind === "batter" ? "주루" : "지구력"] === undefined) fallback = " (저장된 능력치 구간)";
+        skill.lines.push({status:"applied", description:`${detail} ${delta >= 0 ? "+" : ""}${delta}${fallback}`});
+        for (const row of totals[self ? kind : opponent]) {
+          if (effect.stats.includes("전체") || effect.stats.includes(row.stat)) row[self ? "own" : "opponent"] += delta;
+        }
+      }
+    }
+  }
+  return { totals, skills, controls, partial, usesRatio };
+}
