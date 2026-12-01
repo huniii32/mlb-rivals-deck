@@ -131,131 +131,6 @@ export function RenewalPlayerEditor({
         </div>
       </div>
       <section className="editor-section">
-        <h3>기본 정보</h3>
-        <div className="player-info-grid">
-          <label>
-            선수 이름
-            <input
-              value={p.name}
-              maxLength={40}
-              onChange={(e) => update({ name: e.target.value })}
-            />
-          </label>
-          <label>
-            카드
-            <select
-              value={p.card}
-              onChange={(e) => update({ card: e.target.value })}
-            >
-              <option value="">카드 선택</option>
-              {LOOKUP.cards.map((c) => (
-                <option value={c} key={c}>
-                  {cardDisplayName(c)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            팀
-            <input
-              value={p.team}
-              placeholder="LAD"
-              list="editor-mlb-teams"
-              onChange={(e) => update({ team: e.target.value.toUpperCase() })}
-            />
-            <datalist id="editor-mlb-teams">{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</datalist>
-          </label>
-          <label>
-            포지션
-            <input
-              value={p.pos}
-              readOnly={!!role}
-              onChange={(e) => update({ pos: e.target.value })}
-            />
-          </label>
-          {isWbcCard(p.card) && <label>
-            WBC 카드 국가
-            <select aria-label="WBC 카드 국가" value={p.wbcCountry ?? ""} onChange={e => update({ wbcCountry: e.target.value })}>
-              <option value="">카드 뒷면 국가 선택</option>
-              {p.wbcCountry && !WBC_COUNTRIES[p.wbcCountry] && <option value={p.wbcCountry}>기존 값 확인: {p.wbcCountry}</option>}
-              {Object.entries(WBC_COUNTRIES).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
-            </select>
-          </label>}
-          {role && (
-            <label>
-              불펜 역할
-              <select
-                value={role}
-                onChange={(e) =>
-                  update({ bullpenRole: e.target.value as BullpenRole })
-                }
-              >
-                {BULLPEN_ROLES.map((k) => (
-                  <option
-                    key={k}
-                    value={k}
-                    disabled={k !== role && counts[k] >= ROLE_LIMITS[k]}
-                  >
-                    {ROLE_LABELS[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label>
-            연도{numberInput("연도", p.year, (v) => update({ year: v }))}
-          </label>
-          <label>선수 OVR (스페셜 440점)
-            {numberInput("선수 OVR", p.cardOvr ?? "", cardOvr => update({ cardOvr }))}
-          </label>
-          {p.kind === "batter" && (
-            <label>
-              타순{numberInput("타순", p.order, (v) => update({ order: v }))}
-            </label>
-          )}
-        </div>
-      </section>
-      <section className="editor-section">
-        <h3>
-          육성 단계 <small>카드별 기존 조견표 적용</small>
-        </h3>
-        <div className="growth-grid">
-          <label>
-            강화 Lv
-            {numberInput(
-              "강화 Lv",
-              p.enhLv,
-              (v) => update({ enhLv: v }),
-              "미입력",
-            )}
-          </label>
-          <label>
-            초월 Lv
-            {numberInput(
-              "초월 Lv",
-              p.transLv,
-              (v) => update({ transLv: v }),
-              "미입력",
-            )}
-          </label>
-          <label>
-            포지션훈련 Lv
-            {numberInput(
-              "포지션훈련 Lv",
-              p.pohLv,
-              (v) => update({ pohLv: v }),
-              "미입력",
-            )}
-          </label>
-        </div>
-        <p className="editor-hint training-applied" role="status" aria-label="포지션훈련 적용량">
-          포지션훈련 적용 · {stats.map((stat, i) => `${stat} +${r.poh[i] ?? 0}`).join(" / ")}
-        </p>
-        {typeof p.pohLv === "number" && p.pohLv > 20 && r.warnings.some(w => w.includes("포지션훈련")) && <p className="editor-hint" role="alert">
-          {p.pohLv <= 26 && Number.isInteger(p.pohLv) ? "포지션훈련 21~26레벨은 선호 구단 조건과 증가표 확인이 필요합니다. 확인된 20레벨까지만 자동 반영하며, 추가 효과는 게임 수치와 대조하세요." : "포지션훈련 레벨을 확인하세요. 최대 26레벨이며 정수로 입력해야 합니다."} 블랙 S3 점수도 도감 수치 확인 후 지원합니다.
-        </p>}
-      </section>
-      <section className="editor-section">
         <LineupMatchup key={p.excelRow} players={players} results={results} editing={p} growthInputs={growthInputs}>
           <div className="stat-inputs">
             <div className="stat-input-row stat-head">
@@ -328,27 +203,152 @@ export function RenewalPlayerEditor({
           </div>
         </LineupMatchup>
       </section>
-      <section className="editor-section" aria-labelledby="extra-player-stats">
-        <h3 id="extra-player-stats">추가 능력치</h3>
-        <div className="stat-inputs">
-          <div className="stat-input-row stat-head">
-            <span>항목</span>
-            {stats.map(stat => <b key={stat}>{stat}</b>)}
-          </div>
-          {statRow("포훈 보너스", "extra")}
-          {statRow("시너지", "synergy")}
-          {statRow("라커룸", "locker")}
-          {statRow("리더 영향력", "leaderBonus")}
-          {black && (
-            <>
-              {statRow("블랙포지션", "blackPos")}
-              {statRow("블랙부스트", "blackBoost")}
-            </>
+      <section className="editor-section">
+        <h3>기본 정보</h3>
+        <div className="player-info-grid">
+          <label>
+            선수 이름
+            <input
+              value={p.name}
+              maxLength={40}
+              onChange={(e) => update({ name: e.target.value })}
+            />
+          </label>
+          <label>
+            팀
+            <input
+              value={p.team}
+              placeholder="LAD"
+              list="editor-mlb-teams"
+              onChange={(e) => update({ team: e.target.value.toUpperCase() })}
+            />
+            <datalist id="editor-mlb-teams">{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</datalist>
+          </label>
+          <label>
+            카드
+            <select
+              value={p.card}
+              onChange={(e) => update({ card: e.target.value })}
+            >
+              <option value="">카드 선택</option>
+              {LOOKUP.cards.map((c) => (
+                <option value={c} key={c}>
+                  {cardDisplayName(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            연도{numberInput("연도", p.year, (v) => update({ year: v }))}
+          </label>
+          <label>
+            포지션
+            <input
+              value={p.pos}
+              readOnly={!!role}
+              onChange={(e) => update({ pos: e.target.value })}
+            />
+          </label>
+          {p.kind === "batter" && (
+            <label>
+              타순{numberInput("타순", p.order, (v) => update({ order: v }))}
+            </label>
           )}
+          {role && (
+            <label>
+              불펜 역할
+              <select
+                value={role}
+                onChange={(e) =>
+                  update({ bullpenRole: e.target.value as BullpenRole })
+                }
+              >
+                {BULLPEN_ROLES.map((k) => (
+                  <option
+                    key={k}
+                    value={k}
+                    disabled={k !== role && counts[k] >= ROLE_LIMITS[k]}
+                  >
+                    {ROLE_LABELS[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>선수 OVR (스페셜 440점)
+            {numberInput("선수 OVR", p.cardOvr ?? "", cardOvr => update({ cardOvr }))}
+          </label>
+          {isWbcCard(p.card) && <label>
+            WBC 카드 국가
+            <select aria-label="WBC 카드 국가" value={p.wbcCountry ?? ""} onChange={e => update({ wbcCountry: e.target.value })}>
+              <option value="">카드 뒷면 국가 선택</option>
+              {p.wbcCountry && !WBC_COUNTRIES[p.wbcCountry] && <option value={p.wbcCountry}>기존 값 확인: {p.wbcCountry}</option>}
+              {Object.entries(WBC_COUNTRIES).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
+            </select>
+          </label>}
         </div>
-        <p className="editor-hint">
-          포훈 보너스에는 레벨로 자동 적용된 값 외에 추가된 수치를, 리더 영향력에는 게임에 표시된 합산 버프를 입력하세요.
+      </section>
+      <section className="editor-section">
+        <h3>
+          육성 단계 · 추가 능력치
+        </h3>
+        <div className="growth-grid">
+          <label>
+            강화 Lv
+            {numberInput(
+              "강화 Lv",
+              p.enhLv,
+              (v) => update({ enhLv: v }),
+              "미입력",
+            )}
+          </label>
+          <label>
+            초월 Lv
+            {numberInput(
+              "초월 Lv",
+              p.transLv,
+              (v) => update({ transLv: v }),
+              "미입력",
+            )}
+          </label>
+          <label>
+            포지션훈련 Lv
+            {numberInput(
+              "포지션훈련 Lv",
+              p.pohLv,
+              (v) => update({ pohLv: v }),
+              "미입력",
+            )}
+          </label>
+        </div>
+        <p className="editor-hint training-applied" role="status" aria-label="포지션훈련 적용량">
+          포지션훈련 적용 · {stats.map((stat, i) => `${stat} +${r.poh[i] ?? 0}`).join(" / ")}
         </p>
+        {typeof p.pohLv === "number" && p.pohLv > 20 && r.warnings.some(w => w.includes("포지션훈련")) && <p className="editor-hint" role="alert">
+          {p.pohLv <= 26 && Number.isInteger(p.pohLv) ? "포지션훈련 21~26레벨은 선호 구단 조건과 증가표 확인이 필요합니다. 확인된 20레벨까지만 자동 반영하며, 추가 효과는 게임 수치와 대조하세요." : "포지션훈련 레벨을 확인하세요. 최대 26레벨이며 정수로 입력해야 합니다."} 블랙 S3 점수도 도감 수치 확인 후 지원합니다.
+        </p>}
+        <section aria-labelledby="extra-player-stats">
+          <h4 id="extra-player-stats">추가 능력치</h4>
+          <div className="stat-inputs">
+            <div className="stat-input-row stat-head">
+              <span>항목</span>
+              {stats.map(stat => <b key={stat}>{stat}</b>)}
+            </div>
+            {statRow("포훈 보너스", "extra")}
+            {statRow("시너지", "synergy")}
+            {statRow("라커룸", "locker")}
+            {statRow("리더 영향력", "leaderBonus")}
+            {black && (
+              <>
+                {statRow("블랙포지션", "blackPos")}
+                {statRow("블랙부스트", "blackBoost")}
+              </>
+            )}
+          </div>
+          <p className="editor-hint">
+            포훈 보너스에는 레벨로 자동 적용된 값 외에 추가된 수치를, 리더 영향력에는 게임에 표시된 합산 버프를 입력하세요.
+          </p>
+        </section>
       </section>
       <section className="editor-section">
         <h3>
