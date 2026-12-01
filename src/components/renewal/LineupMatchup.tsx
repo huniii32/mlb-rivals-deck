@@ -147,7 +147,7 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
       </section>}
       {editing && <div className="editor-stat-options">
         {renderLedger(editing.kind, true)}
-        <details><summary>능력치 추가 설정</summary>{children}</details>
+        <details><summary>계산 내역·게임 수치 보정</summary>{children}</details>
         <details><summary>상대 선수·대결 설정{paired && " · " + (editing.kind === "batter" ? pitcher?.player.name : batter?.player.name)}</summary>
           {playerSelect}{situationFields}
         </details>

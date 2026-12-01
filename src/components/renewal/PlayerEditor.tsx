@@ -259,28 +259,9 @@ export function RenewalPlayerEditor({
         <LineupMatchup key={p.excelRow} players={players} results={results} editing={p} growthInputs={growthInputs}>
           <div className="stat-inputs">
             <div className="stat-input-row stat-head">
-              <span>추가 설정</span>
+              <span>항목</span>
               {stats.map(stat => <b key={stat}>{stat}</b>)}
             </div>
-            <details className="stat-more">
-              <summary>
-                추가 능력치 · 시너지 · 라커룸{black ? " · 블랙 보너스" : ""}
-              </summary>
-              {statRow("포훈 보너스", "extra")}
-              {statRow("시너지", "synergy")}
-              {statRow("라커룸", "locker")}
-              {statRow("리더 영향력", "leaderBonus")}
-              {black && (
-                <>
-                  {statRow("블랙포지션", "blackPos")}
-                  {statRow("블랙부스트", "blackBoost")}
-                </>
-              )}
-              <p className="editor-hint">
-                포훈 보너스는 Lv 계산분 외의 추가 수치입니다. 리더 영향력은 게임에
-                표시된 합산 버프를 입력하세요.
-              </p>
-            </details>
             <details className="auto-breakdown">
               <summary>자동 가산 내역 확인</summary>
               {autoRows.map(([label, values]) => (
@@ -346,6 +327,28 @@ export function RenewalPlayerEditor({
             </div>
           </div>
         </LineupMatchup>
+      </section>
+      <section className="editor-section" aria-labelledby="extra-player-stats">
+        <h3 id="extra-player-stats">추가 능력치</h3>
+        <div className="stat-inputs">
+          <div className="stat-input-row stat-head">
+            <span>항목</span>
+            {stats.map(stat => <b key={stat}>{stat}</b>)}
+          </div>
+          {statRow("포훈 보너스", "extra")}
+          {statRow("시너지", "synergy")}
+          {statRow("라커룸", "locker")}
+          {statRow("리더 영향력", "leaderBonus")}
+          {black && (
+            <>
+              {statRow("블랙포지션", "blackPos")}
+              {statRow("블랙부스트", "blackBoost")}
+            </>
+          )}
+        </div>
+        <p className="editor-hint">
+          포훈 보너스에는 레벨로 자동 적용된 값 외에 추가된 수치를, 리더 영향력에는 게임에 표시된 합산 버프를 입력하세요.
+        </p>
       </section>
       <section className="editor-section">
         <h3>

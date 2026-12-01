@@ -209,13 +209,11 @@
   border-color: var(--line);
   padding: 13px 0;
 }
-.renewal .stat-more,
 .renewal .auto-breakdown,
 .renewal .manual-values {
   padding: 15px 0;
   border-bottom: 1px solid var(--line);
 }
-.renewal .stat-more summary,
 .renewal .auto-breakdown summary,
 .renewal .manual-values summary {
   cursor: pointer;
@@ -225,12 +223,11 @@
   padding: 3px 0;
   line-height: 1.8;
 }
-.renewal .stat-more[open] summary,
 .renewal .auto-breakdown[open] summary,
 .renewal .manual-values[open] summary {
   margin-bottom: 12px;
 }
-.renewal .stat-more .stat-input-row:last-of-type,
+.renewal .stat-inputs > .stat-input-row:last-child,
 .renewal .auto-breakdown .stat-input-row:last-child {
   border: 0;
 }
@@ -453,7 +450,6 @@
   .renewal .auto-total > strong {
     font-size: 16px;
   }
-  .renewal .stat-more summary,
   .renewal .auto-breakdown summary,
   .renewal .manual-values summary {
     font-size: 12px;
