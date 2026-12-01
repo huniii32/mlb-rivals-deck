@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { partNames, type StatBar, type StatPart } from "../../lib/statChart";
 
 export type EditorChartView = "combined" | "detailed";
@@ -62,22 +62,27 @@ function SkillChangeBar({row, low, high}: {row: StatBar; low: number; high: numb
   </div>;
 }
 
-export function StatBars({rows, low, high, role, input, view, paired, growthInputs}: {
+export function StatBars({rows, low, high, role, input, view, paired}: {
   rows: StatBar[]; low: number; high: number; role: string; view: ChartView; paired: boolean;
-  growthInputs?: (index: number) => ReactNode;
   input: (stat: string, value?: number) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const skills = view === "skills";
   return <div className="stat-chart" data-view={view}>
-    {rows.map((r, index) => {
+    {rows.map(r => {
       if (!r.tracked && !expanded) return null;
-      const inputs = r.tracked && growthInputs?.(index);
       const parts = r.parts.filter(p => inView(p, view));
       const delta = r.own + r.opponent;
       const result = view === "growth" ? r.base : r.base === undefined ? undefined : r.net;
       const labels = parts.map(p => partNames[p.key] + " " + signed(p.value)).join(" · ");
-      return <div className={inputs ? "stat-chart-row editable-stat-row" : "stat-chart-row"} key={r.stat} data-stat={r.stat}>
+      if (view === "combined" && r.tracked && !paired) {
+        return <div className="editor-summary-stat" data-stat={r.stat} key={r.stat}>
+          <b>{r.stat}</b><SkillChangeBar row={r} low={low} high={high}/>
+          <strong aria-label="스킬 적용 후">{fmt(r.net)}</strong>
+          <span className="stat-delta" data-sign={delta < 0 ? "loss" : "gain"} aria-label="내 스킬 증감">{signed(delta)}</span>
+        </div>;
+      }
+      return <div className="stat-chart-row" key={r.stat} data-stat={r.stat}>
         <div className="chart-row-title">
           <div><b>{r.stat}</b>{skills && r.base !== undefined && <span className="stat-baseline">기준 {fmt(r.base)}</span>}</div>
           <div className="stat-outcome">
@@ -93,7 +98,6 @@ export function StatBars({rows, low, high, role, input, view, paired, growthInpu
         </label>}
         {view === "combined" ? <SkillChangeBar row={r} low={low} high={high}/>
           : <Segments parts={parts} low={low} high={high} label={r.stat + " · " + (labels || "반영된 수치 없음")}/>}
-        {inputs}
         {skills ? <div className="stat-effect-labels">
           {paired && <span className="opponent-label">상대 스킬 <b>{signed(r.opponent)}</b></span>}
           <span className="own-label">내 스킬 <b>{signed(r.own)}</b></span>

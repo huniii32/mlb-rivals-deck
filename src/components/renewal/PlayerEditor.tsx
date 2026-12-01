@@ -1,5 +1,4 @@
 import {lazy, Suspense, useState} from "react";
-import { partNames } from "../../lib/statChart";
 import { LineupMatchup } from "./LineupMatchup";
 import { PlayerArt, gradeColor } from "../../components/CardArt";
 import { SkillSlot } from "../../components/SkillInput";
@@ -23,6 +22,7 @@ import {
   type BullpenRole,
 } from "../../lib/bullpen";
 const PlayerSkillPercentile = lazy(() => import("../PlayerSkillPercentile"));
+const editorTabs = ["능력치", "추가 능력치", "스킬"] as const;
 type NumberValue = number | "";
 type StatField =
   | "base"
@@ -54,6 +54,8 @@ export function RenewalPlayerEditor({
   counts: Record<BullpenRole, number>;
   close: () => void;
 }) {
+  const [tab, setTab] = useState(0);
+  const [infoOpen, setInfoOpen] = useState(() => !p.name.trim());
   const [showPercentile, setShowPercentile] = useState(false);
   const stats = p.kind === "batter" ? BATTER_STATS : PITCHER_STATS;
   const role = bullpenRole(p);
@@ -91,11 +93,6 @@ export function RenewalPlayerEditor({
       {stats.map((_, i) => statInput(field, label, i))}
     </div>;
   }
-  function growthInputs(index: number) {
-    return <div className="stat-growth-inputs" role="group" aria-label={stats[index] + " 육성 입력"}>
-      {(["base", "train", "spec"] as const).map(field => statInput(field, partNames[field], index))}
-    </div>;
-  }
   const autoRows: [string, number[]][] = [
     ["스킬 기본", [3, 3, 3]],
     ["초월", r.trans.map((n) => n ?? 0)],
@@ -123,15 +120,145 @@ export function RenewalPlayerEditor({
             {cardDisplayName(p.card) || "카드 선택 전"}
           </small>
           <h3>{p.name || "신규 선수"}</h3>
-          <p>입력하면 능력치와 점수가 바로 반영됩니다.</p>
         </div>
         <div className="editor-total">
           <span>최종 점수</span>
           <strong>{r.total.toFixed(1)}</strong>
         </div>
       </div>
-      <section className="editor-section">
-        <LineupMatchup key={p.excelRow} players={players} results={results} editing={p} growthInputs={growthInputs}>
+      <LineupMatchup key={p.excelRow} players={players} results={results} editing={p}/>
+      <div className="editor-tabs" role="tablist" aria-label="선수 편집 항목">
+        {editorTabs.map((label, i) => (
+          <button key={label} type="button" role="tab" id={`editor-tab-${i}`} aria-controls={`editor-panel-${i}`}
+            aria-selected={tab === i} tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
+            onKeyDown={e => {
+              const count = editorTabs.length;
+              const next = {
+                ArrowLeft: (i + count - 1) % count,
+                ArrowRight: (i + 1) % count,
+                Home: 0,
+                End: count - 1,
+              }[e.key];
+              if (next === undefined) return;
+              e.preventDefault();
+              setTab(next);
+              e.currentTarget.parentElement?.querySelectorAll("button")[next]?.focus();
+            }}>{label}</button>
+        ))}
+      </div>
+      <section role="tabpanel" id="editor-panel-0" aria-labelledby="editor-tab-0" hidden={tab !== 0}>
+        <div className="stat-inputs">
+          <div className="stat-input-row stat-head"><span>항목</span>{stats.map(stat => <b key={stat}>{stat}</b>)}</div>
+          {statRow("기본", "base")}
+          {statRow("훈련", "train")}
+          {statRow("특훈", "spec")}
+        </div>
+        <details className="auto-breakdown" open={infoOpen} onToggle={e => setInfoOpen(e.currentTarget.open)}>
+          <summary>선수 기본 정보</summary>
+          <div className="player-info-grid">
+            <label>
+              선수 이름
+              <input
+                value={p.name}
+                maxLength={40}
+                onChange={(e) => update({ name: e.target.value })}
+              />
+            </label>
+            <label>
+              팀
+              <input
+                value={p.team}
+                placeholder="LAD"
+                list="editor-mlb-teams"
+                onChange={(e) => update({ team: e.target.value.toUpperCase() })}
+              />
+              <datalist id="editor-mlb-teams">{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</datalist>
+            </label>
+            <label>
+              카드
+              <select
+                value={p.card}
+                onChange={(e) => update({ card: e.target.value })}
+              >
+                <option value="">카드 선택</option>
+                {LOOKUP.cards.map((c) => (
+                  <option value={c} key={c}>
+                    {cardDisplayName(c)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              연도{numberInput("연도", p.year, (v) => update({ year: v }))}
+            </label>
+            <label>
+              포지션
+              <input
+                value={p.pos}
+                readOnly={!!role}
+                onChange={(e) => update({ pos: e.target.value })}
+              />
+            </label>
+            {p.kind === "batter" && (
+              <label>
+                타순{numberInput("타순", p.order, (v) => update({ order: v }))}
+              </label>
+            )}
+            {role && (
+              <label>
+                불펜 역할
+                <select
+                  value={role}
+                  onChange={(e) =>
+                    update({ bullpenRole: e.target.value as BullpenRole })
+                  }
+                >
+                  {BULLPEN_ROLES.map((k) => (
+                    <option
+                      key={k}
+                      value={k}
+                      disabled={k !== role && counts[k] >= ROLE_LIMITS[k]}
+                    >
+                      {ROLE_LABELS[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>선수 OVR (스페셜 440점)
+              {numberInput("선수 OVR", p.cardOvr ?? "", cardOvr => update({ cardOvr }))}
+            </label>
+            {isWbcCard(p.card) && <label>
+              WBC 카드 국가
+              <select aria-label="WBC 카드 국가" value={p.wbcCountry ?? ""} onChange={e => update({ wbcCountry: e.target.value })}>
+                <option value="">카드 뒷면 국가 선택</option>
+                {p.wbcCountry && !WBC_COUNTRIES[p.wbcCountry] && <option value={p.wbcCountry}>기존 값 확인: {p.wbcCountry}</option>}
+                {Object.entries(WBC_COUNTRIES).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
+              </select>
+            </label>}
+          </div>
+          <details className="editor-section image-setting">
+            <summary>카드 이미지</summary>
+            <label>
+              영문 이름
+              <input
+                value={p.enName}
+                onChange={(e) => update({ enName: e.target.value })}
+              />
+            </label>
+            <label>
+              이미지 URL
+              <input
+                type="url"
+                value={p.photoUrl}
+                placeholder="비우면 기존 일러스트"
+                onChange={(e) => update({ photoUrl: e.target.value })}
+              />
+            </label>
+          </details>
+        </details>
+        <details className="auto-breakdown">
+          <summary>계산 내역·게임 수치 보정</summary>
           <div className="stat-inputs">
             <div className="stat-input-row stat-head">
               <span>항목</span>
@@ -201,97 +328,10 @@ export function RenewalPlayerEditor({
               ))}
             </div>
           </div>
-        </LineupMatchup>
+        </details>
       </section>
-      <section className="editor-section">
-        <h3>기본 정보</h3>
-        <div className="player-info-grid">
-          <label>
-            선수 이름
-            <input
-              value={p.name}
-              maxLength={40}
-              onChange={(e) => update({ name: e.target.value })}
-            />
-          </label>
-          <label>
-            팀
-            <input
-              value={p.team}
-              placeholder="LAD"
-              list="editor-mlb-teams"
-              onChange={(e) => update({ team: e.target.value.toUpperCase() })}
-            />
-            <datalist id="editor-mlb-teams">{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</datalist>
-          </label>
-          <label>
-            카드
-            <select
-              value={p.card}
-              onChange={(e) => update({ card: e.target.value })}
-            >
-              <option value="">카드 선택</option>
-              {LOOKUP.cards.map((c) => (
-                <option value={c} key={c}>
-                  {cardDisplayName(c)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            연도{numberInput("연도", p.year, (v) => update({ year: v }))}
-          </label>
-          <label>
-            포지션
-            <input
-              value={p.pos}
-              readOnly={!!role}
-              onChange={(e) => update({ pos: e.target.value })}
-            />
-          </label>
-          {p.kind === "batter" && (
-            <label>
-              타순{numberInput("타순", p.order, (v) => update({ order: v }))}
-            </label>
-          )}
-          {role && (
-            <label>
-              불펜 역할
-              <select
-                value={role}
-                onChange={(e) =>
-                  update({ bullpenRole: e.target.value as BullpenRole })
-                }
-              >
-                {BULLPEN_ROLES.map((k) => (
-                  <option
-                    key={k}
-                    value={k}
-                    disabled={k !== role && counts[k] >= ROLE_LIMITS[k]}
-                  >
-                    {ROLE_LABELS[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label>선수 OVR (스페셜 440점)
-            {numberInput("선수 OVR", p.cardOvr ?? "", cardOvr => update({ cardOvr }))}
-          </label>
-          {isWbcCard(p.card) && <label>
-            WBC 카드 국가
-            <select aria-label="WBC 카드 국가" value={p.wbcCountry ?? ""} onChange={e => update({ wbcCountry: e.target.value })}>
-              <option value="">카드 뒷면 국가 선택</option>
-              {p.wbcCountry && !WBC_COUNTRIES[p.wbcCountry] && <option value={p.wbcCountry}>기존 값 확인: {p.wbcCountry}</option>}
-              {Object.entries(WBC_COUNTRIES).map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
-            </select>
-          </label>}
-        </div>
-      </section>
-      <section className="editor-section">
-        <h3>
-          육성 단계 · 추가 능력치
-        </h3>
+      <section role="tabpanel" id="editor-panel-1" aria-labelledby="editor-tab-1" hidden={tab !== 1}>
+        <h3>육성 단계</h3>
         <div className="growth-grid">
           <label>
             강화 Lv
@@ -350,10 +390,7 @@ export function RenewalPlayerEditor({
           </p>
         </section>
       </section>
-      <section className="editor-section">
-        <h3>
-          스킬 <small>랭킹대전 기준</small>
-        </h3>
+      <section role="tabpanel" id="editor-panel-2" aria-labelledby="editor-tab-2" hidden={tab !== 2}>
         <div className="editor-skill-grid">
           {[0, 1, 2, 3].map((i) => (
             <SkillSlot
@@ -383,25 +420,6 @@ export function RenewalPlayerEditor({
           신규 WBC 스킬은 실제 카드·포지션으로 계산합니다. 하모니는 이름과 국가를 입력한 WBC 선수들을 타자·투수 전체에서 세며, 자신을 포함합니다. 스킬 비교의 조건 선택과 달리 덱에서는 라인업 변경에 따라 점수가 바뀝니다.
         </p>}
       </section>
-      <details className="editor-section image-setting">
-        <summary>카드 이미지</summary>
-        <label>
-          영문 이름
-          <input
-            value={p.enName}
-            onChange={(e) => update({ enName: e.target.value })}
-          />
-        </label>
-        <label>
-          이미지 URL
-          <input
-            type="url"
-            value={p.photoUrl}
-            placeholder="비우면 기존 일러스트"
-            onChange={(e) => update({ photoUrl: e.target.value })}
-          />
-        </label>
-      </details>
       <div className="editor-score-parts">
         <div>
           <span>능력치 점수</span>

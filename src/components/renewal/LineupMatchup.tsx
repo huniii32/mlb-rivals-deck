@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { Kind, PlayerInput, PlayerResult } from "../../lib/engine";
 import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
 import { effectSourceLabel } from "../../lib/skillEffects";
@@ -9,9 +9,8 @@ import "./styles/lineup-matchup.css";
 const editorViewKey = "rivals.editor.chartView";
 const kinds = ["batter", "pitcher"] as const;
 const roleName = {batter: "타자", pitcher: "투수"};
-export function LineupMatchup({players, results, back, editing, growthInputs, children}: {
+export function LineupMatchup({players, results, back, editing}: {
   players: PlayerInput[]; results: PlayerResult[]; back?: () => void; editing?: PlayerInput;
-  growthInputs?: (index: number) => ReactNode; children?: ReactNode;
 }) {
   const [comparisonView, setView] = useState<"skills" | "growth">("skills");
   const [editorView, setEditorView] = useState<EditorChartView>(() => {
@@ -110,10 +109,10 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
     if (!match || !who) return null;
     const key = who.player.excelRow;
     return <section key={kind} aria-label={roleName[kind] + " 대결 결과"}>
-      {editing?.kind === kind ? <div className="editable-stat-head" aria-hidden="true">
-        <span>능력치</span><div><span>기본</span><span>훈련</span><span>특훈</span></div>
-      </div> : <h3>{who.player.name || "편집 중인 선수"} <small>{roleName[kind]}</small></h3>}
-      <StatBars growthInputs={editing?.kind === kind ? growthInputs : undefined} paired={paired} view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
+      {editing?.kind === kind && view === "combined" && !paired &&
+        <div className="editor-chart-legend"><b>스킬 적용 능력치</b><span>기준</span><span>내 스킬</span></div>}
+      {editing?.kind !== kind && <h3>{who.player.name} <small>{roleName[kind]}</small></h3>}
+      <StatBars paired={paired} view={view} rows={charts[kind]} low={low} high={high} role={roleName[kind]} input={(stat,value) =>
         setAdditional(prev=>({...prev,[key]:{...prev[key],[stat]:value}}))}/>
       {editing?.kind !== kind && renderLedger(kind)}
     </section>;
@@ -145,13 +144,12 @@ export function LineupMatchup({players, results, back, editing, growthInputs, ch
           : <p>현재 조건에서 확인된 감소 효과가 없습니다.</p>}
         {match.conditionalReductions.map((c,i)=><p key={i}><b>{c.unknown ? "조건 미확인" : "조건 미충족"}</b> · {c.skill} · {c.when} · 발동 시 {c.stats.join("·")} {c.delta}</p>)}
       </section>}
-      {editing && <div className="editor-stat-options">
+      {editing && <details className="editor-stat-options"><summary>스킬 내역·대결 설정{match.partial && " · 일부 효과만 반영"}</summary>
         {renderLedger(editing.kind, true)}
-        <details><summary>계산 내역·게임 수치 보정</summary>{children}</details>
         <details><summary>상대 선수·대결 설정{paired && " · " + (editing.kind === "batter" ? pitcher?.player.name : batter?.player.name)}</summary>
           {playerSelect}{situationFields}
         </details>
-      </div>}
+      </details>}
       {editing ? paired && <div className="match-results">{renderResult(editing.kind === "batter" ? "pitcher" : "batter")}</div>
         : <div className={paired ? "match-results" : "match-results single-contestant"}>{kinds.map(renderResult)}</div>}
       {!editing && calculationNotes}
