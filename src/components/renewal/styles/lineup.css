@@ -509,3 +509,15 @@
     margin-bottom: 16px;
   }
 }
+
+.renewal .player-art .full-body-art {
+  box-sizing: border-box;
+  padding-top: 7px;
+}
+
+.renewal .player-art .full-body-art ~ .enhancement {
+  left: 1px;
+  top: 25%;
+  bottom: auto;
+  padding-inline: 2px;
+}
