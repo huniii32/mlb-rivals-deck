@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { PlayerArt } from "../../components/CardArt";
+import { PlayerPortrait } from "../../components/CardArt";
 import { cardDisplayName } from "../../lib/cardNames";
 import { BULLPEN_ROLES, ROLE_LABELS } from "../../lib/bullpen";
 import type { RosterPlayer as Player } from "./Lineup";
@@ -44,16 +44,8 @@ export function Stadium({
         {p.name ? (
           <>
             <div className="player-art">
-              {p.photoUrl ? (
-                <img className="gc-art" src={p.photoUrl} alt={p.name} />
-              ) : (
-                <PlayerArt
-                  kind={bat ? "batter" : "pitcher"}
-                  pos={p.artPos}
-                  team={p.team}
-                  card={p.card}
-                />
-              )}
+              <PlayerPortrait className="gc-art" name={p.name} enName={p.enName} photoUrl={p.photoUrl}
+                kind={bat ? "batter" : "pitcher"} pos={p.artPos} team={p.team} card={p.card} />
               <span className="position">{p.pos}</span>
               <b>{p.score.toFixed(1)}</b>
               {p.enhLv !== "" && (

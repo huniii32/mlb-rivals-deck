@@ -1,6 +1,6 @@
 import {lazy, Suspense, useState} from "react";
 import { LineupMatchup } from "./LineupMatchup";
-import { PlayerArt, gradeColor } from "../../components/CardArt";
+import { PlayerPortrait, gradeColor } from "../../components/CardArt";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
 import { TEAMS } from "../../lib/mlbTeams";
@@ -108,11 +108,7 @@ export function RenewalPlayerEditor({
     >
       <div className="player-edit-summary">
         <div className="editor-art" style={{ borderColor: gradeColor(p.card) }}>
-          {p.photoUrl ? (
-            <img src={p.photoUrl} alt={p.name} />
-          ) : (
-            <PlayerArt kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
-          )}
+          <PlayerPortrait name={p.name} enName={p.enName} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
         </div>
         <div>
           <small>
@@ -239,6 +235,7 @@ export function RenewalPlayerEditor({
           </div>
           <details className="editor-section image-setting">
             <summary>카드 이미지</summary>
+            <a href={import.meta.env.BASE_URL + "media/credits.html"} target="_blank" rel="noreferrer">선수 사진 출처</a>
             <label>
               영문 이름
               <input
@@ -251,7 +248,7 @@ export function RenewalPlayerEditor({
               <input
                 type="url"
                 value={p.photoUrl}
-                placeholder="비우면 기존 일러스트"
+                placeholder="비우면 선수 사진 또는 기본 일러스트"
                 onChange={(e) => update({ photoUrl: e.target.value })}
               />
             </label>

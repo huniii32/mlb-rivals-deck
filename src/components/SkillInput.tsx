@@ -1,3 +1,4 @@
+import { SkillMark } from "./SkillMark";
 import { SkillEffectDetails } from "./SkillEffectDetails";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, SkillTables } from "../lib/engine";
@@ -95,7 +96,7 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied, ba
   const detail = NEW_SKILLS.find(s => s.kind === kind && s.name === value);
   return (
     <div><label>
-      <span className="sk-head">{label}{n}
+      <span className="sk-head"><SkillMark kind={kind} name={value} />{label}{n}
         {sc !== null && value.trim() !== "" && <b className="pill">+{fmtScore(sc)}</b>}
         {sc === null && <b className="pill bad-pill">점수·조건 확인</b>}
       </span>

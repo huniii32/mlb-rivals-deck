@@ -747,3 +747,8 @@ button.dia-opt.on { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 2
 
 .sim-results-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .sim-results-heading h3 {margin:0}
+
+.skill-mark { display: inline-block; box-sizing: border-box; width: 26px; height: 26px; padding: 3px; border-radius: 6px; flex: none; }
+.skill-mark.batter { background: #184941; color: #acfae2; }
+.skill-mark.pitcher { background: #2b4270; color: #cce2ff; }
+.sk-head .skill-mark { margin-inline-end: 6px; }

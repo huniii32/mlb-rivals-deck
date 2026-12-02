@@ -16,6 +16,7 @@ export type RosterPlayer = {
   artPos: string;
   card: string;
   team: string;
+  enName?: string;
   photoUrl: string;
   score: number;
   skill: number | null;

@@ -1,3 +1,4 @@
+import { SkillMark } from "../SkillMark";
 import { SkillEffectDetails } from "../SkillEffectDetails";
 import { useState } from "react";
 import {
@@ -130,7 +131,7 @@ export function SkillLab({ tables }: { tables: SkillTables }) {
                 return (
                   <div className="skill-slot" key={slot}>
                     <div className="slot-heading">
-                      <span>스킬 {slot + 1}</span>
+                      <span><SkillMark kind={kind} name={chosen} />스킬 {slot + 1}</span>
                       <strong>
                         {score(chosen).toFixed(2)}
                         <small>점</small>

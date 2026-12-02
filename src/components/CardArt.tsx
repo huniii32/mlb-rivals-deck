@@ -1,5 +1,6 @@
 import { shortCardName } from "../lib/cardNames";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
+import { playerPortraitUrl } from "../lib/playerPortraits";
 import type { Kind } from "../lib/engine";
 import { gradeTheme, type GradeTheme } from "./card/theme";
 import { ROLE, variantOf } from "./card/figure";
@@ -7,7 +8,7 @@ import { Backdrop, Defs, Wordmark } from "./card/backdrop";
 import { BatterArt, CloserArt, RelieverArt, StarterArt } from "./card/players";
 
 // 게임식 일러스트 카드: 등급 프레임 + 타자/투수 벡터 일러스트 (자체 제작, 저작권 안전).
-// 수동 이미지 URL이 있으면 그걸 쓰고, 없으면 일러스트.
+// 일러스트는 등록된 사진이 없는 선수의 기본 카드 아트다.
 
 const GRADE_COLOR: [string, string][] = [
   ["블랙", "#a855f7"],
@@ -54,6 +55,25 @@ export function PlayerArt({ kind, pos, team, card = "" }: { kind: Kind; pos?: st
   );
 }
 
+type PortraitProps = Parameters<typeof PlayerArt>[0] & {
+  name: string; enName?: string; photoUrl?: string; className?: string;
+};
+
+export function PlayerPortrait(props: PortraitProps) {
+  const custom = props.photoUrl?.trim() || "";
+  const catalog = playerPortraitUrl(props.name, props.enName);
+  return <PortraitImage key={JSON.stringify([custom, catalog])} {...props} custom={custom} catalog={catalog} />;
+}
+
+function PortraitImage({ name, className, custom, catalog, ...art }: PortraitProps & { custom: string; catalog: string }) {
+  const sources = [...new Set([custom, catalog].filter(Boolean))];
+  const [index, setIndex] = useState(0);
+  const src = sources[index];
+  if (!src) return <PlayerArt {...art} />;
+  return <img className={className} src={src} alt={name} onError={() => setIndex(index + 1)}
+    style={src === catalog ? {objectFit: "cover", objectPosition: "50% 18%"} : undefined} />;
+}
+
 /** 카드 프레임 CSS 변수 (styles.css의 .gcard가 사용) + 등급색 외곽 글로우 */
 function frameVars(t: GradeTheme): CSSProperties {
   return {
@@ -66,9 +86,9 @@ function frameVars(t: GradeTheme): CSSProperties {
 }
 
 export function GameCard({
-  pos, name, team, card, score, filled, kind, artUrl, onClick, diff,
+  pos, name, enName, team, card, score, filled, kind, artUrl, onClick, diff,
 }: {
-  pos: string; name: string; team: string; card: string; score: number; filled: boolean;
+  pos: string; name: string; enName?: string; team: string; card: string; score: number; filled: boolean;
   kind: Kind; artUrl?: string; onClick: () => void; diff?: number;
 }) {
   if (!filled) {
@@ -100,9 +120,7 @@ export function GameCard({
         </b>
       )}
       <span className="gc-artbox">
-        {artUrl
-          ? <img className="gc-img" src={artUrl} alt={name} />
-          : <PlayerArt kind={kind} pos={pos} team={team} card={card} />}
+        <PlayerPortrait className="gc-img" name={name} enName={enName} photoUrl={artUrl} kind={kind} pos={pos} team={team} card={card} />
       </span>
       <span className="gc-name">{name}</span>
       <span className="dc-grade">{shortCardName(card)}</span>
