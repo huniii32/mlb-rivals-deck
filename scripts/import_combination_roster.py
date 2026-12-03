@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a team/theme roster gated by the current official combination eligibility list."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -12,8 +12,8 @@ import urllib.request
 from import_skill_probabilities import Rows
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / 'data/combination-roster'
-RATES = 'https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261105/RV1105LD.files/'
+CACHE = ROOT / 'data/combination-roster' / '2026-12-03'
+RATES = 'https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261202/RV1202LD_1.files/'
 LISTS = 'https://futuremlb-fn.qpyou.cn/futuremlb/push/list/SPM/'
 BOOKS = {
     'MSL072203': ['FIRST SPURT', 'SUMMER MONSTER', 'OCTOBER LEGEND', 'SLOW STARTER'],
@@ -72,8 +72,17 @@ def main():
         path=CACHE/(key+'.htm')
         if args.refresh or not path.exists(): path.write_bytes(urllib.request.urlopen(url,timeout=30).read())
         raw=path.read_bytes();sources.append({'key':key,'url':url,'sha256':hashlib.sha256(raw).hexdigest()});return parse_rows(raw)
-    eligibility=fetch('combination',RATES+'sheet159.htm')
-    moment=moment_rows(fetch('moment-team-theme',RATES+'sheet145.htm'))
+    eligibility=fetch('combination',RATES+'sheet158.htm')
+    moment=moment_rows(fetch('moment-team-theme',RATES+'sheet144.htm'))
+    # Row numbers move when the publisher inserts cards. Keep identifiers in saved draws.
+    target = ROOT/'src/data/combinationPlayers.json'
+    previous = defaultdict(deque)
+    for player in json.loads(target.read_text())['players']:
+        if player['grade']=='moment':
+            previous[(player['team'],player['theme'],player['enName'])].append(player['id'])
+    for i, player in enumerate(moment):
+        known = previous[(player['team'],player['theme'],player['enName'])]
+        player['id'] = known.popleft() if known else f'moment-261203-{i}'
     eligible_moment=Counter(normalized(r[1]) for r in eligibility if len(r)>=4 and r[0]=='Moment')
     if Counter(normalized(p['enName']) for p in moment)!=eligible_moment:raise ValueError('Moment list does not match current combination list')
     supreme=[]
@@ -86,7 +95,7 @@ def main():
     if len({p['id'] for p in players})!=len(players):raise ValueError('Duplicate card IDs')
     for grade in ['supreme','moment']:
         if {p['team'] for p in players if p['grade']==grade}!=TEAMS:raise ValueError(f'Missing team in {grade}')
-    out={'asOf':'2026-11-05','checkedAt':datetime.now(timezone.utc).date().isoformat(),'sources':sources,'excludedHistoricalSupremeCards':before-len(supreme),'players':players}
+    out={'asOf':'2026-12-03','checkedAt':datetime.now(timezone.utc).date().isoformat(),'sources':sources,'excludedHistoricalSupremeCards':before-len(supreme),'players':players}
     (ROOT/'src/data/combinationPlayers.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':'))+'\n')
     print(f'Imported {len(supreme)} Supreme + {len(moment)} Moment card entries, all 30 teams; excluded {before-len(supreme)} retired historical entries')
 

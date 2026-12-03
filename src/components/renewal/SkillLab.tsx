@@ -7,6 +7,7 @@ import {
 } from "../../lib/engine";
 import { SkillSearch } from "./SkillSearch";
 import { skillCondition as condition } from "../../lib/skillLabels";
+const levels = ["S0", "S1", "S2", "S3", "S4", "A", "B", "C", "D", "other"];
 const base = (name: string) =>
   name
     .replace(/^\[[^\]]+\]\s*/, "")
@@ -25,7 +26,7 @@ export function SkillLab({ tables }: { tables: SkillTables }) {
     ...tables.customs.filter((c) => c.kind === kind),
   ];
   const atLevel = (name: string, l: string) =>
-    l === "other" ? !/^\[S[0-4]\]/.test(name) : name.startsWith(`[${l}]`);
+    l === "other" ? !/^\[(?:S[0-4]|[A-D])\]/.test(name) : name.startsWith(`[${l}]`);
   const rows = allRows.filter((r) => atLevel(r.name, level));
   const names = [...new Set(rows.map((r) => base(r.name)))];
   const [combos, setCombos] = useState<{ level: string; name: string }[][]>([
@@ -145,7 +146,7 @@ export function SkillLab({ tables }: { tables: SkillTables }) {
                             changeLevel(side, slot, e.target.value)
                           }
                         >
-                          {["S0", "S1", "S2", "S3", "S4", "other"].map((l) => (
+                          {levels.map((l) => (
                             <option key={l} value={l}>
                               {l === "S0" ? "S" : l === "other" ? "기타" : l}
                             </option>
@@ -248,7 +249,7 @@ export function SkillLab({ tables }: { tables: SkillTables }) {
                 setPick({});
               }}
             >
-              {["S0", "S1", "S2", "S3", "S4", "other"].map((l) => (
+              {levels.map((l) => (
                 <option key={l} value={l}>
                   {l === "S0" ? "S" : l === "other" ? "기타" : l}
                 </option>

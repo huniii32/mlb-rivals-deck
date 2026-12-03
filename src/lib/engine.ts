@@ -1,3 +1,4 @@
+import { HOF19_SKILLS, resolveHofSkill, handlebarTeamLevel } from "./hofSkills";
 import { NEW_SKILLS } from "./skillUpdates";
 import { WBC_CLUB_BONUS, WBC_SKILLS, hasWbcClubBonus, resolveWbcSkill } from "./wbcSkills";
 import lookup from "../data/lookup.json";
@@ -21,8 +22,8 @@ interface Lookup {
 }
 export const LOOKUP: Lookup = {
   ...lookup,
-  batter: [...lookup.batter, ...WBC_SKILLS.filter(s => s.kind === "batter")],
-  pitcher: [...lookup.pitcher, ...WBC_SKILLS.filter(s => s.kind === "pitcher")],
+  batter: [...lookup.batter, ...HOF19_SKILLS.filter(s => s.kind === "batter"), ...WBC_SKILLS.filter(s => s.kind === "batter")],
+  pitcher: [...lookup.pitcher, ...HOF19_SKILLS.filter(s => s.kind === "pitcher"), ...WBC_SKILLS.filter(s => s.kind === "pitcher")],
 };
 
 export interface Chem {
@@ -70,6 +71,7 @@ export interface PlayerInput {
 }
 
 interface EvalCtx {
+  handlebarBonus?: number;
   preferredTeam?: string;
   players?: PlayerInput[];
   tacticsByRow?: Record<number, number>;
@@ -359,10 +361,10 @@ export function calcPlayer(
       warnings.push(`${s}: 중계 투수 전용 효과 미적용`);
       return {name: s, score: 0};
     }
-    const wbc = resolveWbcSkill(p, s, ctx.players);
-    if (wbc) {
-      if (!wbc.name) warnings.push(`${s}: ${wbc.note}`);
-      return {name: wbc.name ?? s, score: wbc.inactive ? 0 : wbc.name ? skillScore(p.kind, wbc.name, tables) : null, note: wbc.note};
+    const applied = resolveHofSkill(p, s) ?? resolveWbcSkill(p, s, ctx.players);
+    if (applied) {
+      if (!applied.name) warnings.push(`${s}: ${applied.note}`);
+      return {name: applied.name ?? s, score: applied.inactive ? 0 : applied.name ? skillScore(p.kind, applied.name, tables) : null, note: applied.note};
     }
     return {name: s, score: s.trim() ? skillScore(p.kind, s, tables) : 0};
   });
@@ -379,7 +381,7 @@ export function calcPlayer(
     const bad = p.skills.filter((s, i) => s.trim() && scores[i] === null);
     if (bad.length) warnings.push(`점수 없음: ${bad.join(", ")}`);
   }
-  const team = additionalTeamScore(p, chem);
+  const team = additionalTeamScore(p, chem) + (ctx.handlebarBonus ?? 0) * (4 / 9) * (p.kind === "batter" ? 2 : 2.35);
   ability += team;
   const knownSkill = scores.reduce<number>((sum, score) => sum + (score ?? 0), 0);
   const total = knownSkill + ability;
@@ -403,6 +405,7 @@ interface DeckLike {
 /** 덱의 선수별 계산 결과 (players와 같은 순서). 덱 비교·랭킹 등에서 재사용. */
 export function deckPlayerResults(d: DeckLike, tables: SkillTables): PlayerResult[] {
   const ctx: EvalCtx = {
+    handlebarBonus: handlebarTeamLevel(d.players),
     players: d.players,
     tacticsByRow: tacticBonuses(d.players, d.bullpenTactics),
     flags: d.flags, yearInputs: d.yearInputs,

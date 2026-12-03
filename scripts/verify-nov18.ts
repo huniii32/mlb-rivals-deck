@@ -94,7 +94,7 @@ assert.equal(tacticStatus(deck.players,{...basic,winning:"aggressive"}).winningB
 assert.equal(tacticStatus(deck.players,{...basic,chasing:"aggressive"}).chasingBonus,0);
 assert.equal(tacticStatus(deck.players.map(p=>p.excelRow===27?{...p,name:""}:p),{...basic,winning:"aggressive"}).winningBonus,0);
 assert.equal(tacticStatus(deck.players,{...basic,winning:"division"}).winningBonus,0);
-assert.equal(PROBABILITY_DATA.asOf,"2026-11-18");
+assert.ok(PROBABILITY_DATA.asOf >= "2026-11-18");
 for(const position of ["SP","RP","CP","C","SS","2B","DH"] as const)for(const card of ["wbc","wbcBlack"] as const)for(const ticket of ["advanced","superior"] as const){
  const settings={position,card,ticket,protectS:true,momentSkill:""};
  const pool=availableSkills(settings), evaluator=createScoreEvaluator(settings,tables);

@@ -150,7 +150,7 @@ export function ScoreGuideModal({ close }: { close: () => void }) {
             <Formula label="타자 능력치 점수"><span>파워 × <b>1.1</b></span> + <span>정확 × <b>0.9</b></span><br />+ <span>선구 × <b>0.4</b></span></Formula>
             <Formula label="투수 능력치 점수"><span>변화 × <b>1.15</b></span> + <span>구위 × <b>1.2</b></span><br />+ 팀 추가점수</Formula>
           </div>
-          <p className="score-note">위 능력치는 덱스코어·전술·팀 케미를 반영한 값입니다. 투수 팀 추가점수는 락다운의 환산값입니다. 컴백 플래그의 조건부 팀 타자 효과는 포함하지 않습니다.</p>
+          <p className="score-note">위 능력치는 덱스코어·전술·팀 케미를 반영한 값입니다. 락다운은 기존 투수 팀 추가점수로 반영합니다. 핸들바 히어로는 HOF 보유자 CP 배치 시 6~9회(4/9) 기준으로 팀 타자 파워·정확과 팀 투수 구위·변화에 반영합니다. 복수 보유 시 최고 레벨 한 번을 적용하는 덱 평가 기준입니다. 컴백 플래그의 조건부 팀 타자 효과는 포함하지 않습니다.</p>
           <Formula label="선수 최종 점수" emphasis>능력치 점수 + 스킬 점수 = <strong>선수 점수</strong></Formula>
           <div className="score-example"><span className="score-label">타자 계산 예시 · 팀 추가점수 0</span>
             <p>파워 150 · 정확 140 · 선구 130 / 스킬 합계 60점</p>
