@@ -2,12 +2,12 @@
 
 진입: 상단 **시뮬레이터 → 스킬 시뮬레이션**. 화면 순서: 변경권·카드 설정 → 통계 → 스킬 결과·실행. 상세 설명·조건·기록은 기본 접힘입니다.
 
-확률 기준: 2026-11-18 개별 확률표. 확인일: 2026-11-18 UTC. WBC 신규 스킬을 반영했으며, 일반·HOF·블랙 확정·슈프림 모먼트 표는 11/05와 동일합니다.
+2026년 12월 3일 개별 확률표를 적용했습니다. 11월 18일과 비교해 HOF 일반·고급·최고급 변경권의 포지션별 스킬 확률이 바뀌었습니다.
 
 ## 공식 자료
 
 - [티어·레벨·슬롯 확률 안내](https://hive-fn.qpyou.cn/markup/img/tf/mlbrv/mlb9irivals_ko.html)
-- [개별 확률표](https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261118/RV1118UD.htm)
+- [개별 확률표](https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261202/RV1202LD_1.htm)
 - [최고급 변경권 첫 슬롯 골드 보장 추가](https://community.withhive.com/MLB9IRIVALS/ko/board/9/6062)
 - [슈프림 모먼트 첫 슬롯 모먼트 30%](https://community.withhive.com/MLB9IRIVALS/ko/board/9/16627)
 - [시그니처 블랙 네 번째 슬롯·블랙 스킬 1개 규칙](https://community.withhive.com/MLB9IRIVALS/ko/board/9/13358)
@@ -18,7 +18,7 @@ Excel HTML은 CP949입니다. `%`가 붙지 않은 일부 확률 셀은 소수 �
 
 ## 사용한 시트
 
-아래 번호는 11/05 원본 기준이며, 11/18 원본에서는 각각 **+1**입니다. 날짜별 주소와 해시는 데이터 파일의 sources가 기준입니다.
+아래 번호는 11/05 원본 기준이며, 11/18 원본은 각각 **+1**, 12/03 원본은 **+8**입니다. 날짜별 주소와 해시는 데이터 파일의 sources가 기준입니다.
 
 | 시트 | 용도 |
 |---|---|

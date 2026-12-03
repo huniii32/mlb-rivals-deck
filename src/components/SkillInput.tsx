@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, SkillTables } from "../lib/engine";
 import { LOOKUP, fmtScore, skillScore, suggestSkills } from "../lib/engine";
+import { HOF19_SKILLS } from "../lib/hofSkills";
 import { NEW_SKILLS } from "../lib/skillUpdates";
 
 /** 스킬 입력 콤보박스: 포커스하면 전체 목록, 타이핑하면 오타 보정 검색 결과 */
@@ -90,7 +91,8 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied }: 
   applied?: {name: string; score: number | null; note?: string};
 }) {
   const sc = applied ? applied.score : value.trim() ? skillScore(kind, value, tables) : 0;
-  const detail = NEW_SKILLS.find(s => s.kind === kind && s.name === value);
+  const appliedName = applied?.name ?? value;
+  const detail = HOF19_SKILLS.find(s => s.kind === kind && s.name === appliedName) ?? NEW_SKILLS.find(s => s.kind === kind && s.name === appliedName);
   return (
     <label>
       <span className="sk-head">{label}{n}
@@ -98,7 +100,7 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied }: 
         {sc === null && <b className="pill bad-pill">점수·조건 확인</b>}
       </span>
       <SkillInput kind={kind} value={value} tables={tables} onChange={onChange} />
-      {applied?.note && <small className="muted">{applied.note} · 덱 기준 자동 판정</small>}
+      {applied?.note && <small className="muted">{applied.note}</small>}
       {detail && <small className="muted">{detail.formula} · <a href={detail.source} target="_blank" rel="noreferrer">공식 효과 근거</a></small>}
     </label>
   );

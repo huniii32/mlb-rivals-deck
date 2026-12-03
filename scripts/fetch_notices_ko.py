@@ -17,7 +17,7 @@ BASELINE = '2026-11-19-live18'
 PACK = r'https://futuremlb-fn\.qpyou\.cn/futuremlb/push/IndividualRates/'
 SHEETS = {15:'TEAM SELECTIVE LIVE PACK', 18:'LIVE S PACK', 20:'LIVE S OR A PACK', 25:'POSITION SELECTIVE LIVE PACK'}
 CHANGE = re.compile(r'(?:신규|새로운|추가|변경|개선|조정|상향|하향|개편).{0,28}스킬|스킬.{0,32}(?:추가|변경|개선|조정|상향|하향|개편)')
-ROUND = re.compile(r'(20\d\d)\s*시즌\s*(\d+)차\s*(?:Live|라이브)\s*업데이트',re.I)
+ROUND = re.compile(r'(20\d\d)\s*(?:시즌\s*)?(\d+)차\s*(?:Live|라이브)\s*업데이트',re.I)
 PICK = re.compile(r'(?:Rival\s*Pick|라이벌\s*픽)\s*선수\s*(?:변경|선정)',re.I)
 
 
@@ -90,9 +90,13 @@ def process(fetch,cache,item,rounds,skills,outputs):
     match=ROUND.search(title) if item['board']==10 else None
     notice='notice-'+item['id']+'.html'
     body=fetch.get(notice,url)
-    root=BodyParser();root.feed(body.decode('utf-8'))
+    # Discard values explicitly crossed out by a correction in the live notice.
+    root=BodyParser();root.feed(re.sub(r'<(s|del|strike)\b[^>]*>.*?</\1\s*>', '', body.decode('utf-8'), flags=re.I|re.S))
     if not root.found: raise ValueError(f'본문 누락 {url}')
     if match:
+        change = skill_notice(root.root,item)
+        if change and change['effects']: skills[url] = change
+        else: skills.pop(url,None)
         release=update_release(fetch,root.root,item,match,cache)
         if release:
             meta,snapshot=release

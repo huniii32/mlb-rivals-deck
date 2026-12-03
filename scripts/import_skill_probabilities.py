@@ -13,7 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / 'data/skill-probabilities'
-RELEASES = {'2026-11-05': ('261105', 'RV1105LD', 0), '2026-11-18': ('261118', 'RV1118UD', 1)}
+RELEASES = {'2026-11-05': ('261105', 'RV1105LD', 0), '2026-11-18': ('261118', 'RV1118UD', 1),
+            '2026-12-03': ('261202', 'RV1202LD_1', 8)}
 OVERVIEW = 'https://hive-fn.qpyou.cn/markup/img/tf/mlbrv/mlb9irivals_ko.html'
 SHEETS = {'normal': 200, 'hof': 203, 'black': 206, 'blackOther': 207,
           'wbc': 210, 'wbcBlack': 212, 'wbcBlackOther': 213, 'supreme': 214,
@@ -71,7 +72,7 @@ def parse_sheet(raw):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--refresh', action='store_true')
-    ap.add_argument('--release', choices=RELEASES, default='2026-11-18')
+    ap.add_argument('--release', choices=RELEASES, default='2026-12-03')
     args = ap.parse_args()
     date, workbook, offset = RELEASES[args.release]
     base = f'https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/{date}/'

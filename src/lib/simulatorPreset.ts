@@ -1,6 +1,7 @@
 import {normalizeSkillKey,type PlayerInput,type SkillTables} from './engine';
 import {availableSkills,canLockFirst,momentSkills,skillId,slotCount,TICKETS,POSITIONS,type SimSettings,type DrawSkill,type Board,type SimCard,type SimPosition,type Level} from './skillSimulator';
 import {createScoreEvaluator,type ScoreChoices} from './simulatorScore';
+import {resolveHofSkill} from './hofSkills';
 import {resolveWbcSkill} from './wbcSkills';
 export interface SkillPreset {settings:SimSettings;board:Board;locked:DrawSkill|null;choices:ScoreChoices;message:string}
 const nameKey=(name:string)=>name.replace(/^\[[^\]]+\]\s*/,'').split('(')[0].replace(/\s/g,'').toLowerCase().replace(/^worldbaseballclassic/,'wbc').replace(/^파워피처$/,'파워피쳐');
@@ -30,7 +31,10 @@ function playerCard(card:string):SimCard|null {
 export function presetFromPlayer(player:PlayerInput,tables:SkillTables,ticket:SimSettings['ticket']='superior',players?:PlayerInput[]):SkillPreset {
   const card=playerCard(player.card);if(!card)throw new Error('선수의 카드 종류를 먼저 지정하세요.');
   const rawPos=player.pos.trim().replace(/\d+$/,'').toUpperCase();
-  const position:SimPosition=player.kind==='pitcher'?(player.bullpenRole==='closer'||rawPos==='CP'?'CP':player.bullpenRole||rawPos==='RP'?'RP':'SP'):Object.prototype.hasOwnProperty.call(POSITIONS,rawPos)&&!['SP','RP','CP'].includes(rawPos)?rawPos as SimPosition:'DH';
+  const lineupPosition:SimPosition=player.kind==='pitcher'?(player.bullpenRole==='closer'||rawPos==='CP'?'CP':player.bullpenRole||rawPos==='RP'?'RP':'SP'):Object.prototype.hasOwnProperty.call(POSITIONS,rawPos)&&!['SP','RP','CP'].includes(rawPos)?rawPos as SimPosition:'DH';
+  // An owned position-exclusive skill identifies an eligible card position even after a lineup move.
+  const ownedHof = card === 'hof' ? player.skills.map(nameKey) : [];
+  const position = ownedHof.includes('퀴라소키드') ? 'CF' : ownedHof.includes('핸들바히어로') ? 'CP' : lineupPosition;
   const moment=momentSkills(position).find(s=>player.skills.some(n=>nameKey(n)===nameKey(s.name)));
   const settings:SimSettings={card,position,ticket,protectS:true,momentSkill:moment?.name??momentSkills(position)[0]?.name??''};
   const pool=presetSkills(settings),choices:ScoreChoices={},warnings:string[]=[];
@@ -42,7 +46,7 @@ export function presetFromPlayer(player:PlayerInput,tables:SkillTables,ticket:Si
     if(matched.length!==1||!level){warnings.push(`${i+1}번째 스킬은 직접 확인 필요`);return null;}
     const skill=matched[0],id=skillId(skill),draw={id,name:skill.name,tier:skill.tier,level};
     const evaluator=createScoreEvaluator(settings,tables,{},draw);
-    const resolved=resolveWbcSkill(player,source,players);
+    const resolved=resolveHofSkill(player,source) ?? resolveWbcSkill(player,source,players);
     if(resolved&&!resolved.name)throw new Error(resolved.note);
     const original=(resolved?.name??source).replace(/^\[S[0-4]?\]/,'[S0]');
     const option=evaluator.options.get(id)?.find(o=>normalizeSkillKey(o.name)===normalizeSkillKey(original));

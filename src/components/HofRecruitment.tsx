@@ -79,6 +79,11 @@ export default function HofRecruitment(){
       {stats.recent.map(r=><div className="sim-history" key={r.number}><b>{nf.format(r.number)}회차</b><span>{byId.get(r.id)!.name} · {byId.get(r.id)!.enName}</span></div>)}
       {!stats.total&&<p className="muted">아직 영입 기록이 없습니다.</p>}
     </details>
+    <details className="card sim-sources"><summary>7차 특별 영입 명단 · 12월 3일 적용</summary>
+      <p>앤드류 존스(ATL CF), 리치 애시번(PHI CF · CHC CF/LF), 바비 도어(BOS 2B), 밥 깁슨(STL SP), 롤리 핑거스(ATH·SD·MIL CP), 짐 파머(BAL SP)</p>
+      <p>이 6명은 특별 영입과 7차 HOF팩 대상입니다. 위 일반 영입 추첨에는 일반 영입 확률표만 적용합니다.</p>
+      <a href="https://community.withhive.com/MLB9IRIVALS/ko/board/10/18709" target="_blank" rel="noreferrer">7차 HOF 공식 명단</a>
+    </details>
     <details className="card sim-sources"><summary>공식 확률 · 시뮬레이션 기준</summary>
       <p>{HOF_DATA.asOf} 개별 확률표 기준, {HOF_DATA.checkedAt} 확인. 일반 영입 전용 표의 {HOF_PLAYERS.length}명만 사용합니다. 특별 영입 및 다른 HOF팩은 포함하지 않습니다.</p>
       <p>개요 표는 선수별 동일 확률(1/n)을 안내합니다. 시뮬레이터는 개별 표에 표시된 소수점 6자리 확률을 그대로 사용합니다. 합계는 100%이며 마지막 선수의 표시값에는 합계 보정이 포함돼 있습니다.</p>

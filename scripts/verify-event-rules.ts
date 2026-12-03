@@ -15,5 +15,8 @@ assert.deepEqual(rules.skills,availableSkills(SETTINGS).map(s=>{
   return {id:skillId(s),name:s.name,tier:s.tier,weight:s.rates.reduce((a,b)=>a+b,0),score:item.score,basis:item.basis};
 }));
 assert.deepEqual(rules.hof,HOF_PLAYERS);
-assert.deepEqual(rules.moment,ROSTER.map(p=>({id:p.id,name:p.name,team:p.team,grade:p.grade,theme:themeLabel(p.theme)})));
+// The event snapshot is fixed at the date of the draw. Later live releases may add cards.
+const frozenIds = new Set(rules.moment.map((card: {id:string}) => card.id));
+assert.equal(frozenIds.size, 3430);
+assert.deepEqual(rules.moment,ROSTER.filter(card => frozenIds.has(card.id)).map(p=>({id:p.id,name:p.name,team:p.team,grade:p.grade,theme:themeLabel(p.theme)})));
 console.log('Frozen event SQL rules match all official skill/HOF pools, S score conditions, and 3,430 moment roster entries.');

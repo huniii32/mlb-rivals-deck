@@ -151,7 +151,7 @@ export default function SkillSimulator({ tables, players = [] }: { tables: Skill
       <div className="sim-settings">
         <label>변경권 종류<select aria-label="변경권 종류" disabled={busy} value={settings.ticket ?? "superior"} onChange={e => change({ ticket: e.target.value as SimSettings["ticket"] })}>{Object.entries(TICKETS).map(([key, name]) => <option key={key} value={key}>{name} 스킬 변경권</option>)}</select></label>
         <label>카드 종류<select aria-label="시뮬레이션 카드 종류" disabled={busy} value={settings.card} onChange={e => change({ card: e.target.value as SimSettings["card"] })}>{Object.entries(CARD_TYPES).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
-        <label>포지션<select aria-label="시뮬레이션 포지션" disabled={busy} value={settings.position} onChange={e => change({ position: e.target.value as SimSettings["position"] })}>{Object.entries(POSITIONS).map(([key, name]) => <option key={key} value={key}>{key} · {name}</option>)}</select></label>
+        <label>카드 표기 포지션<select aria-label="시뮬레이션 포지션" disabled={busy} value={settings.position} onChange={e => change({ position: e.target.value as SimSettings["position"] })}>{Object.entries(POSITIONS).map(([key, name]) => <option key={key} value={key}>{key} · {name}</option>)}</select></label>
         {settings.card === "moment" && settings.ticket === "superior" && <label>카드의 전용 모먼트 스킬<select aria-label="전용 모먼트 스킬" disabled={busy} value={settings.momentSkill} onChange={e => change({ momentSkill: e.target.value })}>{moments.map(s => <option key={s.name}>{s.name}</option>)}</select></label>}
       </div>
     </div>

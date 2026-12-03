@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock
-from fetch_notices_ko import BodyParser, ROUND, SHEETS, skill_notice, update_release
+from fetch_notices_ko import BodyParser, ROUND, SHEETS, process, skill_notice, update_release
 from import_rivals_series import TEAMS
 from import_skill_probabilities import POSITIONS
 
@@ -24,6 +24,16 @@ class Notices(unittest.TestCase):
     def test_release_without_picks(self):
         self.assertIsNone(update_release(None,body('<p>라이브 선수 업데이트</p>'),
                                          self.item,ROUND.search(self.item['title']),None))
+
+    def test_live_skill_correction_without_pick_turnover(self):
+        item = {**self.item, 'title':'2026 19차 라이브 업데이트'}
+        fetch = Mock()
+        fetch.get.return_value = ('<div class="post_cont">'+table([
+            ['스킬명','효과'], ['핸들바 히어로','구위 +<s>12</s>13']])+'</div>').encode()
+        skills, rounds, outputs = {}, [], {}
+        process(fetch, None, item, rounds, skills, outputs)
+        self.assertEqual(skills[item['url']]['effects'][0]['rows'][0][1], '구위 +13')
+        self.assertEqual((rounds, outputs), ([], {}))
 
     def test_complete_release(self):
         book='https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261203/RV1203LD.htm'
