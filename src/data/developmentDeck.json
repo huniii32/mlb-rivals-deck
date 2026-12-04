@@ -1,5 +1,5 @@
 {
-  "id": "dev-roster-synthetic-v1",
+  "id": "dev-roster-synthetic-v2",
   "name": "라이벌덱 테스트 구단",
   "preferredTeam": "LAD",
   "players": [
@@ -32,7 +32,7 @@
         "[S0] 배팅 머신 (-)",
         "[S0] 어퍼 스윙 (-)",
         "[S0] 하이볼 히터 (-)",
-        "[S0] 해결사"
+        "[S0] 황금 정신 (-)"
       ],
       "enhLv": 20,
       "transLv": 5,
@@ -54,7 +54,7 @@
       "kind": "batter",
       "order": 4,
       "name": "테스트 1B",
-      "card": "프라임",
+      "card": "시그니처",
       "team": "NYY",
       "year": 2025,
       "cardOvr": 93,
@@ -125,7 +125,7 @@
       "kind": "batter",
       "order": 5,
       "name": "테스트 3B",
-      "card": "FA 시그니처",
+      "card": "명예의 전당",
       "team": "ATL",
       "year": 2023,
       "cardOvr": 95,
@@ -145,7 +145,7 @@
         4
       ],
       "skills": [
-        "[S0] 클러치 히터 (-)",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 노림수 (-)",
         "[S0] 로드 워리어 (-)",
         ""
@@ -195,7 +195,7 @@
       "kind": "batter",
       "order": 6,
       "name": "테스트 LF",
-      "card": "라이브/시즌",
+      "card": "모먼트",
       "team": "NYY",
       "year": 2021,
       "cardOvr": 97,
@@ -215,7 +215,7 @@
         6
       ],
       "skills": [
-        "[S0] 로드 워리어 (-)",
+        "[S0] 프랜차이즈 (-)",
         "[S0] 배팅 머신 (-)",
         "[S0] 어퍼 스윙 (-)",
         ""
@@ -265,7 +265,7 @@
       "kind": "batter",
       "order": 8,
       "name": "테스트 RF",
-      "card": "FA 프라임",
+      "card": "시그니처 블랙",
       "team": "ATL",
       "year": 2025,
       "cardOvr": 99,
@@ -288,11 +288,21 @@
         "[S0] 어퍼 스윙 (-)",
         "[S0] 하이볼 히터 (-)",
         "[S0] 클러치 히터 (-)",
-        ""
+        "[S0] 황금 정신 (-)"
       ],
       "enhLv": 18,
       "transLv": 8,
-      "pohLv": 18
+      "pohLv": 18,
+      "blackPos": [
+        2,
+        2,
+        2
+      ],
+      "blackBoost": [
+        3,
+        3,
+        3
+      ]
     },
     {
       "excelRow": 19,
@@ -370,7 +380,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP2",
-      "card": "WBC 시그니처 블랙",
+      "card": "명예의 전당",
       "team": "SD",
       "year": 2022,
       "cardOvr": 102,
@@ -390,25 +400,14 @@
         ""
       ],
       "skills": [
-        "[S0] WBC 에이스",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 클러치 피처 (-)",
         "[S0] 아티스트 (-)",
-        "[S0] 해결사"
+        ""
       ],
       "enhLv": 20,
       "transLv": 7,
-      "pohLv": 16,
-      "wbcCountry": "KOR",
-      "blackPos": [
-        2,
-        2,
-        ""
-      ],
-      "blackBoost": [
-        3,
-        3,
-        ""
-      ]
+      "pohLv": 16
     },
     {
       "excelRow": 24,
@@ -451,7 +450,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP4",
-      "card": "FA 시그니처 블랙",
+      "card": "시그니처 블랙",
       "team": "LAD",
       "year": 2026,
       "cardOvr": 93,
@@ -474,7 +473,7 @@
         "[S0] 아티스트 (-)",
         "[S0] 위닝샷 (-)",
         "[S0] 로드 워리어 (-)",
-        "[S0] 해결사"
+        "[S0] 황금 정신 (-)"
       ],
       "enhLv": 18,
       "transLv": 5,
@@ -496,7 +495,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP5",
-      "card": "WBC 프라임",
+      "card": "WBC 시그니처",
       "team": "NYY",
       "year": 2025,
       "cardOvr": 94,
@@ -604,7 +603,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 RP3",
-      "card": "프라임",
+      "card": "슈프림 모먼트",
       "team": "LAD",
       "year": 2022,
       "cardOvr": 97,
@@ -624,7 +623,7 @@
         ""
       ],
       "skills": [
-        "[S0] 클러치 피처 (-)",
+        "[S0] 릴리프앵커",
         "[S0] 아티스트 (-)",
         "[S0] 위닝샷 (-)",
         ""
@@ -736,7 +735,7 @@
         "[S0] 로드 워리어 (-)",
         "[S0] 언터쳐블 (-)",
         "[S0] 클러치 피처 (-)",
-        "[S0] 해결사"
+        "[S0] 황금 정신 (-)"
       ],
       "enhLv": 16,
       "transLv": 8,
@@ -759,7 +758,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 RP6",
-      "card": "라이브/시즌",
+      "card": "시그니처",
       "team": "LAD",
       "year": 2024,
       "cardOvr": 101,
