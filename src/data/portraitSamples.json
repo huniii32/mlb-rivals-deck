@@ -6,7 +6,7 @@
     "role": "투수",
     "reference": "에인절스 투구 사진",
     "face": "https://a.espncdn.com/i/headshots/mlb/players/full/39832.png",
-    "file": "ohtani-laa.webp",
+    "file": "ohtani-laa-v2.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Shohei_Ohtani_Pitching_May_6_2018_(41045678165)_(cropped).jpg",
     "credit": "hj_west from USA",
     "license": "CC BY-SA 2.0",
@@ -17,13 +17,17 @@
     "name": "애런 저지",
     "team": "뉴욕 양키스",
     "role": "타자",
-    "reference": "양키스 타격 사진",
+    "reference": "양키스 타격 상반신 사진",
     "face": "https://a.espncdn.com/i/headshots/mlb/players/full/33192.png",
-    "file": "judge-nyy.webp",
+    "file": "judge-nyy-v2.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Aaron_Judge_Batting_in_2018.jpg",
     "credit": "DR. Buddie",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "fullBodyCheck": {
+      "url": "https://commons.wikimedia.org/wiki/File:Aaron_Judge_(51003879318)_(cropped).jpg",
+      "credit": "Jeffrey Hayes"
+    }
   },
   {
     "grade": "WBC",

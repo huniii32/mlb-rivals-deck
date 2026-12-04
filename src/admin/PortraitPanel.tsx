@@ -20,7 +20,6 @@ export default function PortraitPanel() {
     </Suspense>}
     {(section === "시그니처" || section === "WBC") && <section className="portrait-samples">
       <h2>{section} 미페 시안</h2>
-      {section === "시그니처" && <p className="sample-note">카드의 사인 모양은 AI로 그린 장식입니다.</p>}
       <div className="sample-grid">{samples.filter(sample => sample.grade === section).map(sample => {
         const src = import.meta.env.BASE_URL + "media/portrait-samples/" + sample.file;
         return <article key={sample.file}>
@@ -31,6 +30,7 @@ export default function PortraitPanel() {
           <details><summary>참고 사진과 출처</summary>
             <p><a href={sample.face} target="_blank" rel="noreferrer">ESPN 선수 프로필 사진 ↗</a></p>
             <p><a href={sample.source} target="_blank" rel="noreferrer">{sample.credit} · {sample.reference} ↗</a></p>
+            {sample.fullBodyCheck && <p><a href={sample.fullBodyCheck.url} target="_blank" rel="noreferrer">{sample.fullBodyCheck.credit} · 전신 자세 확인 사진 ↗</a></p>}
             <p>사진을 참고한 AI 일러스트 · <a href={sample.licenseUrl} target="_blank" rel="noreferrer">{sample.license}</a></p>
           </details>
         </article>;
