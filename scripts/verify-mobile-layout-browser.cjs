@@ -17,7 +17,7 @@ const engine=process.env.MOBILE_LAYOUT_ENGINE||'chromium';
     const url=new URL(route.request().url());
     if(url.pathname.includes('/rest/v1/')){
      assert.equal(route.request().method(),'GET','layout test must not write backend data');
-     const rows=[{id:'test-rank-1',deck_name:'오탄희와함께라면',total:4779.5,named:18,created_at:'2026-11-19T00:00:00Z',deck_json:null},
+     const rows=[{id:'test-rank-1',deck_name:'레이아웃 테스트 구단',total:4779.5,named:18,created_at:'2026-11-19T00:00:00Z',deck_json:null},
       {id:'test-rank-2',deck_name:'아주 긴 이름으로 등록된 테스트 덱 라인업',total:10000.5,named:21,created_at:'2026-11-19T00:00:00Z',deck_json:null}];
      return route.fulfill({json:url.pathname.endsWith('/rankings')?rows:[]});
     }
@@ -43,8 +43,8 @@ const engine=process.env.MOBILE_LAYOUT_ENGINE||'chromium';
      }
      await page.locator('.topbar').screenshot({path:`${dir}/${device.name}-${orientation}-${theme}-header.png`});
      await nav('덱랭킹');
-     await page.getByLabel('덱 이름 검색',{exact:true}).fill('오탄');
-     await page.getByRole('button',{name:'오탄희와함께라면 덱 메뉴',exact:true}).click();
+     await page.getByLabel('덱 이름 검색',{exact:true}).fill('레이아웃');
+     await page.getByRole('button',{name:'레이아웃 테스트 구단 덱 메뉴',exact:true}).click();
      const table=page.locator('.ranking-table');
      await page.waitForFunction(n=>document.querySelector('.ranking-expanded td')?.colSpan===n,width<=640?3:4);
      const geometry=await table.evaluate(t=>{

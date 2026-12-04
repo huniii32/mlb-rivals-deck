@@ -1,3 +1,4 @@
+import { openDevelopmentRoster } from "./lib/developmentRoster";
 import { useSiteUsage } from "./lib/siteUsage";
 import { rankingEligibility } from "./lib/rankingEligibility";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -62,6 +63,8 @@ function blankDeck(name: string, legacyDefaults = false): Deck {
 
 function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null } {
   let recovery: string | null = null;
+  let decks: Deck[] = [];
+  let activeId: string | undefined;
   try {
     recovery = localStorage.getItem(RECOVERY_KEY);
     const raw = localStorage.getItem(DECKS_KEY);
@@ -70,16 +73,15 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
     if (source) {
       const restored = readStoredDecks(source, raw === null);
       if (restored.damaged) recovery = source;
-      if (restored.decks.length) {
-        const activeId = restored.decks.some(d => d.id === restored.activeId) ? restored.activeId! : restored.decks[0].id;
-        return { decks: restored.decks, activeId, recovery };
-      }
+      decks = restored.decks;
+      activeId = restored.activeId;
     }
-  } catch {
-    // 저장소 접근 실패 시에도 빈 덱으로 화면은 열 수 있다.
+  } catch { /* 저장소를 읽을 수 없어도 편집 화면은 연다. */ }
+  if (import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" || (import.meta.env.DEV && !supabase)) {
+    return { ...openDevelopmentRoster(decks), recovery };
   }
-  const d = blankDeck("");
-  return { decks: [d], activeId: d.id, recovery };
+  if (!decks.length) decks.push(blankDeck(""));
+  return { decks, activeId: decks.find(d => d.id === activeId)?.id ?? decks[0].id, recovery };
 }
 
 function migrateTables(t: SkillTables): SkillTables {

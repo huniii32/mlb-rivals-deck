@@ -1,0 +1,6 @@
+dialog.ranking-cleanup-notice { box-sizing:border-box; width:min(30rem,calc(100% - 2rem)); max-height:85dvh; margin:auto; padding:1.5rem; border:1px solid #8794a6; border-radius:14px; background:Canvas; color:CanvasText; color-scheme:light dark; line-height:1.6; }
+.ranking-cleanup-notice::backdrop { background:rgb(12 19 33 / 65%); }
+.ranking-cleanup-notice h2 { margin:0 0 .75rem; font-size:1.3rem; }
+.ranking-cleanup-notice p { margin:.75rem 0; }
+.ranking-cleanup-minimum { border-inline-start:3px solid #648bd2; padding-inline-start:.75rem; font-weight:700; }
+.ranking-cleanup-notice button { display:block; margin:1rem 0 0 auto; padding:.65rem 1.1rem; background:#315c96; color:white; border:0; border-radius:8px; font:inherit; cursor:pointer; }

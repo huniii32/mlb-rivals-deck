@@ -1,3 +1,4 @@
+import { RankingCleanupNotice } from "../components/RankingCleanupNotice";
 import { useSiteUsage } from "../lib/siteUsage";
 import React, {useState, useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -130,4 +131,4 @@ function RoundPlanner({forecast, visible, seriesData}: {forecast: boolean; visib
     <details className="panel"><summary>출처와 이용 안내</summary><p>공식 확률표 Live 카드 {players.length}개 중 축약 이름으로 포지션을 식별하지 못한 {seriesData.excludedFromSearch.length}개는 탐색에서 제외했습니다. S / A는 해당 날짜 팩 목록에서 확인한 등급이며 미확인 등급은 추정하지 않습니다.</p><p>160번의 제한된 후보 탐색 후 구단·등급 조건을 조정해 후보를 만듭니다. 시즌 일반 카드는 기본 6명이며 0~6명으로 탐색할 수 있습니다. 후보 안에서는 일반 카드 종류를 더 바꿀 수 있고 버프가 즉시 다시 계산됩니다. 최적해나 전체 조합의 존재 여부를 증명하지 않습니다. 버프 규칙은 2026년 11월 19일 제공된 게임 화면 4장을 기준으로 합니다. 같은 구단 단계별 효과와 각 유형의 효과를 누적하며 S/A등급 인원은 별개로 계산합니다. 일반 카드는 라이브·시즌 S/A등급의 필요 조건이며 특정 선수의 실재 여부·보유 여부를 확인한 명단이 아닙니다. 카드 선택 시 해당 구단·등급·종류·슬롯 포지션을 만족하고 이미 배치한 선수와 중복되지 않아야 합니다. 보유 카드·현재 덱과 교체 비교·고정 선수·최종 OVR 순위는 아직 지원하지 않습니다.</p><p>승리조·추격조·롱릴리프는 역할별 인원 제한 없이 배치할 수 있습니다. 중계 카드의 역할을 바꿔도 이 라인업 버프 합계는 같습니다. 서버 저장 및 운영 DB 연결은 없습니다. ‘조합 저장’은 이 기기에 JSON 파일을 내려받습니다.</p><ul>{seriesData.sources.map(s=><li key={s.file}><a href={s.url} target="_blank" rel="noreferrer">{s.file.startsWith('notice-')?'공식 Live 업데이트':s.file} ↗</a></li>)}</ul><a href="https://community.withhive.com/MLB9IRIVALS/ko/board/23/6480" target="_blank" rel="noreferrer">라이벌 시리즈 공식 가이드 (2024년 자료 · 버프 수치는 제공된 게임 화면 기준) ↗</a></details>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+createRoot(document.getElementById('root')!).render(<React.StrictMode><App/><RankingCleanupNotice/></React.StrictMode>);
