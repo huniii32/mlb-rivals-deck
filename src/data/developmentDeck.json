@@ -1,5 +1,5 @@
 {
-  "id": "dev-roster-synthetic-v2",
+  "id": "dev-roster-synthetic-v3",
   "name": "라이벌덱 테스트 구단",
   "preferredTeam": "LAD",
   "players": [
@@ -9,7 +9,7 @@
       "kind": "batter",
       "order": 9,
       "name": "테스트 C",
-      "card": "시그니처 블랙",
+      "card": "모먼트",
       "team": "LAD",
       "year": 2026,
       "cardOvr": 92,
@@ -29,34 +29,24 @@
         4
       ],
       "skills": [
-        "[S0] 배팅 머신 (-)",
+        "[S0] 프랜차이즈 (-)",
         "[S0] 어퍼 스윙 (-)",
         "[S0] 하이볼 히터 (-)",
-        "[S0] 황금 정신 (-)"
+        ""
       ],
       "enhLv": 20,
       "transLv": 5,
-      "pohLv": 16,
-      "blackPos": [
-        2,
-        2,
-        2
-      ],
-      "blackBoost": [
-        3,
-        3,
-        3
-      ]
+      "pohLv": 16
     },
     {
       "excelRow": 12,
       "pos": "1B",
       "kind": "batter",
       "order": 4,
-      "name": "테스트 1B",
-      "card": "시그니처",
+      "name": "루 게릭",
+      "card": "명예의 전당",
       "team": "NYY",
-      "year": 2025,
+      "year": "",
       "cardOvr": 93,
       "base": [
         91,
@@ -74,24 +64,25 @@
         5
       ],
       "skills": [
-        "[S0] 어퍼 스윙 (-)",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 하이볼 히터 (-)",
         "[S0] 클러치 히터 (-)",
         ""
       ],
       "enhLv": 19,
       "transLv": 6,
-      "pohLv": 17
+      "pohLv": 17,
+      "enName": "Lou Gehrig"
     },
     {
       "excelRow": 13,
       "pos": "2B",
       "kind": "batter",
       "order": 2,
-      "name": "테스트 2B",
-      "card": "WBC 시그니처",
-      "team": "SD",
-      "year": 2024,
+      "name": "재키 로빈슨",
+      "card": "명예의 전당",
+      "team": "LAD",
+      "year": "",
       "cardOvr": 94,
       "base": [
         92,
@@ -109,7 +100,7 @@
         6
       ],
       "skills": [
-        "[S0] WBC 에이스",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 클러치 히터 (-)",
         "[S0] 노림수 (-)",
         ""
@@ -117,17 +108,17 @@
       "enhLv": 18,
       "transLv": 7,
       "pohLv": 18,
-      "wbcCountry": "KOR"
+      "enName": "Jackie Robinson"
     },
     {
       "excelRow": 14,
       "pos": "3B",
       "kind": "batter",
       "order": 5,
-      "name": "테스트 3B",
+      "name": "에디 매튜스",
       "card": "명예의 전당",
       "team": "ATL",
-      "year": 2023,
+      "year": "",
       "cardOvr": 95,
       "base": [
         93,
@@ -152,17 +143,18 @@
       ],
       "enhLv": 17,
       "transLv": 8,
-      "pohLv": 19
+      "pohLv": 19,
+      "enName": "Eddie Mathews"
     },
     {
       "excelRow": 15,
       "pos": "SS",
       "kind": "batter",
       "order": 1,
-      "name": "테스트 SS",
-      "card": "슈프림 모먼트",
-      "team": "LAD",
-      "year": 2022,
+      "name": "필 리주토",
+      "card": "명예의 전당",
+      "team": "NYY",
+      "year": "",
       "cardOvr": 96,
       "base": [
         94,
@@ -180,24 +172,25 @@
         5
       ],
       "skills": [
-        "[S0] 본 투 히트(DH X)",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 로드 워리어 (-)",
         "[S0] 배팅 머신 (-)",
         ""
       ],
       "enhLv": 16,
       "transLv": 5,
-      "pohLv": 20
+      "pohLv": 20,
+      "enName": "Phil Rizzuto"
     },
     {
       "excelRow": 16,
       "pos": "LF",
       "kind": "batter",
       "order": 6,
-      "name": "테스트 LF",
-      "card": "모먼트",
-      "team": "NYY",
-      "year": 2021,
+      "name": "랄프 카이너",
+      "card": "명예의 전당",
+      "team": "PIT",
+      "year": "",
       "cardOvr": 97,
       "base": [
         95,
@@ -215,24 +208,25 @@
         6
       ],
       "skills": [
-        "[S0] 프랜차이즈 (-)",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 배팅 머신 (-)",
         "[S0] 어퍼 스윙 (-)",
         ""
       ],
       "enhLv": 20,
       "transLv": 6,
-      "pohLv": 16
+      "pohLv": 16,
+      "enName": "Ralph Kiner"
     },
     {
       "excelRow": 17,
       "pos": "CF",
       "kind": "batter",
       "order": 3,
-      "name": "테스트 CF",
+      "name": "리치 애시번",
       "card": "명예의 전당",
-      "team": "SD",
-      "year": 2026,
+      "team": "PHI",
+      "year": "",
       "cardOvr": 98,
       "base": [
         96,
@@ -250,24 +244,25 @@
         4
       ],
       "skills": [
-        "[S0] 배팅 머신 (-)",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 어퍼 스윙 (-)",
         "[S0] 하이볼 히터 (-)",
         ""
       ],
       "enhLv": 19,
       "transLv": 7,
-      "pohLv": 17
+      "pohLv": 17,
+      "enName": "Richie Ashburn"
     },
     {
       "excelRow": 18,
       "pos": "RF",
       "kind": "batter",
       "order": 8,
-      "name": "테스트 RF",
-      "card": "시그니처 블랙",
-      "team": "ATL",
-      "year": 2025,
+      "name": "베이브 루스",
+      "card": "명예의 전당",
+      "team": "NYY",
+      "year": "",
       "cardOvr": 99,
       "base": [
         97,
@@ -285,24 +280,15 @@
         5
       ],
       "skills": [
-        "[S0] 어퍼 스윙 (-)",
+        "[S0] 레코드 홀더 (-)",
         "[S0] 하이볼 히터 (-)",
         "[S0] 클러치 히터 (-)",
-        "[S0] 황금 정신 (-)"
+        ""
       ],
       "enhLv": 18,
       "transLv": 8,
       "pohLv": 18,
-      "blackPos": [
-        2,
-        2,
-        2
-      ],
-      "blackBoost": [
-        3,
-        3,
-        3
-      ]
+      "enName": "Babe Ruth"
     },
     {
       "excelRow": 19,
@@ -310,7 +296,7 @@
       "kind": "batter",
       "order": 7,
       "name": "테스트 DH",
-      "card": "모먼트",
+      "card": "WBC 시그니처 블랙",
       "team": "LAD",
       "year": 2024,
       "cardOvr": 100,
@@ -330,14 +316,25 @@
         6
       ],
       "skills": [
-        "[S0] 본 투 히트(DH O)",
+        "[S0] WBC 에이스",
         "[S0] 클러치 히터 (-)",
         "[S0] 노림수 (-)",
-        ""
+        "[S0] 황금 정신 (-)"
       ],
       "enhLv": 17,
       "transLv": 5,
-      "pohLv": 19
+      "pohLv": 19,
+      "wbcCountry": "KOR",
+      "blackPos": [
+        2,
+        2,
+        2
+      ],
+      "blackBoost": [
+        3,
+        3,
+        3
+      ]
     },
     {
       "excelRow": 22,
@@ -380,7 +377,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP2",
-      "card": "명예의 전당",
+      "card": "슈프림 모먼트",
       "team": "SD",
       "year": 2022,
       "cardOvr": 102,
@@ -400,7 +397,7 @@
         ""
       ],
       "skills": [
-        "[S0] 레코드 홀더 (-)",
+        "[S0] 마에스트로(선발)",
         "[S0] 클러치 피처 (-)",
         "[S0] 아티스트 (-)",
         ""
@@ -415,7 +412,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP3",
-      "card": "시그니처",
+      "card": "슈프림 모먼트",
       "team": "ATL",
       "year": 2021,
       "cardOvr": 92,
@@ -435,7 +432,7 @@
         ""
       ],
       "skills": [
-        "[S0] 클러치 피처 (-)",
+        "[S0] 마에스트로(선발)",
         "[S0] 아티스트 (-)",
         "[S0] 위닝샷 (-)",
         ""
@@ -450,7 +447,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP4",
-      "card": "시그니처 블랙",
+      "card": "시그니처",
       "team": "LAD",
       "year": 2026,
       "cardOvr": 93,
@@ -470,24 +467,14 @@
         ""
       ],
       "skills": [
-        "[S0] 아티스트 (-)",
+        "[S0] 하드 트레이닝 (지 160-179)",
         "[S0] 위닝샷 (-)",
         "[S0] 로드 워리어 (-)",
-        "[S0] 황금 정신 (-)"
+        ""
       ],
       "enhLv": 18,
       "transLv": 5,
-      "pohLv": 18,
-      "blackPos": [
-        2,
-        2,
-        ""
-      ],
-      "blackBoost": [
-        3,
-        3,
-        ""
-      ]
+      "pohLv": 18
     },
     {
       "excelRow": 26,
@@ -495,7 +482,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 SP5",
-      "card": "WBC 시그니처",
+      "card": "시그니처",
       "team": "NYY",
       "year": 2025,
       "cardOvr": 94,
@@ -515,15 +502,14 @@
         ""
       ],
       "skills": [
-        "[S0] WBC 에이스",
+        "[S0] 하드 트레이닝 (지 160-179)",
         "[S0] 로드 워리어 (-)",
         "[S0] 언터쳐블 (-)",
         ""
       ],
       "enhLv": 17,
       "transLv": 6,
-      "pohLv": 19,
-      "wbcCountry": "USA"
+      "pohLv": 19
     },
     {
       "excelRow": 27,
@@ -639,7 +625,7 @@
       "kind": "pitcher",
       "order": "",
       "name": "테스트 CP1",
-      "card": "명예의 전당",
+      "card": "시그니처",
       "team": "NYY",
       "year": 2021,
       "cardOvr": 98,
@@ -659,7 +645,7 @@
         ""
       ],
       "skills": [
-        "[S0] 아티스트 (-)",
+        "[S0] 언터쳐블 (-)",
         "[S0] 위닝샷 (-)",
         "[S0] 로드 워리어 (-)",
         ""

@@ -1,0 +1,92 @@
+[
+  {
+    "enName": "Lou Gehrig",
+    "team": "NYY",
+    "file": "lou-gehrig-nyy.webp",
+    "reference": "lou-gehrig-nyy.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Lou_Gehrig_beating_ball,_Aug_27,_1928.jpg",
+    "credit": "New York Daily News",
+    "caption": "1928년 1루로 전력 질주"
+  },
+  {
+    "enName": "Jackie Robinson",
+    "team": "LAD",
+    "file": "jackie-robinson-lad.webp",
+    "reference": "jackie-robinson-lad.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Tommy_Glaviano,_Dusty_Boggess_and_Jackie_Robinson_1950.jpg",
+    "credit": "촬영자 미상",
+    "caption": "1950년 3루 도루"
+  },
+  {
+    "enName": "Eddie Mathews",
+    "team": "ATL",
+    "file": "eddie-mathews-atl.webp",
+    "reference": "eddie-mathews-atl.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Eddie_Mathews_1954_(2).jpg",
+    "credit": "촬영자 미상",
+    "caption": "1954년 브레이브스 타격 자세"
+  },
+  {
+    "enName": "Phil Rizzuto",
+    "team": "NYY",
+    "file": "phil-rizzuto-nyy.webp",
+    "reference": "phil-rizzuto-nyy.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Phil_Rizzuto,_N.Y._Yankees_bunting_wonder,_illustrates_his_unusual_bunting_%E2%80%9Ctwist%E2%80%9D_before_boys_on_bench-_Bartow,_Florida_(3252481117).jpg",
+    "credit": "플로리다 주립도서관·기록보관소",
+    "caption": "1948년 플로리다 번트 시범"
+  },
+  {
+    "enName": "Ralph Kiner",
+    "team": "PIT",
+    "file": "ralph-kiner-pit.webp",
+    "reference": "ralph-kiner-pit.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Ralph_Kiner_1953.jpg",
+    "credit": "촬영자 미상",
+    "caption": "파이리츠 유니폼을 입고 송구하는 장면"
+  },
+  {
+    "enName": "Ralph Kiner",
+    "team": "CHC",
+    "file": "ralph-kiner-chc.webp",
+    "reference": "ralph-kiner-chc.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Ralph_Kiner_1953_(2).jpg",
+    "credit": "촬영자 미상",
+    "caption": "1953년 컵스 유니폼을 입고 모자를 고치는 모습. 하체는 피츠버그 시절 전신 사진을 참고했습니다."
+  },
+  {
+    "enName": "Richie Ashburn",
+    "team": "PHI",
+    "file": "richie-ashburn-phi.webp",
+    "reference": "richie-ashburn-phi.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:Richie_Ashburn_crosses_home_plate_1949.jpg",
+    "credit": "촬영자 미상",
+    "caption": "1949년 홈을 밟는 필리스 주자"
+  },
+  {
+    "enName": "Richie Ashburn",
+    "team": "CHC",
+    "file": "richie-ashburn-chc.webp",
+    "reference": "https://c7.alamy.com/comp/WARA6A/autographed-vintage-photo-of-hall-of-fame-baseball-player-richie-ashburn-with-the-chicago-cubs-circa-1960s-WARA6A.jpg",
+    "url": "https://c7.alamy.com/comp/WARA6A/autographed-vintage-photo-of-hall-of-fame-baseball-player-richie-ashburn-with-the-chicago-cubs-circa-1960s-WARA6A.jpg",
+    "credit": "MacGregor 홍보 사진 · Alamy WARA6A",
+    "caption": "1960년대 컵스 수비 자세"
+  },
+  {
+    "enName": "Babe Ruth",
+    "team": "NYY",
+    "file": "babe-ruth-nyy.webp",
+    "reference": "babe-ruth-nyy.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:1917-20_M101-6_Felix_Mendelsohn_Babe_Ruth_(Yankees).jpg",
+    "credit": "Felix Mendelsohn",
+    "caption": "양키스 시절 송구 동작"
+  },
+  {
+    "enName": "Babe Ruth",
+    "team": "BOS",
+    "file": "babe-ruth-bos.webp",
+    "reference": "babe-ruth-bos.webp",
+    "url": "https://commons.wikimedia.org/wiki/File:1915_Babe_Ruth_photo.png",
+    "credit": "촬영자 미상",
+    "caption": "1915년 무렵 레드삭스 유니폼을 입은 투수 루스"
+  }
+]

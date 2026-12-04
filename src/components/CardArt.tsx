@@ -61,7 +61,7 @@ type PortraitProps = Parameters<typeof PlayerArt>[0] & {
 
 export function PlayerPortrait(props: PortraitProps) {
   const custom = props.photoUrl?.trim() || "";
-  const catalog = playerPortrait(props.name, props.enName);
+  const catalog = playerPortrait(props.name, props.enName, props.card, props.team);
   return <PortraitImage key={JSON.stringify([custom, catalog?.url])} {...props} custom={custom} catalog={catalog} />;
 }
 

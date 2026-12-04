@@ -4,30 +4,69 @@ import { rankingEligibility } from "../src/lib/rankingEligibility";
 import { deckPlayerResults } from "../src/lib/engine";
 import { isDeck } from "../src/lib/deck";
 
+import { existsSync } from "node:fs";
+import illustrations from "../src/data/hofIllustrations.json";
+import official from "../src/data/hofOfficialArt.json";
+import { hofNotice, hofPlayer } from "../src/lib/hofClubs";
+import { findTeam } from "../src/lib/mlbTeams";
+import clubs from "../src/data/hofClubs.json";
+
 const initial = openDevelopmentRoster([]);
 const fixture = initial.decks[0];
 assert.ok(isDeck(fixture) && rankingEligibility(fixture.players).eligible);
-const allowed = new Set(["명예의 전당","시그니처","시그니처 블랙","모먼트","슈프림 모먼트","WBC 시그니처"]);
-assert.equal(fixture.players.length,21);
-for (const kind of ["batter","pitcher"]) {
-  assert.deepEqual(new Set(fixture.players.filter(p => p.kind === kind).map(p => p.card)), allowed);
+assert.equal(fixture.players.length, 21);
+for (const p of fixture.players) {
+  assert.ok(Number(p.enhLv) >= 16);
+  if (p.kind === "batter") {
+    const expected = p.pos === "DH" ? "WBC 시그니처 블랙" : p.pos === "C" ? "모먼트" : "명예의 전당";
+    assert.equal(p.card, expected);
+    if (expected === "명예의 전당") assert.ok(hofPlayer(p.card, p.name)?.teams.includes(p.team));
+    if (p.pos === "DH") assert.ok(p.skills[3] && p.wbcCountry && p.blackBoost?.[0]);
+  }
 }
-assert.ok(fixture.players.every(p => p.name.startsWith("테스트 ") && Number(p.enhLv) >= 16));
+assert.deepEqual(fixture.players.filter(p => p.pos.startsWith("SP")).map(p => p.card),
+  ["슈프림 모먼트", "슈프림 모먼트", "슈프림 모먼트", "시그니처", "시그니처"]);
+for (const player of clubs.players) {
+  for (const name of [player.name, player.enName, player.shortName]) {
+    const hof = hofPlayer("명예의 전당", name);
+    assert.equal(hof?.enName, player.enName);
+    assert.ok(hof && hofNotice(hof).startsWith("https://community.withhive.com/"));
+  }
+  assert.ok(player.teams.every(t => findTeam(t)?.id === t));
+}
+assert.equal(hofPlayer("시그니처", "B. 루스"), undefined);
+assert.equal(hofPlayer("명예의 전당", "로빈슨"), undefined);
+assert.deepEqual(hofPlayer("명예의 전당", "R. 애시번")?.teams, ["PHI", "CHC"]);
 assert.ok(deckPlayerResults(fixture,{overrides:{},customs:[]}).every(p => p.skill !== null && Number.isFinite(p.total)));
+for (const p of fixture.players.filter(p => p.card === "명예의 전당")) {
+  const profile = hofPlayer(p.card, p.name)!;
+  const variants = illustrations.filter(i => i.enName === p.enName);
+  assert.deepEqual(new Set(variants.map(i => i.team)), new Set(profile.teams));
+  for (const i of variants) {
+    assert.ok(existsSync(new URL("../public/media/hof/" + i.file, import.meta.url)));
+    assert.ok(i.reference.startsWith("https://") || existsSync(new URL("../public/media/hof/reference/" + i.reference, import.meta.url)));
+  }
+}
+for (const p of clubs.players) {
+  const art = official[p.name as keyof typeof official];
+  assert.ok(art && existsSync(new URL("../public/media/hof/official/" + art.file, import.meta.url)));
+}
 const saved = {...fixture, name:"수정한 테스트 구단"};
 const other = {...fixture, id:"other", name:"다른 덱"};
 const previous = {...fixture, id:"old", name:"오탄희와함께라면"};
 assert.deepEqual(openDevelopmentRoster([other,previous,saved]),{decks:[other,saved],activeId:saved.id});
 const legacy = structuredClone(saved);
-legacy.id = "dev-roster-synthetic-v1";
-legacy.players[1].card = "프라임";
-legacy.players[1].base[0] = 113;
-legacy.players[0].skills[3] = "[S0] 해결사";
-const upgraded = openDevelopmentRoster([other,legacy]);
-assert.deepEqual(upgraded.decks.map(d => d.id), [other.id,fixture.id]);
-assert.equal(upgraded.decks[1].name, saved.name);
-assert.equal(upgraded.decks[1].players[1].base[0],113);
-assert.equal(upgraded.decks[1].players[1].card,fixture.players[1].card);
-assert.deepEqual(upgraded.decks[1].players[0].skills,fixture.players[0].skills);
-assert.deepEqual(openDevelopmentRoster(upgraded.decks),upgraded);
-console.log("개발 덱 6종·21명·고강·점수 및 저장된 덱의 일회성 전환 확인");
+for (const id of ["dev-roster-synthetic-v1", "dev-roster-synthetic-v2"]) {
+  legacy.id = id;
+  legacy.players[1].card = "프라임";
+  legacy.players[1].base[0] = 113;
+  legacy.players[0].skills[3] = "[S0] 해결사";
+  const upgraded = openDevelopmentRoster([other,legacy]);
+  assert.deepEqual(upgraded.decks.map(d => d.id), [other.id,fixture.id]);
+  assert.equal(upgraded.decks[1].name, saved.name);
+  assert.equal(upgraded.decks[1].players[1].base[0],113);
+  assert.equal(upgraded.decks[1].players[1].card,fixture.players[1].card);
+  assert.deepEqual(upgraded.decks[1].players[0].skills,fixture.players[0].skills);
+  assert.deepEqual(openDevelopmentRoster(upgraded.decks),upgraded);
+}
+console.log("개발 덱 포지션별 카드와 고강 21명, HOF 선수별 선택 구단, 이전 버전 전환 확인");

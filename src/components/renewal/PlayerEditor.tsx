@@ -3,7 +3,8 @@ import { LineupMatchup } from "./LineupMatchup";
 import { PlayerPortrait, gradeColor } from "../../components/CardArt";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
-import { TEAMS } from "../../lib/mlbTeams";
+import { hofNotice, hofPlayer } from "../../lib/hofClubs";
+import { findTeam, TEAMS } from "../../lib/mlbTeams";
 import { WBC_COUNTRIES, isWbcCard } from "../../lib/wbcSkills";
 import {
   BATTER_STATS,
@@ -60,6 +61,16 @@ export function RenewalPlayerEditor({
   const stats = p.kind === "batter" ? BATTER_STATS : PITCHER_STATS;
   const role = bullpenRole(p);
   const black = isSigBlackCard(p.card);
+  const hof = hofPlayer(p.card, p.name, p.enName);
+  const clubs = hof ? TEAMS.filter(t => hof.teams.includes(t.id)) : TEAMS;
+  const teamCode = findTeam(p.team)?.id ?? p.team;
+  function updateIdentity(patch: Partial<Pick<PlayerInput, "name" | "enName" | "card">>) {
+    const next = {...p, ...patch};
+    const profile = hofPlayer(next.card, next.name, next.enName);
+    update(profile && !profile.teams.includes(teamCode)
+      ? {...patch, team: profile.teams.length === 1 ? profile.teams[0] : ""}
+      : patch);
+  }
   function numberInput(
     label: string,
     value: NumberValue,
@@ -157,24 +168,23 @@ export function RenewalPlayerEditor({
               <input
                 value={p.name}
                 maxLength={40}
-                onChange={(e) => update({ name: e.target.value })}
+                onChange={(e) => updateIdentity({ name: e.target.value })}
               />
             </label>
             <label>
-              팀
-              <input
-                value={p.team}
-                placeholder="LAD"
-                list="editor-mlb-teams"
-                onChange={(e) => update({ team: e.target.value.toUpperCase() })}
-              />
-              <datalist id="editor-mlb-teams">{TEAMS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</datalist>
+              구단
+              <select aria-label="구단" value={teamCode} onChange={e => update({team: e.target.value})}>
+                <option value="">구단 선택</option>
+                {teamCode && !clubs.some(t => t.id === teamCode) &&
+                  <option value={teamCode} disabled>{p.team} (기존 입력)</option>}
+                {clubs.map(t => <option key={t.id} value={t.id}>{t.name} ({t.id})</option>)}
+              </select>
             </label>
             <label>
               카드
               <select
                 value={p.card}
-                onChange={(e) => update({ card: e.target.value })}
+                onChange={(e) => updateIdentity({ card: e.target.value })}
               >
                 <option value="">카드 선택</option>
                 {LOOKUP.cards.map((c) => (
@@ -233,6 +243,7 @@ export function RenewalPlayerEditor({
               </select>
             </label>}
           </div>
+          {hof && <a href={hofNotice(hof)} target="_blank" rel="noreferrer">HOF 선택 구단 공지 ↗</a>}
           <details className="editor-section image-setting">
             <summary>카드 이미지</summary>
             <a href={import.meta.env.BASE_URL + "media/credits.html"} target="_blank" rel="noreferrer">선수 사진 출처</a>
@@ -240,7 +251,7 @@ export function RenewalPlayerEditor({
               영문 이름
               <input
                 value={p.enName}
-                onChange={(e) => update({ enName: e.target.value })}
+                onChange={(e) => updateIdentity({ enName: e.target.value })}
               />
             </label>
             <label>

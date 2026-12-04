@@ -10,6 +10,12 @@ export function PatchNotesModal({ close }: { close: () => void }) {
   }[];
   return (
     <Modal title="공지사항 · 패치 내역" close={close}>
+      {(import.meta.env.DEV || import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1") &&
+        <a className="hof-gallery-link" href={import.meta.env.BASE_URL + "demo/hof-art/"}>
+          <span><strong>HOF 선수 미페 모음</strong><small>공식 공지 카드 · 구단별 전신 일러스트 ↗</small></span>
+          <span aria-hidden="true">{["andruw-jones", "richie-ashburn", "bob-gibson"].map(slug =>
+            <img key={slug} src={import.meta.env.BASE_URL + "media/hof/official/" + slug + ".webp"} alt=""/>)}</span>
+        </a>}
       <p className="muted">같은 날 여러 번 업데이트해도 버전은 하루에 하나입니다. 버전을 눌러 펼치거나 접을 수 있어요.</p>
       <div className="patchnotes">
         {notes.map((n, i) => (
