@@ -26,3 +26,9 @@ where tgrelid='public.rankings'::regclass
 ## 검증
 
 `npm test`, `npm run test:db`, `npm run build`와 `scripts/verify-renewal-browser.cjs`, `scripts/verify-events-browser.cjs`로 최소 인원, 빈 이름, 불펜 역할 이동, 자동 업데이트 보류·재개, 기존 행 보존, 타자/투수 독립 순위, 이벤트 참여와 응모권 발급 구분을 확인한다. 브라우저 검증은 로컬 DB 또는 가로챈 요청만 사용한다.
+
+## 2026년 12월 공개 랭킹 정리
+
+12월 7일(월) 23:00 한국시간에 서버의 최신 라인업으로 필수 인원을 다시 검사한다. 그 전에 공개 업데이트를 완료한 덱은 유지된다. 운영 사이트에서는 브라우저별로 확인한 공지를 기억하며 공지사항에서 다시 읽을 수 있다.
+
+운영자는 마감 전에 Supabase SQL Editor에서 [일회성 예약 SQL](../scripts/schedule-ranking-cleanup-20261207.sql)을 실행한다. 반환된 작업 번호가 예약 결과다. 서버 등록 기준에서 인원이 부족한 등록본만 삭제한다. 데이터 형식 오류는 별도 확인 대상으로 남긴다. 삭제된 공개 덱에 연결된 비밀번호·쪽지함은 DB 외래 키 규칙에 따라 함께 삭제된다. 기기 저장본은 계속 편집할 수 있다.
