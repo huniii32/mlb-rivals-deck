@@ -1,3 +1,4 @@
+import { applyHofMask } from "./hofMask";
 import {useEffect, useRef, useState} from "react";
 import clubs from "../../data/hofClubs.json";
 import official from "../../data/hofOfficialArt.json";
@@ -30,7 +31,7 @@ function Comparison({player, initialTeam, close}: {player: Player; initialTeam: 
         {art.embedUrl && <iframe className="archive-photo" title={player.name+" "+team+" 기록 사진"} src={art.embedUrl} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/>}
         {art.reference && <a href={art.url} target="_blank" rel="noreferrer"><img src={art.reference.startsWith("https://") ? art.reference : media+"reference/"+art.reference} referrerPolicy="no-referrer" alt={art.caption}/></a>}
         <p>{art.caption}</p><small>{art.credit}</small><a href={art.url} target="_blank" rel="noreferrer">사진 원본 보기 ↗</a></figure>
-        <figure><figcaption>{team} 일러스트</figcaption><span className="portrait-stage"><img src={media+art.file} alt={player.name+" "+team+" 전신 일러스트"}/></span></figure></>}
+        <figure><figcaption>{team} 일러스트</figcaption><span className="portrait-stage"><img key={art.file} onLoad={e=>applyHofMask(e.currentTarget)} src={media+art.file} alt={player.name+" "+team+" 전신 일러스트"}/></span></figure></>}
     </div>{!art && <p>이 구단의 전신 일러스트는 아직 준비되지 않았습니다.</p>}
   </dialog>;
 }
@@ -72,7 +73,7 @@ export default function Gallery({standalone = false}: {standalone?: boolean}) {
       <span aria-live="polite">{visible.length}장</span></div>
     <section className="grid" aria-label={mode==="official"?"공식 공지 카드":"구단별 일러스트"}>
       {visible.map(({player, club, src}, index) => <button className="card" key={src} onClick={()=>setDetail({player,team:club||team||player.teams[0]})}>
-        <span className={club ? "portrait-stage" : "official-stage"}><img src={media+src} alt="" loading={index < 12 ? "eager" : "lazy"}/></span>
+        <span className={club ? "portrait-stage" : "official-stage"}><img onLoad={club ? e=>applyHofMask(e.currentTarget) : undefined} src={media+src} alt="" loading={index < 12 ? "eager" : "lazy"}/></span>
         <strong>{player.name}</strong><small>{club ? teamLabel(club) : player.teams.join(" · ")}</small></button>)}
     </section>
     {!visible.length && <p>검색 결과가 없습니다. 선수 이름이나 구단을 바꿔 보세요.</p>}

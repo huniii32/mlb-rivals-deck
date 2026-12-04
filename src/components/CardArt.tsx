@@ -1,3 +1,4 @@
+import { applyHofMask } from "./portraits/hofMask";
 import "./portraits/card-effects.css";
 import { shortCardName } from "../lib/cardNames";
 import { useState, type CSSProperties } from "react";
@@ -72,8 +73,9 @@ function PortraitImage({ name, className, custom, catalog, ...art }: PortraitPro
   const src = sources[index];
   if (!src) return <PlayerArt {...art} />;
   const fullBody = src === catalog?.url && catalog.fullBody;
-  return <img className={[className, fullBody && "full-body-art"].filter(Boolean).join(" ")} src={src} alt={name} onError={() => setIndex(index + 1)}
-    style={fullBody ? {objectFit: "contain", objectPosition: "center", backgroundColor: "#195356"} : src === catalog?.url ? {objectFit: "cover", objectPosition: "50% 18%"} : undefined} />;
+  const hof = fullBody && src.includes("/media/hof/");
+  return <img key={src} onLoad={hof ? e=>applyHofMask(e.currentTarget) : undefined} className={[className, fullBody && "full-body-art"].filter(Boolean).join(" ")} src={src} alt={name} onError={() => setIndex(index + 1)}
+    style={fullBody ? {objectFit: "contain", objectPosition: "center", backgroundColor: hof ? "transparent" : "#195356"} : src === catalog?.url ? {objectFit: "cover", objectPosition: "50% 18%"} : undefined} />;
 }
 
 /** 카드 프레임 CSS 변수 (styles.css의 .gcard가 사용) + 등급색 외곽 글로우 */

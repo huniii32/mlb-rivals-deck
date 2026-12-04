@@ -28,3 +28,17 @@ python scripts/portrait_workshop.py approve "$job" --image "$REVIEWED_IMAGE" --n
 ```
 
 승인한 그림은 WebP로 저장되며, 관리자 갤러리는 카드 ID와 구단을 기준으로 검수 기록과 연결한다. 검수 완료 목록은 다음 개발 빌드부터 갱신된다.
+
+### 사진 후보 일괄 수집
+
+공식 명단의 카드 ID, 구단 코드, 선수의 영문 전체 이름과 구단 검색어를 작업 목록에 넣는다. 같은 이름으로 다른 구단에서 뛴 선수는 구단별로 행을 나눈다. 아래 목록에는 클리블랜드의 밥 펠러와 양키스의 베이브 루스가 들어 있다. Linux 작업 서버에서 다음 명령으로 실행한다.
+
+```sh
+mkdir -p /tmp/rivals-photos
+nohup python -u scripts/collect_portrait_photos.py scripts/fixtures/portrait-photo-queue.json \
+  --directory /tmp/rivals-photos > /tmp/rivals-photos/worker.log 2>&1 &
+```
+
+각 폴더의 `photos.json`에 Wikimedia Commons의 파일명, 원문 링크, 촬영자, 라이선스와 설명이 저장된다. 검색 결과 중 PD·CC0·CC BY·CC BY-SA 이미지 최대 8건을 기록하고 상위 3건을 내려받는다. 원문에서 선수와 당시 유니폼, 라이선스를 확인하고 사용할 파일명을 목록의 `photo`에, 대표 동작을 `pose`에 적는다. 같은 명령을 다시 실행하면 이미 받은 파일을 재사용하고 선택한 사진으로 생성 작업을 준비한다. 예시의 펠러는 사진을 지정했고 루스는 후보 수집까지만 진행한다.
+
+환경변수 `OPENAI_API_KEY`를 설정하고 `--max-renders 2`를 추가하면 한 번 실행하는 동안 최대 두 건을 Images API로 그린다. 결과는 각 작업 폴더의 `candidate.png`에서 검수한다. 이미 결과가 있는 작업은 건너뛴다. 카드에 반영할 때는 위의 `approve`를 사용한다. 공개 시 원본의 저작자 표시와 동일조건변경허락 등 개별 라이선스를 따른다.

@@ -42,7 +42,7 @@ def prepare(args):
               "batting handedness. Compose a new full-length action pose with cap, bat, feet and all "
               "equipment inside a square with 8% margin. Elegant dark ink, warm cel shading, "
               "premium abstract collectible card FX behind the isolated player, an ink-dark navy field with "
-              + ("fine gold prismatic foil shards and narrow diagonal amber energy ribbons" if card['grade'] == 'Signature'
+              + ("fine gold prismatic foil shards and narrow diagonal amber energy ribbons" if card['grade'] in ('Signature', 'HOF')
                  else "cool icy cyan light trails, tiny silver sparks and thin crystalline facets")
               + ". No scenery whatsoever: no stadium, crowd, ground, dirt, architecture or field. No captions, panels, "
               "card frame, scores, signatures or watermark.")
@@ -53,6 +53,7 @@ def prepare(args):
     write_json(job/'job.json', meta)
     (job/'prompt.txt').write_text(prompt)
     print(job)
+    return job
 
 
 def render(job):

@@ -1,10 +1,16 @@
-/* Apply the foil to the illustration surface, below the card's score and labels. */
 .portrait-stage,
 :is(.player-art,.editor-art,.gc-artbox):has(>img.full-body-art[src*="/media/hof/"]) {
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at 75% 23%,#285155,transparent 55%),#092c32;
+  background: #2c1b11 url("./assets/hof-gilded.webp") center / cover;
+}
+.portrait-stage img, img.full-body-art[src*="/media/hof/"] {
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-origin: content-box;
+  mask-clip: content-box;
 }
 .portrait-stage::after,
 :is(.player-art,.editor-art,.gc-artbox):has(>img.full-body-art[src*="/media/hof/"])::after {
@@ -13,16 +19,18 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: url("/media/hof-foil.webp") center / 100% 100% no-repeat;
-  box-shadow: inset 0 0 0 1px #bb863f8a;
-  mix-blend-mode: screen;
-  opacity: .86;
+  box-shadow: inset 0 0 0 1px #e3ac52aa, inset 0 0 0 3px #3d230f66;
+  background: linear-gradient(112deg, transparent 42%, #ffe7aa38 48%, #fff4cb66 50%, transparent 54%) 105% 0 / 240% 100% no-repeat;
 }
-@media (prefers-reduced-motion:no-preference) {
-  .hof-notice-cards .portrait-stage::after {animation: portrait-foil 900ms ease-out both}
-  .hof-notice-cards .portrait-stage:nth-child(2)::after {animation-delay:90ms}
-  .hof-notice-cards .portrait-stage:nth-child(3)::after {animation-delay:180ms}
-  .hof-gallery-link:is(:hover,:focus-visible) .portrait-stage::after,
-  .card:hover .portrait-stage::after, .card:focus-visible .portrait-stage::after {animation: portrait-foil 650ms ease-out}
-  @keyframes portrait-foil {from {transform:scale(1.04);opacity:.53} to {transform:scale(1);opacity:.86}}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-stage::after,
+  :is(.player-art,.editor-art,.gc-artbox):has(>img.full-body-art[src*="/media/hof/"])::after {
+    animation: hof-gold-glint 6s ease-in-out infinite;
+  }
+  .card:nth-child(3n+2) .portrait-stage::after { animation-delay: -2s; }
+  .card:nth-child(3n) .portrait-stage::after { animation-delay: -4s; }
+  @keyframes hof-gold-glint {
+    0% { background-position: 105% 0; }
+    32%,100% { background-position: -5% 0; }
+  }
 }
