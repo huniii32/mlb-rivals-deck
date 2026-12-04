@@ -14,7 +14,7 @@ python scripts/import_portrait_roster.py --book "$BOOK_URL"
 
 ```sh
 job=$(python scripts/portrait_workshop.py prepare \
-  --card b08b00cdbe094dd7 --team LAD --subject "Shohei Ohtani" \
+  --card b08b00cdbe094dd7 --team LAD --mlbam 660271 --subject "Shohei Ohtani" \
   --pose "2024 Dodgers left-handed batter, road jersey 17" \
   --source 'https://commons.wikimedia.org/wiki/File:Dodgers_at_Nationals_(53677192000)_(cropped).jpg' \
   --credit 'Joe Glorioso / All-Pro Reels' --license 'CC BY-SA 2.0 · https://creativecommons.org/licenses/by-sa/2.0/' \
@@ -31,7 +31,9 @@ python scripts/portrait_workshop.py approve "$job" --image "$REVIEWED_IMAGE" --n
 
 구단 미페는 실명으로 확인한 선수와 구단의 조합당 원화 한 장을 제작한다. 같은 구단의 시즌·포지션·FA·블랙·프라임·임팩트는 원화를 공유한다. WBC는 선수와 출전 대표팀 조합으로 묶는다. 약칭이 같은 두 선수는 시즌 기록과 선수 ID로 구분한다.
 
-사진을 고를 때는 해당 유니폼을 입고 대표 동작을 하는 전신 컷을 먼저 찾는다. 카드 크기에서도 자세가 읽히고 모자부터 신발, 배트나 글러브까지 보이는 컷을 선택한다. 얼굴이 작게 보이면 프로필 사진을 보조 자료로 쓴다. 시그니처 배경은 은은한 가장자리 광택만 사용하고 손글씨나 사인 장식은 제외한다.
+사진을 고를 때는 해당 유니폼을 입고 대표 동작을 하는 전신 컷을 먼저 찾는다. 카드 크기에서도 자세가 읽히고 모자부터 신발, 배트나 글러브까지 보이는 컷을 선택한다. 전신 컷을 구하기 어려우면 유니폼과 양팔, 허리까지 보이는 상반신 컷도 사용한다. 얼굴이 작게 보이면 프로필 사진을 보조 자료로 쓴다. 선수는 경기 중 집중한 표정으로 그린다. 시그니처 배경은 은은한 가장자리 광택만 사용하고 손글씨나 사인 장식은 제외한다.
+
+작업을 준비할 때 MLB 선수 정보의 투구 손과 타석을 각각 조회해 작업 파일과 생성 지시문에 저장한다. 동명이인은 목록의 `mlbam`이나 명령의 `--mlbam`에 선수 ID를 지정한다. 수비 그림에서는 공을 쥔 손과 반대편 글러브를 확인하고, 타격 그림에서는 그립과 앞쪽 어깨를 확인한다. 양타자는 선수 정보에 양타를 유지하고 그린 쪽 타석을 검수한다.
 
 ### 사진 후보 일괄 수집
 

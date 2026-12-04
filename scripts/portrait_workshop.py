@@ -9,7 +9,8 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
+import unicodedata
 
 from PIL import Image
 from import_portrait_roster import ROOT
@@ -27,19 +28,56 @@ def card_record(ident, team):
     return card
 
 
+def name_key(name):
+    return ''.join(c for c in unicodedata.normalize('NFKD', name.casefold()) if c.isalnum())
+
+
+def mlb_handedness(subject, mlbam=None):
+    base = 'https://statsapi.mlb.com/api/v1/people'
+    if mlbam is not None and (not str(mlbam).isdigit() or int(mlbam) <= 0):
+        raise ValueError('Invalid MLB player ID')
+    url = f'{base}/{mlbam}' if mlbam else base+'/search?'+urlencode({'names': subject})
+    output = subprocess.check_output(['curl', '--fail', '--silent', '--show-error',
+                                      '--max-time', '20', '--retry', '2', url])
+    matches = [p for p in json.loads(output)['people']
+               if any(name_key(p.get(k, '')) == name_key(subject)
+                      for k in ('fullName', 'fullFMLName', 'fullFameName', 'fullLFMName'))]
+    if len(matches) != 1:
+        raise ValueError(f'Confirm the MLB full name and ID for {subject} before rendering')
+    p = matches[0]
+    throws, bats = p.get('pitchHand', {}).get('code'), p.get('batSide', {}).get('code')
+    if throws not in ('R', 'L', 'S') or bats not in ('R', 'L', 'S'):
+        raise ValueError(f'Missing MLB handedness for {subject}')
+    return dict(mlbam=p['id'], throws=throws, bats=bats)
+
+
+def hand_instructions(hands):
+    sides = {'R': 'right', 'L': 'left'}
+    throwing = hands['throws']
+    if throwing in sides:
+        glove = 'left' if throwing == 'R' else 'right'
+        arm = f"Throws with anatomical {sides[throwing]} hand; fielding glove on anatomical {glove} hand."
+    else:
+        arm = 'Switch pitcher: use the documented throwing arm for the referenced play.'
+    stance = sides.get(hands['bats'])
+    bat = f"Bat from the {stance} side." if stance else 'Switch hitter: use the batting side in the reference play.'
+    return f"{arm} {bat} Keep a focused, serious game expression and readable uniform lettering."
+
+
 def prepare(args):
     card = card_record(args.card, args.team)
     if urlsplit(args.source).scheme != 'https':
         raise ValueError('Photo requires an HTTPS source')
     with Image.open(args.reference) as image:
         image.verify()
-    meta = dict(cardId=card['id'], team=args.team, subject=args.subject, pose=args.pose,
+    hands = mlb_handedness(args.subject, args.mlbam)
+    meta = dict(**hands, cardId=card['id'], team=args.team, subject=args.subject, pose=args.pose,
                 source=args.source, credit=args.credit, license=args.license,
                 referenceHash=hashlib.sha256(args.reference.read_bytes()).hexdigest())
     prompt = (f"Create an original detailed sports manga full-body baseball card of {args.subject}, "
               f"{args.team}, for {card['en']} ({card['grade']}). Use the supplied photograph for "
-              f"identity, era, anatomy and uniform. Pose: {args.pose}. Keep correct throwing and "
-              "batting handedness. Compose a new full-length action pose with cap, bat, feet and all "
+              f"identity, era, anatomy and uniform. Pose: {args.pose}. {hand_instructions(hands)} "
+              "Compose a new full-length action pose with cap, bat, feet and all "
               "equipment inside a square with 8% margin. Elegant dark ink, warm cel shading, "
               "premium abstract collectible card FX behind the isolated player, an ink-dark navy field with "
               + ("fine gold prismatic foil shards and narrow diagonal amber energy ribbons" if card['grade'] in ('Signature', 'HOF')
@@ -113,6 +151,7 @@ def main():
     prep = subs.add_parser('prepare')
     for name in ['card','team','subject','pose','source','credit','license']:
         prep.add_argument('--'+name, required=True)
+    prep.add_argument('--mlbam', type=int, help='MLB player ID for disambiguation')
     prep.add_argument('--reference', type=Path, required=True)
     prep.add_argument('--directory', type=Path, required=True)
     draw = subs.add_parser('render')

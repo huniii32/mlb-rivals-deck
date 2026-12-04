@@ -7,3 +7,9 @@
 .sample-grid h3,.sample-grid p,.sample-grid details {margin:.45rem .85rem}
 .sample-grid details p {margin:.4rem 0}
 .sample-grid summary {cursor:pointer;font-size:.9rem}
+.wbc-filters {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.wbc-filters label {display:grid;gap:4px;font-size:.9rem}
+.wbc-filters input,.wbc-filters select {padding:8px;border:1px solid #a6b8bf;border-radius:5px;font:inherit}
+.wbc-filters span {margin-left:auto}
+.wbc-portraits .sample-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));align-items:start}
+@media(max-width:540px){.wbc-portraits .sample-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wbc-filters input{max-width:100%}.wbc-portraits h3,.wbc-portraits p,.wbc-portraits details{overflow-wrap:anywhere}}

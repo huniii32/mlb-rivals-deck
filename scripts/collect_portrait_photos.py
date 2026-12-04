@@ -115,7 +115,7 @@ def process(row, directory, draw):
         return False
     if not selected['credit'] and selected['license'].lower() != 'public domain':
         raise ValueError('The selected reference needs a creator credit')
-    job = prepare(argparse.Namespace(card=row['card'], team=row['team'], subject=subject,
+    job = prepare(argparse.Namespace(card=row['card'], team=row['team'], subject=subject, mlbam=row.get('mlbam'),
                   pose=row['pose'], source=selected['source'], credit=selected['credit'] or 'Unknown',
                   license=' '.join(filter(None, [selected['license'], selected['licenseUrl']])),
                   reference=folder/selected['file'], directory=directory))
