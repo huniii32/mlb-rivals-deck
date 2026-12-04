@@ -8,7 +8,7 @@ import {findTeam} from "../src/lib/mlbTeams";
 const dir = "src/data/signaturePortraits";
 const keys = new Set(samples.map(sample => sample.team + "/" + sample.pid));
 const eligible = new Set(roster.cards.filter(c => c.grade === "Signature")
-  .flatMap(c => c.teams.map(t => t + "/" + c.ko.split("'")[0])));
+  .flatMap(c => c.teams.map(t => t + "/" + c.ko.replace(/'\d{2}$/, ""))));
 for (const name of readdirSync(dir).filter(file => file.endsWith(".json"))) {
   const batch: Portrait[] = JSON.parse(readFileSync(dir + "/" + name, "utf8"));
   assert.ok(batch.length > 0 && batch.length <= 200, name);
@@ -21,7 +21,7 @@ for (const name of readdirSync(dir).filter(file => file.endsWith(".json"))) {
     assert.ok(existsSync("public/media/" + p.file), p.file);
     assert.ok(["L", "R"].includes(p.throws) && ["R", "L", "S"].includes(p.bats), key);
     if (p.action === "bat") assert.ok(["R", "L"].includes(p.stance) && (p.bats === "S" || p.bats === p.stance), key);
-    else assert.ok(["catch", "pitch", "field"].includes(p.action) && !p.stance, key);
+    else assert.ok(["catch", "pitch", "field", "portrait"].includes(p.action) && !p.stance, key);
   }
 }
 console.log("시그니처 원화 구단·선수 중복, 명단, 투타, 이미지 파일 확인 완료");

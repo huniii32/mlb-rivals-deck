@@ -36,3 +36,44 @@
     32%,100% { background-position: -5% 0; }
   }
 }
+
+.grade-portrait {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 35% 32%, color-mix(in srgb, var(--portrait-color) 48%, transparent), transparent 70%),
+    linear-gradient(145deg, var(--portrait-shadow), #10151c);
+}
+.grade-portrait::before, .grade-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.grade-portrait::before {
+  background: url("./assets/hof-gilded.webp") center / cover;
+  mix-blend-mode: luminosity;
+  opacity: .24;
+}
+.grade-portrait > img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+.grade-portrait.with-matte > img { mask-image: radial-gradient(ellipse 67% 83% at 50% 49%, black 45%, #000e 66%, transparent 100%); }
+.grade-portrait::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portrait-edge) 55%, transparent);
+  background: linear-gradient(112deg, transparent 45%, color-mix(in srgb, var(--portrait-edge) 20%, transparent) 50%, transparent 54%) 105% 0 / 240% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grade-portrait::after { animation: hof-gold-glint 7s ease-in-out infinite; }
+}

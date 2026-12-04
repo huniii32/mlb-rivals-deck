@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import {existsSync} from "node:fs";
+import entries from "../src/data/portraitIndex.json";
+import {portraitEntry} from "../src/lib/portraitCatalog";
+import {playerPortrait} from "../src/lib/playerPortraits";
+import {portraitGrades} from "../src/lib/portraitGrades";
+import {gradeTheme} from "../src/components/card/theme";
+
+const subjects = new Set<string>();
+for (const p of entries) {
+  const subject = p.team + "/" + p.pid;
+  assert.ok(!subjects.has(subject), subject);
+  subjects.add(subject);
+  assert.ok(p.grades.length && p.grades.every(g => g in portraitGrades), subject);
+  assert.ok(existsSync("public/media/" + p.file), p.file);
+}
+assert.equal(new Set(Object.values(portraitGrades).map(g => gradeTheme(g).frame[1])).size, Object.keys(portraitGrades).length);
+const angels = playerPortrait("오타니", "", "시그니처", "LAA")?.url;
+assert.ok(angels);
+assert.equal(playerPortrait("S. 오타니", "", "시그니처 블랙", "LAA")?.url, angels);
+assert.equal(playerPortrait("오타니", "", "프라임", "LA 에인절스")?.url, angels);
+assert.equal(playerPortrait("오타니", "", "시그니처", "NYY"), undefined);
+assert.notEqual(playerPortrait("오타니", "", "시그니처", "LAD")?.url, angels);
+const japan = portraitEntry("WBC Signature", "LAD", "오타니");
+assert.equal(japan?.team, "일본");
+assert.equal(portraitEntry("WBC Prime", "LAA", "오타니")?.file, japan?.file);
+assert.equal(portraitEntry("Live", "LAA", "오타니"), undefined);
+console.log("선수·구단 미페, 대표팀 원화, 등급별 배경 확인 완료");

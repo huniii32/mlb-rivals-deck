@@ -1,6 +1,8 @@
 import {useEffect, useMemo, useState} from "react";
 import rosterUrl from "../data/portraitRoster.json?url";
 import {findTeam} from "../lib/mlbTeams";
+import {portraitEntry} from "../lib/portraitCatalog";
+import {GradePortrait} from "../components/portraits/GradePortrait";
 import "./scout-roster.css";
 
 type Reviewed = {cardId:string; team:string; subject:string; file:string; source:string; credit:string; license:string; review:string};
@@ -37,8 +39,12 @@ function RosterList({roster,onHof}:{roster:Roster;onHof:()=>void}) {
   const ordered = useMemo(()=>roster.cards.map(card => {
     const art = reviews.filter(r=>r.cardId===card.id);
     const clubs = card.teams.map(teamName).join(" · ");
-    return {...card, art, clubs, searchText:[card.en,card.ko,clubs,card.theme,...art.map(a=>a.subject)].join(" ").toLowerCase(),
-      ready:art.length>0 || card.grade==="HOF"};
+    const portraits = card.teams.flatMap(team => {
+      const entry = portraitEntry(card.grade, team, card.ko, card.en);
+      return entry ? [entry] : [];
+    }).filter((p, i, rows) => rows.indexOf(p) === i);
+    return {...card, art, clubs, portraits, searchText:[card.en,card.ko,clubs,card.theme,...art.map(a=>a.subject)].join(" ").toLowerCase(),
+      ready:art.length>0 || portraits.length>0 || card.grade==="HOF"};
   }).sort((a,b)=> b.art.length-a.art.length || a.ko.localeCompare(b.ko,"ko")), [roster]);
   const counts = useMemo(()=>roster.cards.reduce<Record<string,number>>((list,card)=>{
     list[card.grade]=(list[card.grade]||0)+1; return list;
@@ -60,14 +66,17 @@ function RosterList({roster,onHof}:{roster:Roster;onHof:()=>void}) {
     <div className="scout-filters">
       <label>선수·구단 검색<input type="search" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}} placeholder="오타니, Kershaw, LAD"/></label>
       <label>카드 종류<select value={grade} onChange={e=>{setGrade(e.target.value);setPage(0)}}><option value="">전체</option>{Object.entries(gradeName).map(([key,label])=><option key={key} value={key}>{label} ({counts[key]||0})</option>)}</select></label>
-      <label>작업 상태<select value={status} onChange={e=>{setStatus(e.target.value);setPage(0)}}><option value="">전체</option><option value="ready">검수 완료</option><option value="pending">제작 대기</option><option value="candidate">블랙 영입 후보</option><option value="identity">구단·중복 확인 필요</option></select></label>
+      <label>작업 상태<select value={status} onChange={e=>{setStatus(e.target.value);setPage(0)}}><option value="">전체</option><option value="ready">미페 등록</option><option value="pending">제작 대기</option><option value="candidate">블랙 영입 후보</option><option value="identity">구단·중복 확인 필요</option></select></label>
     </div>
     <div className="scout-pages"><span aria-live="polite">{filtered.length.toLocaleString()}개 {pages>0 && `· ${page+1} / ${pages}쪽`}</span>
       <button disabled={!page} onClick={()=>setPage(page-1)}>이전</button><button disabled={page+1>=pages} onClick={()=>setPage(page+1)}>다음</button></div>
     <div className="scout-list">{filtered.slice(page*pageSize,(page+1)*pageSize).map(c=><article key={c.id}>
-      {c.art.map(a=><a key={a.file} href={import.meta.env.BASE_URL+"media/scout/"+a.file} target="_blank" rel="noreferrer" aria-label={a.subject+" 미페 크게 보기"}>
+      {c.portraits.map(p => <a key={p.file} href={import.meta.env.BASE_URL+"media/"+p.file} target="_blank" rel="noreferrer">
+        <GradePortrait card={gradeName[c.grade]} alt={p.names[0]+" "+p.team+" 미페"} loading="lazy" src={import.meta.env.BASE_URL+"media/"+p.file}/>
+      </a>)}
+      {!c.portraits.length && c.art.map(a=><a key={a.file} href={import.meta.env.BASE_URL+"media/scout/"+a.file} target="_blank" rel="noreferrer" aria-label={a.subject+" 미페 크게 보기"}>
         <img loading="lazy" alt={a.subject+" "+a.team+" 전신 미페"} src={import.meta.env.BASE_URL+"media/scout/"+a.file}/></a>)}
-      <small>{gradeName[c.grade]} · {c.candidate?"영입 후보":c.ready?"검수 완료":"제작 대기"}</small><h3>{c.ko}</h3><p>{c.en}</p>
+      <small>{gradeName[c.grade]} · {c.candidate?"영입 후보":c.ready?"미페 등록":"제작 대기"}</small><h3>{c.ko}</h3><p>{c.en}</p>
       <p>{c.clubs||"구단 확인 필요"}</p>
       {c.theme && <p>{c.theme}</p>}{c.positions?.length && <p>{c.positions.join(" · ")}</p>}
       {c.grade==="HOF" && <button onClick={onHof}>HOF 미페 보기</button>}

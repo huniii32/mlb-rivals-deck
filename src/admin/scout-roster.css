@@ -9,3 +9,5 @@
 .scout-list img {width:calc(100% + 24px);max-width:none;margin:-12px -12px 8px;display:block}
 .scout-list h3 {margin:.15rem 0}.scout-list small {color:#476273}.scout-list summary {cursor:pointer;margin-top:.4em}
 .scout-roster footer {margin-top:1rem}.operator-portraits {min-width:0}
+.scout-list .grade-portrait {aspect-ratio:1;height:auto}
+.scout-list .grade-portrait img {width:100%;margin:0}

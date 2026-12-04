@@ -67,6 +67,23 @@ const DEFAULT_THEME: GradeTheme = {
 };
 
 export function gradeTheme(card: string): GradeTheme {
+  const black = card.includes("블랙");
+  if (black && (card.includes("FA") || card.includes("WBC"))) {
+    const base = THEMES.find(([name]) => name === "블랙")![1];
+    return card.includes("WBC")
+      ? {...base, key: "wblk", frame: ["#b5f6ff", "#38768e", "#101b36"]}
+      : {...base, key: "fblk", frame: ["#ffd3df", "#90425d", "#261421"]};
+  }
+  if (card.includes("임팩트")) {
+    const fa = card.includes("FA");
+    return {...DEFAULT_THEME, key: fa ? "fimp" : "imp", bg: ["#61401d", "#231406"],
+      frame: fa ? ["#ffe7ac", "#ac6b2f", "#352011"] : ["#ffd099", "#da722d", "#422015"],
+      glow: "#ef9a47", motif: ["sparks"]};
+  }
+  if (card.includes("프라임") && card.includes("WBC"))
+    return {...prime("wpri", ["confetti"]), frame: ["#dcfaff", "#1595ad", "#0a3649"]};
+  if (card.includes("프라임") && card.includes("FA"))
+    return {...prime("fpri", ["shards"]), frame: ["#d2e6ff", "#5367b9", "#20234d"]};
   for (const [k, t] of THEMES) if (card.includes(k)) return t;
   return DEFAULT_THEME;
 }

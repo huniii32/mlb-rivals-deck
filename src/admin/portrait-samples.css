@@ -13,3 +13,5 @@
 .wbc-filters span {margin-left:auto}
 .wbc-portraits .sample-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));align-items:start}
 @media(max-width:540px){.wbc-portraits .sample-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wbc-filters input{max-width:100%}.wbc-portraits h3,.wbc-portraits p,.wbc-portraits details{overflow-wrap:anywhere}}
+.sample-image .grade-portrait {aspect-ratio:1; height:auto}
+.portrait-paging {display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:12px}

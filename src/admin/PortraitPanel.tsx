@@ -5,7 +5,7 @@ import "./portrait-samples.css";
 const SignaturePortraits = lazy(() => import("./SignaturePortraits"));
 const ScoutRoster = lazy(() => import("./ScoutRoster"));
 const WbcPortraits = lazy(() => import("./WbcPortraits"));
-const sections = ["HOF 미페", "시그니처", "WBC", "등급별 선수 명단"] as const;
+const sections = ["HOF 미페", "구단 미페", "WBC", "등급별 선수 명단"] as const;
 type Section = typeof sections[number];
 
 export default function PortraitPanel() {
@@ -20,6 +20,6 @@ export default function PortraitPanel() {
       <ScoutRoster onHof={() => setSection("HOF 미페")}/>
     </Suspense>}
     {section === "WBC" && <Suspense fallback={<p>대표팀 미페를 불러오는 중입니다.</p>}><WbcPortraits/></Suspense>}
-    {section === "시그니처" && <Suspense fallback={<p>구단 미페를 불러오는 중입니다.</p>}><SignaturePortraits/></Suspense>}
+    {section === "구단 미페" && <Suspense fallback={<p>구단 미페를 불러오는 중입니다.</p>}><SignaturePortraits/></Suspense>}
   </section>;
 }

@@ -612,18 +612,20 @@
     "file": "signature/01/ath-703607.webp"
   },
   {
-    "pid": 607111,
     "team": "ATH",
+    "pid": 805779,
     "en": "Jacob Wilson",
     "ko": "J. 윌슨",
     "pos": "SS",
-    "action": "bat",
+    "file": "club/ath-805779.webp",
+    "action": "portrait",
+    "stance": "",
     "throws": "R",
     "bats": "R",
-    "face": "https://img.mlbstatic.com/mlb-photos/image/upload/w_220,q_80,f_jpg/v1/people/607111/headshot/67/current",
     "year": 2025,
-    "stance": "R",
-    "file": "signature/01/ath-607111.webp"
+    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/4719300.png",
+    "source": "https://a.espncdn.com/i/headshots/mlb/players/full/4719300.png",
+    "credit": ""
   },
   {
     "pid": 680869,
