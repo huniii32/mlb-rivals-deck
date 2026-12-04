@@ -16,7 +16,7 @@ const portraits = [
 const byName = new Map(portraits.flatMap(({ file, aliases, fullBody }) =>
   aliases.map(alias => [portraitKey(alias), { url: `${import.meta.env.BASE_URL}media/${file}`, fullBody, themed: false }] as const)));
 
-export function playerPortrait(name: string, enName = "", card = "", team = "") {
+export function playerPortrait(name: string, enName = "", card = "", team = "", wbcCountry = "") {
   const hof = hofPlayer(card, name, enName);
   if (hof) {
     const file = hofPortraitFile(hof, findTeam(team)?.id);
@@ -24,7 +24,7 @@ export function playerPortrait(name: string, enName = "", card = "", team = "") 
   }
   const grade = gradeKeys.get(cardDisplayName(card));
   if (grade) {
-    const entry = portraitEntry(grade, team, name, enName);
+    const entry = portraitEntry(grade, team, name, enName, wbcCountry);
     return entry ? {url: `${import.meta.env.BASE_URL}media/${entry.file}`, fullBody: true, themed: true} : undefined;
   }
   return byName.get(portraitKey(enName)) ?? byName.get(portraitKey(name));

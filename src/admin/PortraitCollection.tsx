@@ -12,7 +12,7 @@ export type Portrait = {
 };
 
 const batting: Record<string, string> = {R: "우타", L: "좌타", S: "양타"};
-const batchName = (batch: number) => batch === 0 ? "기존 시안" : batch + "차";
+const batchName = (batch: number) => batch === 0 ? "기존 원화" : batch + "차";
 
 export default function PortraitCollection({title, teamLabel, portraits, teamName = code => code}: {
   title: string; teamLabel: string; portraits: Portrait[]; teamName?: (code: string) => string;
@@ -35,15 +35,15 @@ export default function PortraitCollection({title, teamLabel, portraits, teamNam
   return <section className="portrait-samples wbc-portraits">
     <h2>{title}</h2>
     <div className="wbc-filters">
-      <label>카드 등급<select value={grade} onChange={e => {setGrade(e.target.value); setPage(0)}}>
+      <label>카드 등급<select aria-label="카드 등급" value={grade} onChange={e => {setGrade(e.target.value); setPage(0)}}>
         <option value="">전체 등급</option>
         {grades.map(g => <option key={g} value={g}>{portraitGrades[g]}</option>)}
       </select></label>
-      {batches.length > 0 && <label>제작 묶음<select value={batch} onChange={e => {setBatch(e.target.value); setPage(0)}}>
+      {batches.length > 0 && <label>제작 묶음<select aria-label="제작 묶음" value={batch} onChange={e => {setBatch(e.target.value); setPage(0)}}>
         <option value="">전체</option>
         {batches.map(b => <option key={b} value={b}>{batchName(b)}</option>)}
       </select></label>}
-      <label>{teamLabel}<select value={team} onChange={e => {setTeam(e.target.value); setPage(0)}}>
+      <label>{teamLabel}<select aria-label={teamLabel} value={team} onChange={e => {setTeam(e.target.value); setPage(0)}}>
         <option value="">전체 {teams.length}팀</option>
         {teams.map(t => <option key={t} value={t}>{teamName(t)}</option>)}
       </select></label>

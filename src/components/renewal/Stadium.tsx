@@ -44,7 +44,7 @@ export function Stadium({
         {p.name ? (
           <>
             <div className="player-art">
-              <PlayerPortrait className="gc-art" name={p.name} enName={p.enName} photoUrl={p.photoUrl}
+              <PlayerPortrait className="gc-art" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl}
                 kind={bat ? "batter" : "pitcher"} pos={p.artPos} team={p.team} card={p.card} />
               <span className="position">{p.pos}</span>
               <b>{p.score.toFixed(1)}</b>

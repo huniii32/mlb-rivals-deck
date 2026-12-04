@@ -1,9 +1,10 @@
 import index from "../data/portraitIndex.json";
 import {portraitKey} from "./hofClubs";
+import {WBC_COUNTRIES} from "./wbcSkills";
 import {findTeam} from "./mlbTeams";
 
 type Entry = typeof index[number];
-const entries = new Map<string, Entry | null>();
+const entries = new Map<string, Entry[]>();
 const bySubject = new Map(index.map(p => [p.team + "/" + p.pid, p]));
 const key = (value: string) => portraitKey(value.replace(/'\d\d$/, "")).normalize("NFD").replace(/\p{M}/gu, "");
 
@@ -13,22 +14,23 @@ for (const p of index) {
     const last = name.match(/^[A-Z.]+\.\s*([가-힣]+)$/)?.[1];
     if (last) names.add(key(last));
   }
-  for (const grade of p.grades) {
-    const teams = grade.startsWith("WBC") ? [p.team, "*"] : [p.team];
-    for (const team of teams) for (const name of names) {
-      const k = [grade, team, name].join("/");
-      if (!entries.has(k)) entries.set(k, p);
-      else if (entries.get(k) !== p) entries.set(k, null);
-    }
+  const teams = p.grades.some(g => g.startsWith("WBC")) ? [p.team, "*"] : [p.team];
+  for (const team of teams) for (const name of names) {
+    const k = team + "/" + name;
+    const matches = entries.get(k);
+    if (matches) matches.push(p);
+    else entries.set(k, [p]);
   }
 }
 
-export function portraitEntry(grade: string, team: string, name: string, enName = "") {
+export function portraitEntry(grade: string, team: string, name: string, enName = "", country = "") {
   const club = findTeam(team)?.id || team;
-  const scopes = grade.startsWith("WBC") ? [club, "*"] : [club];
+  const nationalTeam = (WBC_COUNTRIES[country] || country).replace(/\s/g, "");
+  const scopes = grade.startsWith("WBC") ? (nationalTeam ? [nationalTeam] : [club, "*"]) : [club];
   for (const scope of scopes) for (const alias of [enName, name]) {
-    const result = entries.get([grade, scope, key(alias)].join("/"));
-    if (result) return result;
+    if (!alias) continue;
+    const matches = entries.get(scope + "/" + key(alias))?.filter(p => p.grades.includes(grade));
+    if (matches?.length === 1) return matches[0];
   }
 }
 

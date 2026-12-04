@@ -119,7 +119,7 @@ export function RenewalPlayerEditor({
     >
       <div className="player-edit-summary">
         <div className="editor-art" style={{ borderColor: gradeColor(p.card) }}>
-          <PlayerPortrait name={p.name} enName={p.enName} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
+          <PlayerPortrait name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
         </div>
         <div>
           <small>

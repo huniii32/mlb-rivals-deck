@@ -59,12 +59,12 @@ export function PlayerArt({ kind, pos, team, card = "" }: { kind: Kind; pos?: st
 }
 
 type PortraitProps = Parameters<typeof PlayerArt>[0] & {
-  name: string; enName?: string; photoUrl?: string; className?: string;
+  name: string; enName?: string; wbcCountry?: string; photoUrl?: string; className?: string;
 };
 
 export function PlayerPortrait(props: PortraitProps) {
   const custom = props.photoUrl?.trim() || "";
-  const catalog = playerPortrait(props.name, props.enName, props.card, props.team);
+  const catalog = playerPortrait(props.name, props.enName, props.card, props.team, props.wbcCountry);
   return <PortraitImage key={JSON.stringify([custom, catalog?.url])} {...props} custom={custom} catalog={catalog} />;
 }
 
@@ -93,9 +93,9 @@ function frameVars(t: GradeTheme): CSSProperties {
 }
 
 export function GameCard({
-  pos, name, enName, team, card, score, filled, kind, artUrl, onClick, diff,
+  pos, name, enName, team, wbcCountry, card, score, filled, kind, artUrl, onClick, diff,
 }: {
-  pos: string; name: string; enName?: string; team: string; card: string; score: number; filled: boolean;
+  pos: string; name: string; enName?: string; team: string; wbcCountry?: string; card: string; score: number; filled: boolean;
   kind: Kind; artUrl?: string; onClick: () => void; diff?: number;
 }) {
   if (!filled) {
@@ -127,7 +127,7 @@ export function GameCard({
         </b>
       )}
       <span className="gc-artbox">
-        <PlayerPortrait className="gc-img" name={name} enName={enName} photoUrl={artUrl} kind={kind} pos={pos} team={team} card={card} />
+        <PlayerPortrait className="gc-img" name={name} enName={enName} photoUrl={artUrl} wbcCountry={wbcCountry} kind={kind} pos={pos} team={team} card={card} />
       </span>
       <span className="gc-name">{name}</span>
       <span className="dc-grade">{shortCardName(card)}</span>

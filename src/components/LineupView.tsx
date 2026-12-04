@@ -123,7 +123,7 @@ export function LineupView({
               <GameCard
                 pos={pos}
                 kind="batter"
-                name={hit?.p.name ?? ""} enName={hit?.p.enName}
+                name={hit?.p.name ?? ""} enName={hit?.p.enName} wbcCountry={hit?.p.wbcCountry}
                 team={hit?.p.team ?? ""}
                 card={hit?.p.card ?? ""}
                 score={hit?.r.total ?? 0}
@@ -139,7 +139,7 @@ export function LineupView({
       <h4>선발</h4>
       <div className="prow">
         {pitchers.slice(0, 5).map((p, i) => (
-          <GameCard key={p.excelRow} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} team={p.team} card={p.card} score={results[9 + i].total}
+          <GameCard key={p.excelRow} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} score={results[9 + i].total}
             filled={!!p.name.trim()} artUrl={artOf(p)} diff={diff?.[p.excelRow]} onClick={() => onSelect(p.excelRow)} />
         ))}
       </div>
@@ -152,7 +152,7 @@ export function LineupView({
             <div className="prow">
               {group.map(({ p, r }) => (
                 <div key={p.excelRow} className="bullpen-slot">
-                  <GameCard pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} team={p.team} card={p.card} score={r.total}
+                  <GameCard pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} score={r.total}
                     filled={!!p.name.trim()} artUrl={artOf(p)} diff={diff?.[p.excelRow]} onClick={() => onSelect(p.excelRow)} />
                   {r.tactics[0] > 0 && <span className="pill">전술 +{r.tactics[0]}</span>}
                 </div>

@@ -1,3 +1,5 @@
+import {cardDisplayName} from "../../lib/cardNames";
+
 // ── 등급 테마: 배경 그라데이션·붓 색·모티프·워드마크 색 + 카드 프레임 색 ──
 type Motif = "sparks" | "stars" | "splash" | "confetti" | "shards" | "bolts" | "beams" | "rays";
 export type GradeTheme = {
@@ -20,17 +22,25 @@ const prime = (key: string, extra: Motif[]): GradeTheme => ({
   motif: ["rays", ...extra], wm: "#020617", wmOp: 0.75, wmOff: "#38bdf8", vig: "#020617",
   frame: ["#7db4fb", "#1d4ed8", "#172554"], glow: "#3b82f6",
 });
+const black: GradeTheme = {
+    key: "blk", bg: ["#1d1238", "#040308"], ink: "#000000", s1: "#5b21b6", s2: "#a78bfa", s3: "#e9d5ff",
+    motif: ["stars", "beams"], wm: "#000000", wmOp: 0.8, wmOff: "#a78bfa", vig: "#030208",
+    frame: ["#c4b5fd", "#6d28d9", "#150b2b"], glow: "#a855f7",
+  };
+const impact: GradeTheme = {
+  key: "imp", bg: ["#61401d", "#231406"], ink: "#231406", s1: "#a55332", s2: "#f8ab52", s3: "#ffdfb0",
+  motif: ["sparks"], wm: "#331d0c", wmOp: .7, wmOff: "#efa253", vig: "#231406",
+  frame: ["#ffd099", "#da722d", "#422015"], glow: "#ef9a47",
+};
 const THEMES: [string, GradeTheme][] = [
   ["명예의 전당", {
     key: "hof", bg: ["#3a2811", "#0b0805"], ink: "#050302", s1: "#7a5418", s2: "#f4c95d", s3: "#fff1bf",
     motif: ["sparks", "bolts"], wm: "#000000", wmOp: 0.8, wmOff: "#f4c95d", vig: "#080502",
     frame: ["#fde68a", "#b7862c", "#3a2710"], glow: "#fbbf24",
   }],
-  ["블랙", {
-    key: "blk", bg: ["#1d1238", "#040308"], ink: "#000000", s1: "#5b21b6", s2: "#a78bfa", s3: "#e9d5ff",
-    motif: ["stars", "beams"], wm: "#000000", wmOp: 0.8, wmOff: "#a78bfa", vig: "#030208",
-    frame: ["#c4b5fd", "#6d28d9", "#150b2b"], glow: "#a855f7",
-  }],
+  ["WBC 블랙", {...black, key: "wblk", frame: ["#b5f6ff", "#38768e", "#101b36"]}],
+  ["FA 블랙", {...black, key: "fblk", frame: ["#ffd3df", "#90425d", "#261421"]}],
+  ["블랙", black],
   ["WBC 시그니처", {
     key: "wsig", bg: ["#f8f0ff", "#e4d2fb"], ink: "#a57cf0", s1: "#f5b8fb", s2: "#c9a2fb", s3: "#ffffff",
     motif: ["confetti", "splash"], wm: "#3b0764", wmOp: 0.7, wmOff: "#ffffff", vig: "#2e1065",
@@ -56,8 +66,10 @@ const THEMES: [string, GradeTheme][] = [
     motif: ["beams"], wm: "#000000", wmOp: 0.7, wmOff: "#6ee7b7", vig: "#021512",
     frame: ["#a7f3d0", "#10b981", "#064e3b"], glow: "#34d399",
   }],
-  ["WBC 프라임", prime("wpri", ["confetti"])],
-  ["FA 프라임", prime("fpri", ["shards"])],
+  ["FA 임팩트", {...impact, key: "fimp", frame: ["#ffe7ac", "#ac6b2f", "#352011"]}],
+  ["임팩트", impact],
+  ["WBC 프라임", {...prime("wpri", ["confetti"]), frame: ["#dcfaff", "#1595ad", "#0a3649"]}],
+  ["FA 프라임", {...prime("fpri", ["shards"]), frame: ["#d2e6ff", "#5367b9", "#20234d"]}],
   ["프라임", prime("pri", [])],
 ];
 const DEFAULT_THEME: GradeTheme = {
@@ -67,23 +79,7 @@ const DEFAULT_THEME: GradeTheme = {
 };
 
 export function gradeTheme(card: string): GradeTheme {
-  const black = card.includes("블랙");
-  if (black && (card.includes("FA") || card.includes("WBC"))) {
-    const base = THEMES.find(([name]) => name === "블랙")![1];
-    return card.includes("WBC")
-      ? {...base, key: "wblk", frame: ["#b5f6ff", "#38768e", "#101b36"]}
-      : {...base, key: "fblk", frame: ["#ffd3df", "#90425d", "#261421"]};
-  }
-  if (card.includes("임팩트")) {
-    const fa = card.includes("FA");
-    return {...DEFAULT_THEME, key: fa ? "fimp" : "imp", bg: ["#61401d", "#231406"],
-      frame: fa ? ["#ffe7ac", "#ac6b2f", "#352011"] : ["#ffd099", "#da722d", "#422015"],
-      glow: "#ef9a47", motif: ["sparks"]};
-  }
-  if (card.includes("프라임") && card.includes("WBC"))
-    return {...prime("wpri", ["confetti"]), frame: ["#dcfaff", "#1595ad", "#0a3649"]};
-  if (card.includes("프라임") && card.includes("FA"))
-    return {...prime("fpri", ["shards"]), frame: ["#d2e6ff", "#5367b9", "#20234d"]};
-  for (const [k, t] of THEMES) if (card.includes(k)) return t;
+  const name = cardDisplayName(card);
+  for (const [k, t] of THEMES) if (name.includes(k)) return t;
   return DEFAULT_THEME;
 }
