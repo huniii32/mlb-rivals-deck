@@ -16,7 +16,8 @@ export default defineConfig({
   plugins: [react()],
   base: process.env.VITE_BASE || "/",
   build: {
-    rollupOptions: { input: { main: "index.html", eventControl: "event-control/index.html", rivalsSeries: "rivals-series/index.html" } },
+    rollupOptions: { input: { main: "index.html", eventControl: "event-control/index.html", rivalsSeries: "rivals-series/index.html",
+      ...(process.env.VITE_DEVELOPMENT_SANDBOX === "1" ? { playerEditorDemo: "demo/player-editor/index.html" } : {}) } },
   },
   server: {
     host: process.env.WEB_HOST || "127.0.0.1",

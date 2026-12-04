@@ -359,7 +359,7 @@ export function calcPlayer(
     const relieverOnly = /^\[S[0-4]\](신속한처리|레버리지릴리퍼|승리공식|컴백플래그)\(/i.test(normalizeSkillKey(s));
     if (p.kind === "pitcher" && relieverOnly && (!role || role === "closer")) {
       warnings.push(`${s}: 중계 투수 전용 효과 미적용`);
-      return {name: s, score: 0};
+      return {name: s, score: 0, note: "중계 투수 전용 효과 미적용"};
     }
     const applied = resolveHofSkill(p, s) ?? resolveWbcSkill(p, s, ctx.players);
     if (applied) {

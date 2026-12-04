@@ -16,6 +16,7 @@ export type RosterPlayer = {
   artPos: string;
   card: string;
   team: string;
+  enName?: string;
   photoUrl: string;
   score: number;
   skill: number | null;
@@ -36,12 +37,14 @@ export function RenewalLineup({
   results,
   onSelect,
   openSettings,
+  openMatchup,
   openGuide,
 }: {
   deck: Deck;
   results: PlayerResult[];
   onSelect: (row: number) => void;
   openSettings: (setting: Setting) => void;
+  openMatchup: () => void;
   openGuide: () => void;
 }) {
   const [view, setView] = useState<"art" | "table">("art");
@@ -128,6 +131,7 @@ export function RenewalLineup({
               </h2>
               <p>선수를 선택해 능력치와 스킬을 편집하세요.</p>
             </div>
+            <button onClick={openMatchup}>타자 VS 투수</button>
             <div className="segmented" role="group" aria-label="라인업 보기">
               {(["art", "table"] as const).map((v) => (
                 <button

@@ -1,3 +1,4 @@
+import { SkillEffectDetails } from "./SkillEffectDetails";
 import { fmtScore, type PlayerInput, type SkillTables } from "../lib/engine";
 import { createScoreEvaluator, meetsScoreGoal, type ScoreChoices } from "../lib/simulatorScore";
 import { readSession, saveSession, object, counter, finite, strings } from '../lib/simulatorSession';
@@ -176,6 +177,7 @@ export default function SkillSimulator({ tables, players = [] }: { tables: Skill
             <div className="sim-skill-footer"><span title={score?.basis}>{score ? score.score === null ? "평가 불가" : `${fmtScore(score.score)}점` : "—"}{i === 0 && lockedFirst ? " · 합계 제외" : ""}</span>
               {i === 0 && <button type="button" aria-label="첫 번째 스킬 잠금" aria-pressed={!!lockedFirst} title={settings.card === "hof" || settings.card === "black" || settings.card === "wbcBlack" ? "이 카드는 잠금 불가" : settings.card === "moment" || settings.card === "supreme" ? "모먼트 전용 스킬 획득 후 잠금 가능" : "첫 번째 스킬과 레벨 유지"} disabled={busy || (!lockedFirst && !canLockFirst(settings, skill))} onClick={toggleLock}>{lockedFirst ? "🔒 해제" : "잠금"}</button>}
             </div>
+            {skill && <SkillEffectDetails kind={["SP", "RP", "CP"].includes(settings.position) ? "pitcher" : "batter"} name={score?.basis.startsWith("[") ? score.basis : `[${skill.level}] ${skill.name}`} />}
           </article>;
         })}
       </div>
