@@ -23,10 +23,10 @@ const prime = (key: string, extra: Motif[]): GradeTheme => ({
   frame: ["#7db4fb", "#1d4ed8", "#172554"], glow: "#3b82f6",
 });
 const black: GradeTheme = {
-    key: "blk", bg: ["#1d1238", "#040308"], ink: "#000000", s1: "#5b21b6", s2: "#a78bfa", s3: "#e9d5ff",
-    motif: ["stars", "beams"], wm: "#000000", wmOp: 0.8, wmOff: "#a78bfa", vig: "#030208",
-    frame: ["#c4b5fd", "#6d28d9", "#150b2b"], glow: "#a855f7",
-  };
+  key: "blk", bg: ["#1d1238", "#040308"], ink: "#000000", s1: "#5b21b6", s2: "#a78bfa", s3: "#e9d5ff",
+  motif: ["stars", "beams"], wm: "#000000", wmOp: 0.8, wmOff: "#a78bfa", vig: "#030208",
+  frame: ["#c4b5fd", "#6d28d9", "#150b2b"], glow: "#a855f7",
+};
 const impact: GradeTheme = {
   key: "imp", bg: ["#61401d", "#231406"], ink: "#231406", s1: "#a55332", s2: "#f8ab52", s3: "#ffdfb0",
   motif: ["sparks"], wm: "#331d0c", wmOp: .7, wmOff: "#efa253", vig: "#231406",

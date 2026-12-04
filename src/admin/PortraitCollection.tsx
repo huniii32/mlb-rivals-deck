@@ -1,4 +1,4 @@
-import {useMemo, useState} from "react";
+import {useEffect, useMemo, useRef, useState} from "react";
 
 import {GradePortrait} from "../components/portraits/GradePortrait";
 import {portraitEligibility} from "../lib/portraitCatalog";
@@ -11,12 +11,35 @@ export type Portrait = {
   fullBodyCheck?: {url: string; credit: string}; batch?: number; year?: number;
 };
 
+type PendingPortrait = Pick<Portrait,"pid" | "en" | "ko" | "team"> & {grades: string[]; url: string; batch: number};
+
 const batting: Record<string, string> = {R: "우타", L: "좌타", S: "양타"};
 const batchName = (batch: number) => batch === 0 ? "기존 원화" : batch + "차";
 
-export default function PortraitCollection({title, teamLabel, portraits, teamName = code => code}: {
-  title: string; teamLabel: string; portraits: Portrait[]; teamName?: (code: string) => string;
+function PortraitDetail({player, grade, team, close}: {player: Portrait; grade: string; team: string; close: () => void}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState(grade);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  const src = import.meta.env.BASE_URL + "media/" + player.file;
+  return <dialog ref={ref} className="portrait-detail" aria-label={player.ko + " 미페"} onCancel={close}>
+    <header><h3>{player.ko} · {team}</h3><button type="button" onClick={close}>닫기</button></header>
+    <GradePortrait card={portraitGrades[selected]} src={src} alt={player.ko + " " + portraitGrades[selected] + " 미페"}/>
+    <footer><label>카드 등급 <select value={selected} aria-label="확대 보기 등급" onChange={e => setSelected(e.target.value)}>
+      {Object.keys(portraitGrades).filter(g => portraitEligibility(player.team, player.pid).includes(g))
+        .map(g => <option key={g} value={g}>{portraitGrades[g]}</option>)}
+    </select></label>
+    <a href={src} target="_blank" rel="noreferrer">원화 열기 ↗</a></footer>
+  </dialog>;
+}
+
+export default function PortraitCollection({title, teamLabel, portraits, pending = [], teamName = code => code}: {
+  title: string; teamLabel: string; portraits: Portrait[]; pending?: PendingPortrait[]; teamName?: (code: string) => string;
 }) {
+  const [detail, setDetail] = useState<{player: Portrait; grade: string} | null>(null);
   const [team, setTeam] = useState("");
   const [query, setQuery] = useState("");
   const [batch, setBatch] = useState("");
@@ -29,6 +52,8 @@ export default function PortraitCollection({title, teamLabel, portraits, teamNam
     teamName(a).localeCompare(teamName(b), "ko")), [portraits, teamName]);
   const batches = [...new Set(portraits.flatMap(p => p.batch === undefined ? [] : [p.batch]))].sort((a,b) => b - a);
   const text = query.trim().toLocaleLowerCase();
+  const waiting = pending.filter(p => (!grade || p.grades.includes(grade)) && (!team || team === p.team)
+    && (!batch || String(p.batch) === batch) && [p.ko, p.en, p.team, teamName(p.team)].some(v => v.toLocaleLowerCase().includes(text)));
   const visible = portraits.filter(p => (!grade || portraitEligibility(p.team, p.pid).includes(grade)) && (!team || p.team === team) && (!batch || String(p.batch) === batch) &&
     [p.ko, p.en, p.team, teamName(p.team)].some(value => value.toLocaleLowerCase().includes(text)));
 
@@ -62,9 +87,9 @@ export default function PortraitCollection({title, teamLabel, portraits, teamNam
       const shownGrade = grade || grades.find(g => available.includes(g)) || "";
       const pose = p.action === "portrait" ? "상반신" : p.action === "bat" ? batting[p.stance] + "석" : p.action === "pitch" ? "투구" : "수비";
       return <article key={p.team + "-" + p.pid}>
-        <a className="sample-image" href={src} target="_blank" rel="noreferrer" aria-label={p.ko + " 원본 크기로 보기"}>
+        <button type="button" className="sample-image" onClick={() => setDetail({player: p, grade: shownGrade})} aria-label={p.ko + " 미페 크게 보기"}>
           <GradePortrait card={portraitGrades[shownGrade] || ""} width="512" height="512" src={src} alt={teamName(p.team) + " " + p.ko + " " + pose + " 일러스트"} loading={index < 8 ? "eager" : "lazy"}/>
-        </a>
+        </button>
         <h3>{p.ko}</h3><p>{portraitGrades[shownGrade]}</p><p lang="en">{p.en}</p><p>{teamName(p.team)} · {p.pos}</p>
         <p>{p.throws === "L" ? "좌투" : "우투"}{batting[p.bats]}{p.bats === "S" && p.action === "bat" && " · 그림은 " + pose}</p>
         <details><summary>선수 정보와 출처</summary>
@@ -78,6 +103,11 @@ export default function PortraitCollection({title, teamLabel, portraits, teamNam
         </details>
       </article>;
     })}</div>
-    {!visible.length && <p>조건에 맞는 선수가 없습니다.</p>}
+    {detail && <PortraitDetail player={detail.player} grade={detail.grade} team={teamName(detail.player.team)} close={() => setDetail(null)}/>}
+    {waiting.length > 0 && <details className="portrait-waiting">
+      <summary>실사진 확보 · 원화 대기 {waiting.length}명</summary>
+      <ul>{waiting.map(p => <li key={p.team + "/" + p.pid}>{p.ko} · {teamName(p.team)} <a href={p.url} target="_blank" rel="noreferrer">참고 사진 ↗</a></li>)}</ul>
+    </details>}
+    {!visible.length && !waiting.length && <p>조건에 맞는 선수가 없습니다.</p>}
   </section>;
 }

@@ -15,6 +15,7 @@ for (const p of entries) {
   assert.ok(existsSync("public/media/" + p.file), p.file);
 }
 assert.equal(new Set(Object.values(portraitGrades).map(g => gradeTheme(g).frame[1])).size, Object.keys(portraitGrades).length);
+assert.equal(new Set(entries.map(p => p.file)).size, entries.length, "원화 파일은 선수·소속 단위로 고유해야 합니다.");
 const angels = playerPortrait("오타니", "", "시그니처", "LAA")?.url;
 assert.ok(angels);
 assert.equal(playerPortrait("S. 오타니", "", "시그니처 블랙", "LAA")?.url, angels);

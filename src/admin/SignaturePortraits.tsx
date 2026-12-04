@@ -1,3 +1,4 @@
+import pending from "../data/clubPortraitPending.json";
 import extra from "../data/clubPortraits.json";
 import samples from "../data/portraitSamples.json";
 import {findTeam} from "../lib/mlbTeams";
@@ -17,5 +18,5 @@ function teamName(code: string) {
 }
 
 export default function SignaturePortraits() {
-  return <PortraitCollection title="구단 미페" teamLabel="구단" portraits={collection} teamName={teamName}/>;
+  return <PortraitCollection title="구단 미페" teamLabel="구단" portraits={collection} pending={pending} teamName={teamName}/>;
 }
