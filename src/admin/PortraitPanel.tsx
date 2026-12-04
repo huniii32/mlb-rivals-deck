@@ -1,15 +1,40 @@
 import {lazy, Suspense, useState} from "react";
 import Gallery from "../components/portraits/Gallery";
+import samples from "../data/portraitSamples.json";
+import "./portrait-samples.css";
 
 const ScoutRoster = lazy(() => import("./ScoutRoster"));
+const sections = ["HOF 미페", "시그니처", "WBC", "등급별 선수 명단"] as const;
+type Section = typeof sections[number];
 
 export default function PortraitPanel() {
-  const [scout, setScout] = useState(false);
+  const [section, setSection] = useState<Section>("HOF 미페");
   return <section className="operator-portraits">
     <nav aria-label="미페 분류" className="operator-mail-tabs">
-      <button aria-pressed={!scout} onClick={() => setScout(false)}>HOF 미페</button>
-      <button aria-pressed={scout} onClick={() => setScout(true)}>등급별 선수 명단</button>
+      {sections.map(label => <button key={label} aria-pressed={section === label}
+        onClick={() => setSection(label)}>{label}</button>)}
     </nav>
-    {scout ? <Suspense fallback={<p>선수 명단을 불러오는 중입니다.</p>}><ScoutRoster onHof={()=>setScout(false)}/></Suspense> : <Gallery/>}
+    {section === "HOF 미페" && <Gallery/>}
+    {section === "등급별 선수 명단" && <Suspense fallback={<p>선수 명단을 불러오는 중입니다.</p>}>
+      <ScoutRoster onHof={() => setSection("HOF 미페")}/>
+    </Suspense>}
+    {(section === "시그니처" || section === "WBC") && <section className="portrait-samples">
+      <h2>{section} 미페 시안</h2>
+      {section === "시그니처" && <p className="sample-note">카드의 사인 모양은 AI로 그린 장식입니다.</p>}
+      <div className="sample-grid">{samples.filter(sample => sample.grade === section).map(sample => {
+        const src = import.meta.env.BASE_URL + "media/portrait-samples/" + sample.file;
+        return <article key={sample.file}>
+          <a className="sample-image" href={src} target="_blank" rel="noreferrer" aria-label={sample.team+" "+sample.name+" 원본 크기로 보기"}>
+            <img src={src} width="720" height="720" alt={sample.team+" 유니폼을 입은 "+sample.name}/>
+          </a>
+          <h3>{sample.name}</h3><p>{sample.team} · {sample.role}</p>
+          <details><summary>참고 사진과 출처</summary>
+            <p><a href={sample.face} target="_blank" rel="noreferrer">ESPN 선수 프로필 사진 ↗</a></p>
+            <p><a href={sample.source} target="_blank" rel="noreferrer">{sample.credit} · {sample.reference} ↗</a></p>
+            <p>사진을 참고한 AI 일러스트 · <a href={sample.licenseUrl} target="_blank" rel="noreferrer">{sample.license}</a></p>
+          </details>
+        </article>;
+      })}</div>
+    </section>}
   </section>;
 }

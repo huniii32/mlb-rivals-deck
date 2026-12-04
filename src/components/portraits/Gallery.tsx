@@ -52,6 +52,7 @@ export default function Gallery({standalone = false}: {standalone?: boolean}) {
     setMode(next);
     if (standalone) location.hash = next === "art" ? "illustrations" : "official";
   }
+  const [samplesOnly,setSamplesOnly] = useState(false);
   const [query,setQuery] = useState("");
   const [team,setTeam] = useState("");
   const [detail,setDetail] = useState<{player: Player; team: string} | null>(null);
@@ -59,7 +60,7 @@ export default function Gallery({standalone = false}: {standalone?: boolean}) {
     ? [{player, club: "", src: "official/"+noticeArt(player).file}]
     : illustrations.filter(i => i.enName === player.enName).map(i => ({player, club: i.team, src: i.file})));
   const search = query.trim().toLowerCase();
-  const visible = rows.filter(({player,club}) => (!team || (club ? club === team : player.teams.includes(team))) &&
+  const visible = rows.filter(({player,club,src}) => (!samplesOnly || mode !== "art" || ["andruw-jones-atl.webp","bob-gibson-stl.webp"].includes(src)) && (!team || (club ? club === team : player.teams.includes(team))) &&
     [player.name, player.shortName, player.enName].some(n => n.toLowerCase().includes(search)));
   return <section className="hof-gallery">{standalone && <a className="back" href={base+"#lineup"}>← 내 라인업</a>}
     <h1>HOF 선수 미페</h1>
@@ -70,6 +71,9 @@ export default function Gallery({standalone = false}: {standalone?: boolean}) {
     </div>
     <div className="filters"><label>선수 검색<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="한글 또는 영문 이름"/></label>
       <label>구단<select aria-label="구단 필터" value={team} onChange={e=>setTeam(e.target.value)}><option value="">전체 구단</option>{TEAMS.map(t=><option value={t.id} key={t.id}>{teamLabel(t.id)}</option>)}</select></label>
+      {!standalone && mode === "art" && <button aria-pressed={samplesOnly} onClick={() => {
+        setQuery(""); setTeam(""); setSamplesOnly(!samplesOnly);
+      }}>{samplesOnly ? "전체 일러스트 보기" : "검토용 2장 보기"}</button>}
       <span aria-live="polite">{visible.length}장</span></div>
     <section className="grid" aria-label={mode==="official"?"공식 공지 카드":"구단별 일러스트"}>
       {visible.map(({player, club, src}, index) => <button className="card" key={src} onClick={()=>setDetail({player,team:club||team||player.teams[0]})}>

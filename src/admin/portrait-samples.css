@@ -1,0 +1,9 @@
+.operator-portraits nav button[aria-pressed=true] {outline:2px solid currentColor;outline-offset:2px}
+.portrait-samples {background:#fff;color:#20334a;border-radius:12px;padding:clamp(14px,3vw,28px)}
+.portrait-samples h2 {margin:0 0 1rem}
+.sample-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),340px));gap:18px}
+.sample-grid article {border:1px solid #ced9df;border-radius:12px;overflow:hidden;padding-bottom:12px}
+.sample-image,.sample-image img {display:block;width:100%;height:auto}
+.sample-grid h3,.sample-grid p,.sample-grid details {margin:.45rem .85rem}
+.sample-grid details p {margin:.4rem 0}
+.sample-grid summary {cursor:pointer;font-size:.9rem}

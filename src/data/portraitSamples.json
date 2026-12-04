@@ -1,0 +1,54 @@
+[
+  {
+    "grade": "시그니처",
+    "name": "오타니 쇼헤이",
+    "team": "LA 에인절스",
+    "role": "투수",
+    "reference": "에인절스 투구 사진",
+    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/39832.png",
+    "file": "ohtani-laa.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Shohei_Ohtani_Pitching_May_6_2018_(41045678165)_(cropped).jpg",
+    "credit": "hj_west from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "grade": "시그니처",
+    "name": "애런 저지",
+    "team": "뉴욕 양키스",
+    "role": "타자",
+    "reference": "양키스 타격 사진",
+    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/33192.png",
+    "file": "judge-nyy.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:Aaron_Judge_Batting_in_2018.jpg",
+    "credit": "DR. Buddie",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "grade": "WBC",
+    "name": "오타니 쇼헤이",
+    "team": "일본 대표팀",
+    "role": "지명타자",
+    "reference": "2023 WBC 일본 대표 타격 사진",
+    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/39832.png",
+    "file": "ohtani-japan.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:2023%E5%B9%B4_WBC%E3%81%AE%E6%89%93%E5%B8%AD%E3%81%AB%E3%81%A6%E6%92%AE%E5%BD%B1%E3%81%97%E3%81%9F%E5%A4%A7%E8%B0%B7%E7%BF%94%E5%B9%B3.jpg",
+    "credit": "OmiyuF",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "grade": "WBC",
+    "name": "김혜성",
+    "team": "대한민국 대표팀",
+    "role": "내야수",
+    "reference": "MLB 시절 동작 사진",
+    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/5134614.png",
+    "file": "kim-korea.webp",
+    "source": "https://commons.wikimedia.org/wiki/File:MLB_Baseball_Kim_Hyeseong.jpg",
+    "credit": "Craigfnp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+]
