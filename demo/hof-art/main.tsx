@@ -22,11 +22,12 @@ function Comparison({player, initialTeam, close}: {player: Player; initialTeam: 
   const original = noticeArt(player);
   return <dialog ref={dialog} onCancel={close} aria-labelledby="player-name">
     <header><div><h2 id="player-name">{player.name}</h2><small lang="en">{player.enName}</small></div><button onClick={close} autoFocus>닫기</button></header>
-    <label className="club-pick">구단 <select value={team} onChange={e => setTeam(e.target.value)}>
+    <label className="club-pick">구단 <select aria-label="선수 소속 구단" value={team} onChange={e => setTeam(e.target.value)}>
       {player.teams.map(t => <option key={t} value={t}>{teamLabel(t)}</option>)}</select></label>
     <div className="compare">
       <figure><figcaption>공식 공지 대표 카드</figcaption><a href={original.original} target="_blank" rel="noreferrer"><img src={media+"official/"+original.file} alt={player.name+" 공식 카드 확대"}/></a><a href={hofNotice(player)} target="_blank" rel="noreferrer">게임 공지 원문 ↗</a></figure>
       {art && <><figure><figcaption>{team} 시절 사진</figcaption>
+        {art.embedUrl && <iframe className="archive-photo" title={player.name+" "+team+" 기록 사진"} src={art.embedUrl} loading="lazy" referrerPolicy="strict-origin-when-cross-origin"/>}
         {art.reference && <a href={art.url} target="_blank" rel="noreferrer"><img src={art.reference.startsWith("https://") ? art.reference : media+"reference/"+art.reference} referrerPolicy="no-referrer" alt={art.caption}/></a>}
         <p>{art.caption}</p><small>{art.credit}</small><a href={art.url} target="_blank" rel="noreferrer">사진 원본 보기 ↗</a></figure>
         <figure><figcaption>{team} 일러스트</figcaption><img src={media+art.file} alt={player.name+" "+team+" 전신 일러스트"}/></figure></>}
@@ -34,8 +35,17 @@ function Comparison({player, initialTeam, close}: {player: Player; initialTeam: 
   </dialog>;
 }
 
+function galleryMode() {
+  return location.hash === "#illustrations" ? "art" : "official";
+}
+
 function Gallery() {
-  const [mode,setMode] = useState<"official" | "art">("official");
+  const [mode,setMode] = useState(galleryMode);
+  useEffect(() => {
+    const syncMode = () => setMode(galleryMode());
+    window.addEventListener("hashchange", syncMode);
+    return () => window.removeEventListener("hashchange", syncMode);
+  }, []);
   const [query,setQuery] = useState("");
   const [team,setTeam] = useState("");
   const [detail,setDetail] = useState<{player: Player; team: string} | null>(null);
@@ -49,11 +59,11 @@ function Gallery() {
     <h1>HOF 선수 미페</h1>
     <p className="as-of">2026년 12월 3일 7차 특별 영입 공지까지</p>
     <div className="switch" role="group" aria-label="이미지 종류">
-      <button aria-pressed={mode==="official"} onClick={() => setMode("official")}>공식 공지 카드 <b>{players.length}</b></button>
-      <button aria-pressed={mode==="art"} onClick={() => setMode("art")}>구단별 일러스트 <b>{illustrations.length}</b></button>
+      <button aria-pressed={mode==="official"} onClick={() => { location.hash = "official"; }}>공식 공지 카드 <b>{players.length}</b></button>
+      <button aria-pressed={mode==="art"} onClick={() => { location.hash = "illustrations"; }}>구단별 일러스트 <b>{illustrations.length}</b></button>
     </div>
     <div className="filters"><label>선수 검색<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="한글 또는 영문 이름"/></label>
-      <label>구단<select value={team} onChange={e=>setTeam(e.target.value)}><option value="">전체 구단</option>{TEAMS.map(t=><option value={t.id} key={t.id}>{teamLabel(t.id)}</option>)}</select></label>
+      <label>구단<select aria-label="구단 필터" value={team} onChange={e=>setTeam(e.target.value)}><option value="">전체 구단</option>{TEAMS.map(t=><option value={t.id} key={t.id}>{teamLabel(t.id)}</option>)}</select></label>
       <span aria-live="polite">{visible.length}장</span></div>
     <section className="grid" aria-label={mode==="official"?"공식 공지 카드":"구단별 일러스트"}>
       {visible.map(({player, club, src}, index) => <button className="card" key={src} onClick={()=>setDetail({player,team:club||team||player.teams[0]})}>
@@ -61,7 +71,7 @@ function Gallery() {
         <strong>{player.name}</strong><small>{club ? teamLabel(club) : player.teams.join(" · ")}</small></button>)}
     </section>
     {!visible.length && <p>검색 결과가 없습니다. 선수 이름이나 구단을 바꿔 보세요.</p>}
-    <footer>공식 카드 이미지 ⓒ Com2uS · <a href={base+"media/credits.html"}>선수 사진 출처</a></footer>
+    <footer>공식 카드 이미지 ⓒ Com2uS · 전신 일러스트는 각 선수의 구단 시절 사진을 참고해 AI로 제작했습니다. 카드를 누르면 사진 출처를 확인할 수 있습니다.</footer>
     {detail && <Comparison player={detail.player} initialTeam={detail.team} close={()=>setDetail(null)}/>}
   </main>;
 }

@@ -18,3 +18,10 @@ export function hofPlayer(card: string, name: string, enName = "") {
 export function hofNotice(player: HofPlayer) {
   return catalog.sources[String(player.source) as keyof typeof catalog.sources];
 }
+
+export function hofPortraitFile(player: HofPlayer, club: string | undefined) {
+  if (!club || !player.teams.includes(club)) return undefined;
+  const slug = player.enName.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${slug}-${club.toLowerCase()}.webp`;
+}

@@ -7,7 +7,7 @@ import { isDeck } from "../src/lib/deck";
 import { existsSync } from "node:fs";
 import illustrations from "../src/data/hofIllustrations.json";
 import official from "../src/data/hofOfficialArt.json";
-import { hofNotice, hofPlayer } from "../src/lib/hofClubs";
+import { hofNotice, hofPlayer, hofPortraitFile } from "../src/lib/hofClubs";
 import { findTeam } from "../src/lib/mlbTeams";
 import clubs from "../src/data/hofClubs.json";
 
@@ -38,18 +38,22 @@ assert.equal(hofPlayer("시그니처", "B. 루스"), undefined);
 assert.equal(hofPlayer("명예의 전당", "로빈슨"), undefined);
 assert.deepEqual(hofPlayer("명예의 전당", "R. 애시번")?.teams, ["PHI", "CHC"]);
 assert.ok(deckPlayerResults(fixture,{overrides:{},customs:[]}).every(p => p.skill !== null && Number.isFinite(p.total)));
-for (const p of fixture.players.filter(p => p.card === "명예의 전당")) {
-  const profile = hofPlayer(p.card, p.name)!;
-  const variants = illustrations.filter(i => i.enName === p.enName);
-  assert.deepEqual(new Set(variants.map(i => i.team)), new Set(profile.teams));
-  for (const i of variants) {
-    assert.ok(existsSync(new URL("../public/media/hof/" + i.file, import.meta.url)));
-    assert.ok(i.reference.startsWith("https://") || existsSync(new URL("../public/media/hof/reference/" + i.reference, import.meta.url)));
-  }
-}
+assert.equal(illustrations.length, clubs.players.reduce((sum, player) => sum + player.teams.length, 0));
+assert.equal(new Set(illustrations.map(i => i.file)).size, illustrations.length);
 for (const p of clubs.players) {
+  const variants = illustrations.filter(i => i.enName === p.enName);
+  assert.deepEqual(variants.map(i => i.team).sort(), [...p.teams].sort(), p.name);
+  for (const i of variants) {
+    assert.equal(hofPortraitFile(p, i.team), i.file);
+    assert.ok(existsSync("public/media/hof/" + i.file));
+    assert.ok(i.url.startsWith("https://") && i.credit && i.caption);
+    if (i.reference && !i.reference.startsWith("https://")) {
+      assert.ok(existsSync("public/media/hof/reference/" + i.reference));
+    }
+    if ("embedUrl" in i && i.embedUrl) assert.equal(new URL(i.embedUrl).origin, "https://embed.gettyimages.com");
+  }
   const art = official[p.name as keyof typeof official];
-  assert.ok(art && existsSync(new URL("../public/media/hof/official/" + art.file, import.meta.url)));
+  assert.ok(art && existsSync("public/media/hof/official/" + art.file));
 }
 const saved = {...fixture, name:"수정한 테스트 구단"};
 const other = {...fixture, id:"other", name:"다른 덱"};

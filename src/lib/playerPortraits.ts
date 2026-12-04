@@ -1,5 +1,4 @@
-import illustrations from "../data/hofIllustrations.json";
-import { hofPlayer, portraitKey } from "./hofClubs";
+import { hofPlayer, hofPortraitFile, portraitKey } from "./hofClubs";
 import { findTeam } from "./mlbTeams";
 
 const portraits = [
@@ -15,10 +14,8 @@ const byName = new Map(portraits.flatMap(({ file, aliases, fullBody }) =>
 export function playerPortrait(name: string, enName = "", card = "", team = "") {
   const hof = hofPlayer(card, name, enName);
   if (hof) {
-    const club = findTeam(team)?.id;
-    if (hof.enName === "Harmon Killebrew" && club === "MIN") return byName.get(portraitKey(hof.enName));
-    const image = illustrations.find(i => i.enName === hof.enName && i.team === club);
-    return image ? {url: `${import.meta.env.BASE_URL}media/hof/${image.file}`, fullBody: true} : undefined;
+    const file = hofPortraitFile(hof, findTeam(team)?.id);
+    return file ? {url: `${import.meta.env.BASE_URL}media/hof/${file}`, fullBody: true} : undefined;
   }
   return byName.get(portraitKey(enName)) ?? byName.get(portraitKey(name));
 }
