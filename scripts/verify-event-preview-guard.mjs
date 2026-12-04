@@ -206,6 +206,9 @@ assert.equal(login.status, 303);
 assert.equal(login.headers.get("Location"), "/event-demo/?view=admin");
 for (const [target, expected] of [
   ["/rivals-series-demo/", "/rivals-series-demo/"],
+  ["/demo/hof-art/", "/demo/hof-art/?view=illustrations"],
+  ["/demo/hof-art/?view=illustrations", "/demo/hof-art/?view=illustrations"],
+  ["/event-control/?tab=portraits", "/event-control/?tab=portraits"],
   ["/event-demo/", "/event-demo/?view=admin"],
   ["/", "/"],
   ["https://attacker.test/", "/event-demo/?view=admin"],

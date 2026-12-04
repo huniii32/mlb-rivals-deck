@@ -1,3 +1,4 @@
+import "./portraits/card-effects.css";
 import { shortCardName } from "../lib/cardNames";
 import { useState, type CSSProperties } from "react";
 import { playerPortrait } from "../lib/playerPortraits";

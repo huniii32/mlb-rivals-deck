@@ -1,0 +1,11 @@
+.scout-roster {padding:clamp(12px,3vw,28px);background:#fff;border-radius:12px;color:#213448}
+.scout-roster h2 {margin:0}.scout-roster p {margin:.35rem 0}
+.scout-filters,.scout-pages {display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:1rem 0}
+.scout-filters label {display:grid;gap:3px;font-size:.88rem}
+.scout-filters input,.scout-filters select {font:inherit;padding:.5rem;border:1px solid #a6b8bf;border-radius:5px;background:#fff;color:#1c313a}
+.scout-pages span {margin-right:auto}.scout-pages button {padding:.4rem .8rem}
+.scout-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));align-items:start;gap:12px}
+.scout-list article {border:1px solid #cedadc;border-radius:9px;overflow:hidden;padding:12px;overflow-wrap:anywhere}
+.scout-list img {width:calc(100% + 24px);max-width:none;margin:-12px -12px 8px;display:block}
+.scout-list h3 {margin:.15rem 0}.scout-list small {color:#476273}.scout-list summary {cursor:pointer;margin-top:.4em}
+.scout-roster footer {margin-top:1rem}.operator-portraits {min-width:0}

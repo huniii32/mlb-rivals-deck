@@ -1,0 +1,23 @@
+/* Apply the foil to the illustration surface, below the card's score and labels. */
+.portrait-stage,
+:is(.player-art,.editor-art,.gc-artbox):has(>img.full-body-art[src*="/media/hof/"]) {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 75% 23%,#285155,transparent 55%),#092c32;
+}
+.portrait-stage::after,
+:is(.player-art,.editor-art,.gc-artbox):has(>img.full-body-art[src*="/media/hof/"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/media/hof-foil.webp") center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: .86;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .card:hover .portrait-stage::after, .card:focus-visible .portrait-stage::after {animation: portrait-foil 650ms ease-out}
+  @keyframes portrait-foil {from {transform:scale(1.04);opacity:.53} to {transform:scale(1);opacity:.86}}
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { operatorRpc, operatorError } from "./operator";
 import { EventList, EventWorkspace } from "./OperatorEvents";
@@ -9,6 +9,9 @@ import UsagePanel from "./UsagePanel";
 import { useSiteUsage } from "../lib/siteUsage";
 import "./style.css";
 
+const privatePreview = import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1";
+const PortraitPanel = lazy(() => import("./PortraitPanel"));
+const portraitEntry = new URLSearchParams(location.search).get("tab") === "portraits";
 const SESSION_KEY = "rivals-event-operator-session";
 type Login = { token: string; expires_at: string };
 function savedLogin(): Login | null {
@@ -29,14 +32,14 @@ function AdminApp() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const [section, encodedId] = hash.slice(1).split("/");
-  const view = section === "messages" ? "messages" : section === "event" ? "event" : "usage";
+  const view = (section === "portraits" || (!section && portraitEntry)) ? "portraits" : section === "messages" ? "messages" : section === "event" ? "event" : "usage";
   let selectedId = "";
   try {
     selectedId = decodeURIComponent(encodedId || "");
   } catch {
     /* Show the list for an invalid URL. */
   }
-  useSiteUsage(login ? `admin-${view}` : "admin-login");
+  useSiteUsage(!login ? "admin-login" : view === "portraits" ? null : `admin-${view}`);
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -68,8 +71,9 @@ function AdminApp() {
       const next: Login = await operatorRpc("login", { p_password: password.trim() });
       if (!next?.token || !next?.expires_at) throw Error("invalid_login_response");
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(next));
-      location.replace("#usage");
-      setHash("#usage");
+      const target = view === "portraits" ? "#portraits" : "#usage";
+      location.replace(target);
+      setHash(target);
       setPassword("");
       setLogin(next);
     } catch (e) {
@@ -99,6 +103,9 @@ function AdminApp() {
       <header className="operator-header">
         <strong>Rivals Deck · 관리자 페이지</strong>
       </header>
+      {!login && privatePreview && <nav className="operator-mail-tabs" aria-label="개발 관리 메뉴">
+        <button aria-pressed={view === "portraits"} onClick={() => { location.hash = "portraits"; }}>선수 미페</button>
+      </nav>}
       {login ? (
         <>
           <nav className="operator-mail-tabs" aria-label="관리 메뉴">
@@ -117,12 +124,13 @@ function AdminApp() {
             >
               개인 쪽지 보내기
             </button>
+            <button aria-pressed={view === "portraits"} onClick={() => { location.hash = "portraits"; }}>선수 미페</button>
             <button disabled={busy} onClick={() => void signOut()}>
               로그아웃
             </button>
           </nav>
           {error && <p role="alert">{error}</p>}
-          {view === "usage" ? (
+          {view === "portraits" ? <Suspense fallback={<p>선수 미페를 불러오는 중입니다.</p>}><PortraitPanel/></Suspense> : view === "usage" ? (
             <UsagePanel session={login.token} onExpired={expire} />
           ) : view === "event" && !selectedId ? (
             <EventList session={login.token} onExpired={expire} />
@@ -141,6 +149,8 @@ function AdminApp() {
             />
           )}
         </>
+      ) : privatePreview && view === "portraits" ? (
+        <Suspense fallback={<p>선수 미페를 불러오는 중입니다.</p>}><PortraitPanel/></Suspense>
       ) : (
         <section className="operator-login event-panel">
           <h1>관리자 로그인</h1>
