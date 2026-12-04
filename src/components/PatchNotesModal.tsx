@@ -1,4 +1,5 @@
 import patchnotes from "../data/patchnotes.json";
+import "./portraits/card-effects.css";
 import { Modal } from "./Modal";
 
 /** 공지사항: 이 페이지 패치 내역 (버전별 접기/펼치기, 최신 버전만 펼쳐서 시작) */
@@ -11,10 +12,10 @@ export function PatchNotesModal({ close }: { close: () => void }) {
   return (
     <Modal title="공지사항 · 패치 내역" close={close}>
       {(import.meta.env.DEV || import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1") &&
-        <a className="hof-gallery-link" href={import.meta.env.BASE_URL + "demo/hof-art/"}>
+        <a className="hof-gallery-link" href={import.meta.env.BASE_URL + "demo/hof-art/?view=illustrations"}>
           <span><strong>HOF 선수 미페 모음</strong><small>공식 공지 카드 · 구단별 전신 일러스트 ↗</small></span>
-          <span aria-hidden="true">{["andruw-jones", "richie-ashburn", "bob-gibson"].map(slug =>
-            <img key={slug} src={import.meta.env.BASE_URL + "media/hof/official/" + slug + ".webp"} alt=""/>)}</span>
+          <span className="hof-notice-cards" aria-hidden="true">{["andruw-jones-atl", "richie-ashburn-phi", "bob-gibson-stl"].map(slug =>
+            <span className="portrait-stage" key={slug}><img src={import.meta.env.BASE_URL + "media/hof/" + slug + ".webp"} alt=""/></span>)}</span>
         </a>}
       <p className="muted">같은 날 여러 번 업데이트해도 버전은 하루에 하나입니다. 버전을 눌러 펼치거나 접을 수 있어요.</p>
       <div className="patchnotes">

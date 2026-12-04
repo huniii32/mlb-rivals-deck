@@ -321,9 +321,10 @@ h4 { margin: 12px 0 6px; font-size: 13.5px; }
 /* 공지사항: 날짜별 그룹 + 섹션 */
 .hof-gallery-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 10px; background: #173334; color: #fbf2df; text-decoration: none; }
 .hof-gallery-link small { display: block; color: #d3deda; }
-.hof-gallery-link span:last-child { display: flex; flex-shrink: 0; gap: 3px; }
-.hof-gallery-link img { height: 52px; max-width: 39px; object-fit: contain; }
-@media (max-width: 420px) { .hof-gallery-link img { height: 37px; max-width: 27px; } }
+.hof-notice-cards { display:flex; flex-shrink:0; gap:5px; }
+.hof-notice-cards .portrait-stage { display:grid; place-items:center; border:1px solid #be9550; border-radius:4px; }
+.hof-gallery-link img { height: 58px; width: 51px; object-fit: contain; }
+@media (max-width: 420px) { .hof-gallery-link img { height: 38px; width: 32px; } }
 .patchnotes { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
 .patchnote-day { padding: 16px 0; border-top: 1px solid var(--border); }
 .patchnote-day:first-child { padding-top: 4px; border-top: none; }

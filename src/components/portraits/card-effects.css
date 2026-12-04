@@ -14,10 +14,15 @@
   z-index: 1;
   pointer-events: none;
   background: url("/media/hof-foil.webp") center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px #bb863f8a;
   mix-blend-mode: screen;
   opacity: .86;
 }
 @media (prefers-reduced-motion:no-preference) {
+  .hof-notice-cards .portrait-stage::after {animation: portrait-foil 900ms ease-out both}
+  .hof-notice-cards .portrait-stage:nth-child(2)::after {animation-delay:90ms}
+  .hof-notice-cards .portrait-stage:nth-child(3)::after {animation-delay:180ms}
+  .hof-gallery-link:is(:hover,:focus-visible) .portrait-stage::after,
   .card:hover .portrait-stage::after, .card:focus-visible .portrait-stage::after {animation: portrait-foil 650ms ease-out}
   @keyframes portrait-foil {from {transform:scale(1.04);opacity:.53} to {transform:scale(1);opacity:.86}}
 }
