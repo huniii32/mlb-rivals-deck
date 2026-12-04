@@ -1,3 +1,4 @@
+import { openDevelopmentRoster } from "./lib/developmentRoster";
 import { LineupMatchup } from "./components/renewal/LineupMatchup";
 import { useSiteUsage } from "./lib/siteUsage";
 import { rankingEligibility } from "./lib/rankingEligibility";
@@ -5,11 +6,10 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, PlayerInput, SkillTables } from "./lib/engine";
 import { deckPlayerResults, flagDefaults, migrateSkillName } from "./lib/engine";
 import type { Deck } from "./lib/deck";
-import { DEFAULT_CHEM, LINEUP, YEAR_ANCHOR, blankPlayer, isDeck, newId, normalizeDeck, normalizeRoster, resizeBullpen } from "./lib/deck";
+import { DEFAULT_CHEM, LINEUP, YEAR_ANCHOR, blankPlayer, newId, normalizeDeck, normalizeRoster, resizeBullpen } from "./lib/deck";
 import { DEFAULT_TACTICS, ROLE_LIMITS, bullpenCounts, bullpenRole } from "./lib/bullpen";
 import type { BullpenRole } from "./lib/bullpen";
 import { BullpenControls } from "./components/BullpenControls";
-import developmentDeck from "./data/developmentDeck.json";
 import { readStoredDecks } from "./lib/deckStorage";
 import { applyDeckUpdate } from "./lib/playerUpdates";
 import { selectDeckScoreSide, type DeckScoreRegion, type DeckScoreSide } from "./lib/deckScoreTargets";
@@ -77,23 +77,12 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
       decks = restored.decks;
       activeId = restored.activeId;
     }
-  } catch {
-    // 저장소를 읽지 못해도 기본 덱으로 시작한다.
+  } catch { /* 저장소를 읽을 수 없어도 편집 화면은 연다. */ }
+  if (import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" || (import.meta.env.DEV && !supabase)) {
+    return { ...openDevelopmentRoster(decks), recovery };
   }
-  let active = decks.find(d => d.id === activeId);
-  if (import.meta.env.DEV || import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1") {
-    if (active?.name !== developmentDeck.name) active = decks.find(d => d.name === developmentDeck.name);
-    if (!active && isDeck(developmentDeck)) {
-      active = normalizeDeck(developmentDeck);
-      decks.push(active);
-    }
-  }
-  active ??= decks[0];
-  if (!active) {
-    active = blankDeck("");
-    decks.push(active);
-  }
-  return { decks, activeId: active.id, recovery };
+  if (!decks.length) decks.push(blankDeck(""));
+  return { decks, activeId: decks.find(d => d.id === activeId)?.id ?? decks[0].id, recovery };
 }
 
 function migrateTables(t: SkillTables): SkillTables {
