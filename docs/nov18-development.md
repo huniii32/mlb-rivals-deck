@@ -26,7 +26,7 @@ Cloudflare 브랜치 빌드는 `VITE_DEVELOPMENT_SANDBOX=1`로 Supabase 클라�
 
 ```sh
 VITE_DEVELOPMENT_SANDBOX=1 npm run dev -- --host 127.0.0.1 --port 5177
-node scripts/verify-nov18-browser.cjs
+node scripts/browser/verify-nov18-browser.cjs
 ```
 
 `npm test`에 새 점수, 조건 경계, 저장/가져오기, 랭킹 페이로드, 최종 능력치 보존, 포훈 미확인 구간, 전술 최소 인원, WBC 확률 및 시뮬레이터 점수 통합 검사를 포함했다. 종료된 이벤트의 서버 규칙 SQL·당첨 결과는 변경하지 않는다.
@@ -36,5 +36,5 @@ node scripts/verify-nov18-browser.cjs
 - 효과: https://community.withhive.com/MLB9IRIVALS/ko/board/9/18420
 - 전술: https://community.withhive.com/MLB9IRIVALS/ko/board/9/17979
 - 확률: https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261118/RV1118UD.htm
-- 재수집: `python scripts/import_skill_probabilities.py --release 2026-11-18`
-- 개별 원문 URL·SHA-256: `src/data/skillProbabilities.json`의 sources
+- 재수집: `python scripts/imports/import_skill_probabilities.py --release 2026-11-18`
+- 개별 원문 URL·SHA-256: `src/data/skills/skillProbabilities.json`의 sources

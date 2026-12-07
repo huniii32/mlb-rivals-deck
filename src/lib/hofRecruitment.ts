@@ -1,4 +1,4 @@
-import data from '../data/hofRecruitment.json';
+import data from '../data/decks/hofRecruitment.json';
 import {browserRandom,type Random} from './skillSimulator';
 import {object,counter,strings} from './simulatorSession';
 export const HOF_DATA=data;

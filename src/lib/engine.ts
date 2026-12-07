@@ -1,7 +1,7 @@
 import { NEW_SKILLS } from "./skillUpdates";
 import { WBC_CLUB_BONUS, WBC_SKILLS, hasWbcClubBonus, resolveWbcSkill } from "./wbcSkills";
-import lookup from "../data/lookup.json";
-import { flags as workbookFlags } from "../data/deckrules.json";
+import lookup from "../data/decks/lookup.json";
+import { flags as workbookFlags } from "../data/decks/deckrules.json";
 import { ROLE_PROFILES, bullpenRole, tacticBonuses } from "./bullpen";
 import type { BullpenRole, BullpenTactics } from "./bullpen";
 import { additionalTeamScore } from "./teamBuffs";

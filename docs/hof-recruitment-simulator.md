@@ -20,6 +20,6 @@
 
 ## 갱신과 검증
 
-`python scripts/import_hof_recruit.py --refresh`로 공식 개요의 최신 개별 확률표와 NORMAL RECRUIT HOF PACK 탭을 찾아 수집한다. 잘못된 표, 빈 명단, 중복 선수, 확률 합계 오류는 저장 전에 거부한다.
+`python scripts/imports/import_hof_recruit.py --refresh`로 공식 개요의 최신 개별 확률표와 NORMAL RECRUIT HOF PACK 탭을 찾아 수집한다. 잘못된 표, 빈 명단, 중복 선수, 확률 합계 오류는 저장 전에 거부한다.
 
-`python -m unittest discover -s scripts -p test_import_hof_recruit.py`로 수집기 검증, `npm test`로 확률 경계·목표 중단·기록 검증을 실행한다.
+`python -m unittest discover -s scripts/imports -p test_import_hof_recruit.py`로 수집기 검증, `npm test`로 확률 경계·목표 중단·기록 검증을 실행한다.

@@ -1,4 +1,4 @@
-import catalog from "../data/hofClubs.json";
+import catalog from "../data/portraits/hofClubs.json";
 
 import {portraitKey, portraitClub} from "./portraitIdentity";
 export {portraitKey} from "./portraitIdentity";

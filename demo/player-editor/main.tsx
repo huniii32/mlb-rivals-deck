@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import sample from "../../src/data/developmentDeck.json";
+import sample from "../../src/data/decks/developmentDeck.json";
 import { isDeck, normalizeDeck } from "../../src/lib/deck";
 import { BATTER_STATS, deckPlayerResults, fmtScore, type PlayerInput } from "../../src/lib/engine";
 import { applyDeckUpdate } from "../../src/lib/playerUpdates";

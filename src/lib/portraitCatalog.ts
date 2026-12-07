@@ -1,6 +1,6 @@
-import hof from "../data/hofClubs.json";
+import hof from "../data/portraits/hofClubs.json";
 import {hofCandidates, hofNameKey, hofPortraitFile} from "./hofClubs";
-import index from "../data/portraitIndex.json";
+import index from "../data/portraits/portraitIndex.json";
 import {portraitKey, portraitClub} from "./portraitIdentity";
 import {WBC_COUNTRIES} from "./wbcSkills";
 

@@ -2,6 +2,12 @@
 
 > 새 세션은 이 파일부터 읽을 것. 최신 작업: 2026-11-07. 아래 과거 기록은 당시 상태이며 최신 안내를 우선한다.
 
+## 작업 폴더
+
+- 앱 데이터는 `src/data/`의 `decks`, `skills`, `portraits`, `rivals-series`, `news`에 둔다.
+- 관리자 미페 화면은 `src/admin/portraits/`, 이용 통계는 `src/admin/usage/`에서 관리한다.
+- `scripts/imports/`는 수집·가공, `scripts/build/`는 빌드, `scripts/database/`는 SQL과 DB 검증, `scripts/checks/`는 계산 검증, `scripts/browser/`는 화면 검증에 사용한다. 일반 검증은 저장소 루트에서 `npm test`, DB 검증은 `npm run test:db`로 실행한다.
+
 ## 리뉴얼 운영 배포 (v0.9)
 - 사용자 승인으로 리뉴얼을 운영 배포한다. PR #2, `feat/deck-renewal` → `main`.
 - 실제 화면은 `src/components/renewal/`. 기존 구형 편집·표 파일은 제거했고, `LineupView.tsx`는 덱 보기/비교에 사용한다.
@@ -47,14 +53,14 @@
 - 상황별 0~20아웃/확률 입력 UI는 사용자의 O/X·고정 평가 요구에 따라 표시하지 않는다. 이전 이름의 점수 조회는 호환성을 위해 보존한다.
 - 검증: npm test, npm run test:db, npm run build. DB 검증은 PGlite에서만 수행한다.
 - 운영 DB의 비밀번호 마이그레이션과 랭킹 초기화는 미실행. docs/deck-updates.md 참조. 공개 클라이언트 설정으로 DB 관리 작업을 수행할 수 없다.
-- src/data/patchnotes.json v0.7에 사용자 공지 작성. docs/mockups는 예시 데이터 도안이며 실제 화면은 src/components/LineupTable.tsx.
+- src/data/news/patchnotes.json v0.7에 사용자 공지 작성. docs/mockups는 예시 데이터 도안이며 실제 화면은 src/components/LineupTable.tsx.
 
 
 ## 앱 상태
 - 탭 순서: 라인업 - 스킬점수 - 랭킹공유 - 정보글 (2026-09-13 변경)
-- 상단바: 테마 전환 옆 문의하기 · 공지사항(`src/data/patchnotes.json` 패치 내역) 모달
+- 상단바: 테마 전환 옆 문의하기 · 공지사항(`src/data/news/patchnotes.json` 패치 내역) 모달
 - Supabase 연동 완료 (2026-09-13): 테이블 생성·왕복 테스트 통과·GitHub Secrets 2종 등록·배포본 반영 푸시(e0efcae)
-  - 스키마 `scripts/supabase_schema.sql`, 클라이언트 `src/lib/supabase.ts`
+  - 스키마 `scripts/database/supabase_schema.sql`, 클라이언트 `src/lib/supabase.ts`
   - 로컬 `.env` 입력됨(gitignore). env 없으면 로컬 모드로 동작
 - UI (2026-09-13): 탭 순서 라인업-스킬점수-랭킹공유-정보글 / 케미는 구장 하단(엑셀 명칭 토탈·타자케미스트리)
   / 연도 입력은 스펙 615·645·680행 인라인 / 카드 그림은 자체 일러스트(파란 메탈프레임+금 OVR+불꽃배경+유니폼 벡터, 사진 자동검색 삭제)
@@ -62,7 +68,7 @@
   / 덱코행 라벨(전체·1B 등) 삭제·다이아 간격 확대 / 스킬B 토글 삭제(전원 S 상시 +3)
 - 공개 URL: https://huniii32.github.io/mlb-rivals-deck/ (main 푸시 → Actions 자동배포, `deploy-pages.sh`는 예비)
 - 시너지·라커룸 입력칸 추가됨 (팝업 스탯표, 자동합산 포함)
-- 소식 섹션: 공식 공지 번들(`src/data/notices.json`, 크롤러가 생성·커밋) + 정보글 수동등록(localStorage)
+- 소식 섹션: 공식 공지 번들(`src/data/news/notices.json`, 크롤러가 생성·커밋) + 정보글 수동등록(localStorage)
 - 공유: 덱→URL 해시 공유, 링크 열면 가져오기 (브라우저 왕복 검증됨). 내 덱 랭킹 내장. 전체 공개 랭킹은 백엔드 필요로 미구현
 - 덱코 UI: 게임 덱스코어 화면식 — 팀/스페셜 탭 + 행별 임계값 다이아몬드 + 좌/우 다이아몬드 행별 택1 (다이아몬드 클릭, 재클릭 해제)
 
@@ -71,16 +77,16 @@
 - 검증: 헤드리스 크롬 왕복 테스트 (덱 1→2, 선수명 유지 확인). 주의: 테스트 시 도구막대의 파일-가져오기 버튼과 공유-가져오기 버튼이 동명이라 셀렉터 구분 필요
 - 내 덱 랭킹: `calcDeckTotal` (engine.ts) — 선발/계투/타자 이름 있는 선수만 평균×10, 총점=선발×0.4+계투×0.1+타자×0.5. ResultPanel과 동일 로직
 - 전체 공개 랭킹(불특정다수 집계) 미구현 사유: 집계 서버 없음. 하려면 Supabase(Postgres 무료) + 익명 투고 API 필요. 스팸/어뷰징対策도 함께 설계해야 함
-- 소식: 공식 공지는 크롤러→`src/data/notices.json` 번들 (배포 포함). 펨코는 JS/로그인 장벽으로 자동 수집 불가 → 정보글 탭 수동 등록
-- seed 수집: `scripts/crawl_notices.py --max-posts N` → `data/seed_players.csv` (gitignore) + `src/data/notices.json` (커밋)
+- 소식: 공식 공지는 크롤러→`src/data/news/notices.json` 번들 (배포 포함). 펨코는 JS/로그인 장벽으로 자동 수집 불가 → 정보글 탭 수동 등록
+- seed 수집: `scripts/imports/crawl_notices.py --max-posts N` → `data/seed_players.csv` (gitignore) + `src/data/news/notices.json` (커밋)
 - 펨코: 검색이 JS/로그인 장벽이라 자동 수집 불가. 정보글 탭 수동 등록으로 대응
 - 로컬: `WEB_PORT=5176 npm run dev` (5174 trading·5175 clink와 분리됨)
 - 구조: 단일 페이지 (라인업 다이아몬드 → 카드 클릭 팝업 편집 → 우측 케미·팀덱코/스덱코 → 상세 결과 → 스킬점수접기식)
 - 데이터: 브라우저 localStorage, 덱별 저장 (키 `rivals-decks-v1`), 스킬표는 전역 (`rivals-tables-v1`), 사진캐시 (`rivals-photos-v1`), 테마 (`rivals-theme`)
-- 계산 엔진: `src/lib/engine.ts` (엑셀 수식 이식, 덱코 규칙 1496개 `src/data/deckrules.json`에서 파싱 검증됨)
+- 계산 엔진: `src/lib/engine.ts` (엑셀 수식 이식, 덱코 규칙 1496개 `src/data/decks/deckrules.json`에서 파싱 검증됨)
 - 데이터 동기화 (2026-09-12, 엑셀 260910 기준): 스킬 27종 추가(타자 559→582·투수 648→652, 기존 점수 변동 0) / 덱코 재추출 결과 조건·점수 100% 동일(684 conds 일치, 164건은 행9 임계값 라벨 추가(계산 무관)) / 강화·초월·포훈 키 일치 / 검증 61+17 통과 유지
 
-## 계산 로직 검증 (2026-09-10, `scripts/verify-full.ts` 61개 + `verify-engine.ts` 17개 통과)
+## 계산 로직 검증 (2026-09-10, `scripts/checks/verify-full.ts` 61개 + `verify-engine.ts` 17개 통과)
 - 검증 기준: 복구된 엑셀 원본의 전행 실데이터·캐시값 (덱코합/J/O/포훈적중/총점 D4=780·D5=780·D6=371·D7=575.5 전부 일치)
 - 구조 확인: 투수행은 21행 헤더(변화/구위) 참조 — 엔진 매핑과 일치. 투수 특훈=Y/Z열(AA/AP 미사용)도 일치
 - **엑셀 원본 결함 2건 발견 및 대응**:
@@ -116,7 +122,7 @@
 
 ## 랭킹 글 소유권 · 기기 간 연동 (2026-09-26)
 ### 진행 상태 (2026-09-26 갱신) — 방식 A(비밀코드) + 토큰 비공개화: SQL 운영 적용 확인(읽기 전용 프로브), 클라이언트 main 병합·배포됨
-- SQL: `scripts/supabase_mig_owner_codes.sql` (PGlite 로컬 검증 121개 통과, 멱등·원자적). **운영 DB에는 사용자가 Supabase SQL Editor에서 직접 실행해야 함** — 실행 전엔 클라이언트를 배포하지 말 것(새 RPC 없음). 옛 RPC는 유지되므로 SQL만 먼저 실행해도 현재 배포본은 안 깨짐
+- SQL: `scripts/database/supabase_mig_owner_codes.sql` (PGlite 로컬 검증 121개 통과, 멱등·원자적). **운영 DB에는 사용자가 Supabase SQL Editor에서 직접 실행해야 함** — 실행 전엔 클라이언트를 배포하지 말 것(새 RPC 없음). 옛 RPC는 유지되므로 SQL만 먼저 실행해도 현재 배포본은 안 깨짐
 - 클라이언트: 랭킹 탭 "내 덱 코드" 카드(만들기·보기·복사·다른 기기에서 불러오기), `src/lib/ownerCode.ts`, `rankSync`의 owned 링크(`update_ranking_owned`, 코드는 기기 밖으로 RPC 인자로만 나감), 코드 만들기 시 기존 토큰 글 자동 claim(옛 토큰은 서버에서 폐기)
 - 실행 후 확인(읽기 전용 프로브): `select=*`에 owner_token 없음, `list_my_rankings`/`claim_ranking` 존재. 그 다음 병합·배포·공지(오늘 v0.6에 이어서 반영)
 - 알려진 한계: 이 수정 전에 이미 토큰을 긁어간 사람은 진짜 주인이 claim 하기 전까지 그 글을 고칠 수 있음(계정 없이는 불가피). `rankings.client_id` 공개 유지, `admin_check` 무차별 대입 가능(별도 조치 필요), client_id 위조로 레이트리밋 우회 가능
@@ -136,7 +142,7 @@
 - 원인: `supabase_schema.sql`의 `rankings public read` 정책(select using true)이 전 컬럼에 적용. 앱은 `RANK_COLS`로 컬럼을 골라 읽지만 공개 API는 아무 컬럼이나 요청 가능
 - Realtime(postgres_changes)도 변경 행 전체를 보내므로 **컬럼 revoke만으로는 부족할 수 있음** → 토큰을 rankings 밖 별도 테이블로 분리하는 게 안전
 - 수정 방향(어느 방식을 택하든 선행 권장): ① `ranking_owners(ranking_id uuid pk references rankings on delete cascade, secret_hash text not null)` 생성, RLS 켜고 정책 없음 + anon/authenticated 권한 전부 revoke ② 기존 `owner_token`을 해시(`encode(digest(owner_token,'sha256'),'hex')`, pgcrypto)해서 이관 ③ `update_ranking`/`delete_ranking`을 `security definer`로 유지하되 `digest(p_token)`와 비교 ④ `rankings.owner_token` 컬럼 삭제 ⑤ `client_id`도 anon 읽기 차단(레이트리밋 전용). 기존 사용자 localStorage의 토큰은 그대로 유효(해시 비교라서)
-- 이 마이그레이션은 Supabase SQL Editor에서 사용자가 직접 실행해야 함 (에이전트는 DB 쓰기 권한 없음). 새 SQL 파일은 `scripts/supabase_mig_*.sql` 규칙으로
+- 이 마이그레이션은 Supabase SQL Editor에서 사용자가 직접 실행해야 함 (에이전트는 DB 쓰기 권한 없음). 새 SQL 파일은 `scripts/database/supabase_mig_*.sql` 규칙으로
 
 ### 방식 A — 비밀코드 (로그인 없음, 가벼움)
 - 아이디어: 사용자당 "내 덱 코드" 하나. 서버가 코드 해시로 내 글들을 알아봄. 다른 기기에서 코드 입력 → 파일 없이 연결
@@ -163,7 +169,7 @@
 ## 다음 할 일
 1. ~~이 PC에 Steam 없음 → Steam 설치 + MLB 9 Innings Rivals 26 (15GB) 다운로드 필요 (사용자 차례)~~ 설치 확인됨 (2026-09-13)
 2. MITM 노트북 단독 캡처 (진행 중, 2026-09-13): mitmproxy 12.2.3 설치·CA 생성됨. 사용자 차례 = CA 인증서 설치(`~\.mitmproxy\mitmproxy-ca-cert.cer` → 신뢰 루트) → 프록시 ON → `mitmdump -p 8080 -w C:\project\tools\rivals.mitm` → 게임 도감 스크롤 → 프록시 OFF
-3. 캡처 후: `scripts/parse_mitm.py` (준비됨) → 카드 JSON → 스탯 테이블화. GameGuard가 프록시 하에서 게임을 막으면 에뮬+ADB+PaddleOCR 플랜B
+3. 캡처 후: `scripts/imports/parse_mitm.py` (준비됨) → 카드 JSON → 스탯 테이블화. GameGuard가 프록시 하에서 게임을 막으면 에뮬+ADB+PaddleOCR 플랜B
 4. 병행 가능: 공식공지 테이블 크롤러 (seed DB용)
 
 

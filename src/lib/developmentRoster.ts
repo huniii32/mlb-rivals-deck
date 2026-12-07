@@ -1,4 +1,4 @@
-import fixture from "../data/developmentDeck.json";
+import fixture from "../data/decks/developmentDeck.json";
 import { isDeck, normalizeDeck, type Deck } from "./deck";
 
 const previousIds = new Set(["dev-roster-synthetic-v1", "dev-roster-synthetic-v2"]);

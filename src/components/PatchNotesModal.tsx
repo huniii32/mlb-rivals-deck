@@ -1,5 +1,5 @@
 import { applyHofMask } from "./portraits/hofMask";
-import patchnotes from "../data/patchnotes.json";
+import patchnotes from "../data/news/patchnotes.json";
 import "./portraits/card-effects.css";
 import { Modal } from "./Modal";
 

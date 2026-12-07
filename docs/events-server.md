@@ -29,9 +29,9 @@ npm run dev:events
 가상 참가자 2명과 운영자를 선택할 수 있다. 참가자는 테스트 덱의 비밀번호 세션으로 참여하며, 운영자 선택 시 테스트 전용 비밀번호로 별도 관리자 화면에 로그인한다. 실제 PostgreSQL SQL을 실행하는 PGlite DB를 `.event-pilot/`에 보관한다. 가상 Auth와 API는 127.0.0.1에서만 실행되며 실제 인증 메일을 보내지 않는다. 기본 포트는 웹 5180, API 8789이고 `EVENT_PILOT_WEB_PORT`, `EVENT_PILOT_PORT`, `EVENT_PILOT_DIR`로 바꿀 수 있다. 브라우저 새로고침과 서버 재시작 후 기록이 유지된다. 초기화는 서버를 끈 뒤 해당 테스트 DB 디렉터리를 별도로 보관하고 새로운 `EVENT_PILOT_DIR`로 시작한다.
 
 ```sh
-node scripts/verify-events-db.cjs
+node scripts/database/verify-events-db.cjs
 # Playwright + /usr/bin/chromium이 설치된 환경:
-node scripts/verify-events-browser.cjs
+node scripts/browser/verify-events-browser.cjs
 ```
 
 DB 검증: 이메일 계정 없이 덱 소유권 확인, 잘못된/누락된 세션 거부, 비밀번호로 다른 기기에서 복원, 동일 덱 중복, 5회 제한, 재요청 중복 차감 방지, 스킬 중복 제외, 서버 점수, 증거 없는 응모권 거부, 최대 4장, 먼저 달성한 동점자 우선, 마감, 중복 수령·재추첨 방지, 별도 인증 없는 지급 및 인증 기록 미생성, 운영자 전용 지급 기록 및 재요청 중복 방지, 접근 권한, 마이그레이션 재실행 보존. 브라우저 검증은 별도 임시 DB를 만들며 운영 서버를 호출하지 않는다. 여러 요청은 PGlite의 한 연결에서 순차 트랜잭션으로 실행하며 실제 Supabase의 다중 연결 부하 시험은 별도다.
@@ -40,10 +40,10 @@ DB 검증: 이메일 계정 없이 덱 소유권 확인, 잘못된/누락된 세
 
 현재 작업 환경에는 Supabase DB 관리 자격 증명이 없어 원격 스키마를 직접 적용하지 않는다. 기존 덱 비밀번호 마이그레이션까지 적용된 프로젝트에서 아래를 수행한다. 운영 덱과 랭킹은 삭제하지 않는다.
 
-1. `node scripts/build-event-setup.cjs /비공개경로/event-setup.sql --owner /비공개경로`로 설치 파일과 관리자 접속 정보를 만든다. 출력 경로는 저장소 밖이어야 한다. 같은 경로로 재실행하면 기존 비밀번호를 유지한다. 생성한 파일은 커밋하거나 사이트에 올리지 않는다.
+1. `node scripts/database/build-event-setup.cjs /비공개경로/event-setup.sql --owner /비공개경로`로 설치 파일과 관리자 접속 정보를 만든다. 출력 경로는 저장소 밖이어야 한다. 같은 경로로 재실행하면 기존 비밀번호를 유지한다. 생성한 파일은 커밋하거나 사이트에 올리지 않는다.
 2. Supabase 프로젝트 → SQL Editor → New query에서 생성된 `event-setup.sql`을 실행한다. 이벤트 테이블·확률표·비밀번호 인증을 설치하고 관리자 계정을 설정하며 참가자 페이지를 공개한다. 기존 참가 기록과 당첨 결과는 보존한다. 도전 시작 시각은 기존 약속인 **11월 9일 00:00 KST**를 유지한다.
 3. `event-admin-login.txt`의 별도 관리자 주소에서 생성된 비밀번호로 로그인한다. 이메일·SMTP 설정은 필요 없다. 공개 페이지에는 관리자 링크나 로그인 폼이 없다. HTML 검색 제외는 편의 조치이며 실제 보호는 서버의 세션 검증이다.
-4. `scripts/event-release-check.sql`로 준비 상태를 확인한다. 실제 배포 성공은 원격 `event_get` 조회와 관리자 로그인이 모두 성공한 뒤 판단한다. 웹 빌드만으로 DB가 설치되지는 않는다.
+4. `scripts/database/event-release-check.sql`로 준비 상태를 확인한다. 실제 배포 성공은 원격 `event_get` 조회와 관리자 로그인이 모두 성공한 뒤 판단한다. 웹 빌드만으로 DB가 설치되지는 않는다.
 5. 검증용 이벤트는 별도 DB/이벤트 ID에서 시험한다. 운영 이벤트에 가짜 참가 기록을 넣지 않는다. 관리자 화면에서는 참가자·응모권 목록, 마감·추첨, 당첨자 인증과 지급 상태를 관리한다. 비공개/재공개는 기존 결과를 지우지 않는다.
 
 비밀번호는 암호학적으로 생성한 256비트 난수(64자리 hex)이며 서버에는 SHA-256 해시만 보관한다. 로그인은 별도 난수 세션을 발급하고 서버에서 1시간 만료를 검사한다. 브라우저에는 비밀번호 대신 탭별 `sessionStorage`에 세션만 보관한다. 로그아웃 시 서버 세션을 삭제한다. 관리자 계정 삭제 시 세션도 함께 폐기된다. 비밀번호 교체 시 새 난수를 만들고 해당 계정의 기존 세션을 반드시 삭제한다.
@@ -68,11 +68,11 @@ Cloudflare의 `main` 이외 브랜치 미리보기는 운영자 전용이다. �
 
 ```sh
 # 기존 dist/ 안에 체험 페이지를 추가한다.
-node scripts/build-event-web-demo.mjs
+node scripts/build/build-event-web-demo.mjs
 # dist/를 제공하는 preview 서버에서 확인한다.
-node scripts/verify-event-web-demo.cjs
+node scripts/browser/verify-event-web-demo.cjs
 # 로컬에서 Access JWT 접근 검증 (가상 서명키, 외부 인증 요청 없음)
-node scripts/verify-event-preview-guard.mjs
+node scripts/browser/verify-event-preview-guard.mjs
 ```
 
 정식 `main` 빌드에는 데모·WASM·미리보기 Worker가 포함되지 않는다. 실제 수집기 프로그램과도 무관하다. 공개 배포 전 원격 검증은 로그아웃 상태 차단, 본인 접속 키(또는 Access) 로그인, Supabase 운영자 로그인, 미공개 RPC 거부를 모두 확인한다. 로컬 자동 테스트의 통과가 원격 인증 설정 완료를 의미하지 않는다.
@@ -85,4 +85,4 @@ node scripts/verify-event-preview-guard.mjs
 
 ## 2026-11-19 경품 지급 절차 변경
 
-기존 설치는 `scripts/supabase_mig_event_direct_delivery.sql`을 Supabase SQL Editor에서 한 번 적용한다. `event_admin` 함수의 인증 선행 조건만 제거하며 관리자 권한·확정 당첨자 조건·중복 지급 기록 방지와 기존 데이터는 유지한다. 새 설치에는 `supabase_mig_events.sql`에 이미 반영되어 있다. 구버전 서버가 인증 선행 조건으로 요청을 거절하면 관리자 화면에서 서버 업데이트가 필요함을 안내한다. 배포만으로 DB 함수가 바뀌지는 않는다.
+기존 설치는 `scripts/database/supabase_mig_event_direct_delivery.sql`을 Supabase SQL Editor에서 한 번 적용한다. `event_admin` 함수의 인증 선행 조건만 제거하며 관리자 권한·확정 당첨자 조건·중복 지급 기록 방지와 기존 데이터는 유지한다. 새 설치에는 `supabase_mig_events.sql`에 이미 반영되어 있다. 구버전 서버가 인증 선행 조건으로 요청을 거절하면 관리자 화면에서 서버 업데이트가 필요함을 안내한다. 배포만으로 DB 함수가 바뀌지는 않는다.

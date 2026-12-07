@@ -45,9 +45,9 @@
 레거시 `supabase_mig_ranking_upsert.sql`도 사용할 경우 비밀번호 마이그레이션보다 먼저
 적용한다. 비밀번호 전환 뒤 구 등록 RPC의 실행 권한을 다시 열지 않는다.
 
-1. `scripts/supabase_mig_bullpen.sql`
-2. `scripts/supabase_mig_deck_passwords.sql` — 숫자 4자리 검증·동일 이름 갱신·이름 고유 인덱스 포함. 이전 파일을 적용했어도 현재 파일 전체를 다시 실행한다.
-3. 이번 랭킹 초기화: `scripts/supabase_reset_rankings_20261105.sql`
+1. `scripts/database/supabase_mig_bullpen.sql`
+2. `scripts/database/supabase_mig_deck_passwords.sql` — 숫자 4자리 검증·동일 이름 갱신·이름 고유 인덱스 포함. 이전 파일을 적용했어도 현재 파일 전체를 다시 실행한다.
+3. 이번 랭킹 초기화: `scripts/database/supabase_reset_rankings_20261105.sql`
 
 세 번째 스크립트는 기존 랭킹과 소유 권한을 비공개 `ranking_reset_archive` 스키마에
 백업하고 개수를 확인한 뒤 공개 랭킹을 비운다. 같은 스크립트를 다시 실행해도

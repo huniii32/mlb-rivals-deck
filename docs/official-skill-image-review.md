@@ -38,9 +38,9 @@
 
 ## 재현
 
-1. `python3 scripts/archive_skill_notices.py --publish-docs`
+1. `python3 scripts/imports/archive_skill_notices.py --publish-docs`
 2. Pillow와 Tesseract의 한국어·영어 모델을 설치합니다. Debian/Ubuntu의 패키지 이름은 `tesseract-ocr`, `tesseract-ocr-kor`, `tesseract-ocr-eng`입니다.
-3. `python3 scripts/ocr_skill_notice_images.py --tessdata /usr/share/tesseract-ocr/5/tessdata --bundle`
+3. `python3 scripts/imports/ocr_skill_notice_images.py --tessdata /usr/share/tesseract-ocr/5/tessdata --bundle`
 
 이번 실행은 Tesseract 5.5.0과 [tessdata_best 한국어 모델](https://github.com/tesseract-ocr/tessdata_best/blob/main/kor.traineddata)을 사용했습니다. 한국어 모델 SHA-256: `f888d4038348a0c3d25151e7f452bda0d74ca275b18cab146798bcbb94084fff`. 모델 종류에 따라 OCR 결과는 달라집니다.
 

@@ -821,7 +821,7 @@
 
 ## 원문 아카이브 재생성
 
-`python3 scripts/archive_skill_notices.py --publish-docs`
+`python3 scripts/imports/archive_skill_notices.py --publish-docs`
 
 결과는 `data/official-skill-archive/`에 저장됩니다. `official-skill-archive.zip`에는 전체 목록·본문 텍스트·상세 원문 HTML·표·이미지 URL·스킬별 색인이 포함됩니다. `skill-reference.zip`은 원문 HTML 캐시를 제외한 읽기용 묶음입니다. 이미지 파일 자체와 이미지 안의 텍스트는 포함하지 않습니다. 캐시를 새로 받으려면 `--refresh`를 추가하세요.
 

@@ -8,7 +8,7 @@
 
 ## 서버 적용
 
-Supabase SQL Editor에서 `scripts/supabase_mig_ranking_roster.sql`을 한 번 실행한다. 웹 배포만으로 DB 트리거가 설치되지는 않는다. 이 환경에는 Supabase 스키마 관리 권한이 없어 원격 적용은 운영자가 실행해야 한다.
+Supabase SQL Editor에서 `scripts/database/supabase_mig_ranking_roster.sql`을 한 번 실행한다. 웹 배포만으로 DB 트리거가 설치되지는 않는다. 이 환경에는 Supabase 스키마 관리 권한이 없어 원격 적용은 운영자가 실행해야 한다.
 
 마이그레이션은 기존 행이나 이벤트 기록을 수정하지 않는다. `rankings`의 INSERT 및 공개 데이터 UPDATE에 트리거를 설치해 현재 비밀번호 RPC, 예전 토큰·소유 코드 RPC, 직접 쓰기 경로에 동일 조건을 강제한다. 중복 슬롯·잘못된 역할/행 구조는 거부하고, 표시 인원은 요청의 `p_named` 대신 실제 이름이 입력된 슬롯 수로 계산한다. 재실행해도 기존 기록을 보존한다.
 
@@ -25,4 +25,4 @@ where tgrelid='public.rankings'::regclass
 
 ## 검증
 
-`npm test`, `npm run test:db`, `npm run build`와 `scripts/verify-renewal-browser.cjs`, `scripts/verify-events-browser.cjs`로 최소 인원, 빈 이름, 불펜 역할 이동, 자동 업데이트 보류·재개, 기존 행 보존, 타자/투수 독립 순위, 이벤트 참여와 응모권 발급 구분을 확인한다. 브라우저 검증은 로컬 DB 또는 가로챈 요청만 사용한다.
+`npm test`, `npm run test:db`, `npm run build`와 `scripts/browser/verify-renewal-browser.cjs`, `scripts/browser/verify-events-browser.cjs`로 최소 인원, 빈 이름, 불펜 역할 이동, 자동 업데이트 보류·재개, 기존 행 보존, 타자/투수 독립 순위, 이벤트 참여와 응모권 발급 구분을 확인한다. 브라우저 검증은 로컬 DB 또는 가로챈 요청만 사용한다.

@@ -25,17 +25,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check notice parsers
-        run: python3 -m unittest discover -s scripts -p test_notice_sync.py
+        run: python3 -m unittest discover -s scripts/imports -p test_notice_sync.py
       - name: Sync listings, Rival Pick rounds and developer skill notices
         id: sync
         continue-on-error: true
-        run: python3 scripts/fetch_notices_ko.py
+        run: python3 scripts/imports/fetch_notices_ko.py
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- src/data/noticeSyncPending.json src/data/notices.json src/data/officialSkillChanges.json src/data/rivalPickRounds.json src/data/rivalsSeries-20261119.json
-          if test -d src/data/rival-rounds; then git add -- src/data/rival-rounds; fi
+          git add -- src/data/news/noticeSyncPending.json src/data/news/notices.json src/data/skills/officialSkillChanges.json src/data/rivals-series/rivalPickRounds.json src/data/rivals-series/rivalsSeries-20261119.json
+          if test -d src/data/rivals-series/rival-rounds; then git add -- src/data/rivals-series/rival-rounds; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "data: 공지 자동 갱신"
           git pull --rebase

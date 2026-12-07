@@ -1,6 +1,6 @@
 import type { Kind } from "../lib/engine";
 import { archivedSkillEffect } from "../lib/archivedSkillEffect";
-import webEffects from "../data/webSkillEffects.json";
+import webEffects from "../data/skills/webSkillEffects.json";
 
 const normalize = (name: string) => name.replace(/WORLD BASEBALL CLASSIC/gi, "WBC").replace(/\s/g, "").toUpperCase();
 

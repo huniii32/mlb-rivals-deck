@@ -5,12 +5,12 @@ import { EventList, EventWorkspace } from "./OperatorEvents";
 import { EVENT_ID } from "../lib/events";
 import type { MessagePrize } from "../lib/privateMessages";
 import "../components/EventPage.css";
-import UsagePanel from "./UsagePanel";
+import UsagePanel from "./usage/UsagePanel";
 import { useSiteUsage } from "../lib/siteUsage";
 import "./style.css";
 
 const privatePreview = import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1";
-const PortraitPanel = lazy(() => import("./PortraitPanel"));
+const PortraitPanel = lazy(() => import("./portraits/PortraitPanel"));
 const portraitEntry = new URLSearchParams(location.search).get("tab") === "portraits";
 const SESSION_KEY = "rivals-event-operator-session";
 type Login = { token: string; expires_at: string };

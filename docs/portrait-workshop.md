@@ -7,13 +7,13 @@
 시그니처 블랙·FA 시그니처 블랙·WBC 시그니처 블랙은 시그니처 명단과 포지션 선택팩을 블랙 영입 개방 공지와 대조한 후보다. 현재 확인한 SP·DH·LF·CF·RF·SS·RP 중에만 해당하는 항목을 보존한다. 같은 이름과 연도의 원문 행이 여러 개면 후보 산출에서 제외한다. 게임 도감에서 개별 카드의 영입 여부를 확인한 뒤 제작한다.
 
 ```sh
-python scripts/import_portrait_roster.py --book "$BOOK_URL"
+python scripts/imports/import_portrait_roster.py --book "$BOOK_URL"
 ```
 
 미페 도구는 Python 3와 Pillow를 사용한다. 준비 단계에서 선수·구단·연도와 사진 출처, 촬영자와 이용 조건을 기록한다. 아래 예시는 저장소에 있는 오타니의 2024년 다저스 사진을 사용한다.
 
 ```sh
-job=$(python scripts/portrait_workshop.py prepare \
+job=$(python scripts/imports/portrait_workshop.py prepare \
   --card b08b00cdbe094dd7 --team LAD --mlbam 660271 --subject "Shohei Ohtani" \
   --pose "2024 Dodgers left-handed batter, road jersey 17" \
   --source 'https://commons.wikimedia.org/wiki/File:Dodgers_at_Nationals_(53677192000)_(cropped).jpg' \
@@ -21,10 +21,10 @@ job=$(python scripts/portrait_workshop.py prepare \
   --reference public/media/shohei-ohtani.jpg --directory /tmp/player-portraits)
 ```
 
-`python scripts/portrait_workshop.py render "$job"`은 셸의 `OPENAI_API_KEY`로 Images API를 호출해 작업 폴더에 `candidate.png`를 만든다. Codex ImageGen으로 작업할 때는 같은 폴더의 `prompt.txt`와 `reference`를 사용하고 다음 명령에 결과 파일을 전달한다. 사진과 그림을 나란히 보며 얼굴, 당시 유니폼, 투타 방향, 구단 상반신 원화는 모자와 허리가 보이는지, HOF·WBC 전신 원화는 배트와 신발까지 보이는지 확인한다.
+`python scripts/imports/portrait_workshop.py render "$job"`은 셸의 `OPENAI_API_KEY`로 Images API를 호출해 작업 폴더에 `candidate.png`를 만든다. Codex ImageGen으로 작업할 때는 같은 폴더의 `prompt.txt`와 `reference`를 사용하고 다음 명령에 결과 파일을 전달한다. 사진과 그림을 나란히 보며 얼굴, 당시 유니폼, 투타 방향, 구단 상반신 원화는 모자와 허리가 보이는지, HOF·WBC 전신 원화는 배트와 신발까지 보이는지 확인한다.
 
 ```sh
-python scripts/portrait_workshop.py approve "$job" --image "$REVIEWED_IMAGE" --note "$REVIEW_NOTE"
+python scripts/imports/portrait_workshop.py approve "$job" --image "$REVIEWED_IMAGE" --note "$REVIEW_NOTE"
 ```
 
 승인한 그림은 WebP로 저장되며, 관리자 갤러리는 카드 ID와 구단을 기준으로 검수 기록과 연결한다. 검수 완료 목록은 다음 개발 빌드부터 갱신된다.
@@ -35,7 +35,7 @@ python scripts/portrait_workshop.py approve "$job" --image "$REVIEWED_IMAGE" --n
 
 작업을 준비할 때 MLB 선수 정보의 투구 손과 타석을 각각 조회해 작업 파일과 생성 지시문에 저장한다. 동명이인은 목록의 `mlbam`이나 명령의 `--mlbam`에 선수 ID를 지정한다. 수비 그림에서는 공을 쥔 손과 반대편 글러브를 확인하고, 타격 그림에서는 그립과 앞쪽 어깨를 확인한다. 양타자는 선수 정보에 양타를 유지하고 그린 쪽 타석을 검수한다.
 
-구단 원화는 200장씩 검수해 관리자 화면의 **선수 미페 → 구단 미페 → 제작 묶음**에 등록한다. 원본 WebP는 `public/media/club/<구단 소문자>-<MLB 선수 ID>.webp`에, 해당 묶음의 선수 정보와 사진 출처는 `src/data/signaturePortraits/<차수>.json`에 둔다. 다음 묶음을 정할 때는 기존 시안과 등록된 모든 묶음의 MLB 선수 ID·구단 조합을 제외한다. `npm test`에서 구단별 공식 명단, 투타, 중복, 파일 존재 여부를 확인한다.
+구단 원화는 200장씩 검수해 관리자 화면의 **선수 미페 → 구단 미페 → 제작 묶음**에 등록한다. 원본 WebP는 `public/media/club/<구단 소문자>-<MLB 선수 ID>.webp`에, 해당 묶음의 선수 정보와 사진 출처는 `src/data/portraits/signaturePortraits/<차수>.json`에 둔다. 다음 묶음을 정할 때는 기존 시안과 등록된 모든 묶음의 MLB 선수 ID·구단 조합을 제외한다. `npm test`에서 구단별 공식 명단, 투타, 중복, 파일 존재 여부를 확인한다.
 
 ### 사진 후보 일괄 수집
 
@@ -43,7 +43,7 @@ python scripts/portrait_workshop.py approve "$job" --image "$REVIEWED_IMAGE" --n
 
 ```sh
 mkdir -p /tmp/rivals-photos
-nohup python -u scripts/collect_portrait_photos.py scripts/fixtures/portrait-photo-queue.json \
+nohup python -u scripts/imports/collect_portrait_photos.py scripts/fixtures/portrait-photo-queue.json \
   --directory /tmp/rivals-photos > /tmp/rivals-photos/worker.log 2>&1 &
 ```
 

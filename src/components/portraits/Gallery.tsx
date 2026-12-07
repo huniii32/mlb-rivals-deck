@@ -1,8 +1,8 @@
 import { applyHofMask } from "./hofMask";
 import {useEffect, useRef, useState} from "react";
-import clubs from "../../data/hofClubs.json";
-import official from "../../data/hofOfficialArt.json";
-import illustrations from "../../data/hofIllustrations.json";
+import clubs from "../../data/portraits/hofClubs.json";
+import official from "../../data/portraits/hofOfficialArt.json";
+import illustrations from "../../data/portraits/hofIllustrations.json";
 import {hofNotice} from "../../lib/hofClubs";
 import {findTeam, TEAMS} from "../../lib/mlbTeams";
 import "./gallery.css";
