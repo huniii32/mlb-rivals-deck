@@ -10,11 +10,8 @@ for (const p of portraits) {
   assert.ok(existsSync("public/media/" + p.file), p.file);
   assert.ok(["L", "R"].includes(p.throws), p.en);
   assert.ok(["L", "R", "S"].includes(p.bats), p.en);
-  if (p.action === "bat") {
-    assert.ok(["L", "R"].includes(p.stance) && (p.stance === p.bats || p.bats === "S"), p.en);
-  } else {
-    assert.ok(["pitch", "field"].includes(p.action) && !p.stance, p.en);
-  }
+  assert.equal(p.action, "portrait", p.en);
+  assert.equal(p.stance, "", p.en);
 }
 for (const [name, throws, bats] of [["Shohei Ohtani", "R", "L"], ["Tarik Skubal", "L", "R"], ["Ozzie Albies", "R", "S"]]) {
   const p = portraits.find(p => p.en === name);

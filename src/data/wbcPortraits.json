@@ -4,7 +4,7 @@
     "team": "대한민국",
     "en": "Hyeseong Kim",
     "stance": "",
-    "action": "field",
+    "action": "portrait",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "ko": "김혜성",
     "pos": "2B/CF/SS",
@@ -21,8 +21,8 @@
     "pid": 660271,
     "team": "일본",
     "en": "Shohei Ohtani",
-    "stance": "L",
-    "action": "bat",
+    "stance": "",
+    "action": "portrait",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "ko": "오타니 쇼헤이",
     "pos": "DH",
@@ -37,8 +37,8 @@
   },
   {
     "pid": 678882,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "team": "네덜란드",
     "en": "Ceddanne Rafaela",
@@ -55,7 +55,7 @@
   },
   {
     "pid": 645277,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "네덜란드",
@@ -73,8 +73,8 @@
   },
   {
     "pid": 593428,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "team": "네덜란드",
     "en": "Xander Bogaerts",
@@ -91,8 +91,8 @@
   },
   {
     "pid": 668901,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "니카라과",
     "en": "Mark Vientos",
@@ -109,8 +109,8 @@
   },
   {
     "pid": 663330,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "대한민국",
     "en": "Jahmai Jones",
@@ -127,7 +127,7 @@
   },
   {
     "pid": 808982,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "대한민국",
@@ -145,7 +145,7 @@
   },
   {
     "pid": 682663,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -163,7 +163,7 @@
   },
   {
     "pid": 682842,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "도미니카공화국",
@@ -181,7 +181,7 @@
   },
   {
     "pid": 669224,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "도미니카공화국",
@@ -199,7 +199,7 @@
   },
   {
     "pid": 678394,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "도미니카공화국",
@@ -217,7 +217,7 @@
   },
   {
     "pid": 666808,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "도미니카공화국",
@@ -235,7 +235,7 @@
   },
   {
     "pid": 650911,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "도미니카공화국",
@@ -253,7 +253,7 @@
   },
   {
     "pid": 608032,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -271,7 +271,7 @@
   },
   {
     "pid": 642701,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "도미니카공화국",
@@ -289,7 +289,7 @@
   },
   {
     "pid": 665660,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -307,7 +307,7 @@
   },
   {
     "pid": 670955,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -325,8 +325,8 @@
   },
   {
     "pid": 665487,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
     "en": "Fernando Tatis Jr.",
@@ -343,7 +343,7 @@
   },
   {
     "pid": 672695,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -361,7 +361,7 @@
   },
   {
     "pid": 623211,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -379,8 +379,8 @@
   },
   {
     "pid": 677594,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
     "en": "Julio Rodríguez",
@@ -397,7 +397,7 @@
   },
   {
     "pid": 675848,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -415,7 +415,7 @@
   },
   {
     "pid": 665742,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -433,25 +433,26 @@
   },
   {
     "pid": 691406,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
     "en": "Junior Caminero",
     "ko": "J. 카미네로",
     "pos": "3B",
-    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/4905921.png",
+    "face": "https://www.gettyimages.com/detail/news-photo/junior-caminero-of-the-tampa-bay-rays-poses-for-a-portrait-news-photo/2200274684",
     "source": "",
     "credit": "",
     "license": "",
     "roster": "https://statsapi.mlb.com/api/v1/teams/805/roster?season=2026&rosterType=fullSeason",
     "file": "wbc/dominican-republic-691406.webp",
     "throws": "R",
-    "bats": "R"
+    "bats": "R",
+    "faceCredit": "Kevin C. Cox / Getty Images"
   },
   {
     "pid": 665161,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -469,8 +470,8 @@
   },
   {
     "pid": 606466,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
     "en": "Ketel Marte",
@@ -487,7 +488,7 @@
   },
   {
     "pid": 592518,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
@@ -505,8 +506,8 @@
   },
   {
     "pid": 665833,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "도미니카공화국",
     "en": "Oneil Cruz",
@@ -523,7 +524,7 @@
   },
   {
     "pid": 645261,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "도미니카공화국",
@@ -541,8 +542,8 @@
   },
   {
     "pid": 665489,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "도미니카공화국",
     "en": "Vladimir Guerrero Jr.",
@@ -559,7 +560,7 @@
   },
   {
     "pid": 593974,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
     "team": "도미니카공화국",
@@ -577,7 +578,7 @@
   },
   {
     "pid": 662253,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
@@ -595,26 +596,27 @@
   },
   {
     "pid": 672386,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
     "en": "Alejandro Kirk",
     "ko": "A. 커크",
     "pos": "C/DH",
-    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/42081.png",
+    "face": "https://www.gettyimages.com/detail/news-photo/alejandro-kirk-of-the-toronto-blue-jays-poses-for-a-picture-news-photo/2201211783",
     "source": "",
     "credit": "",
     "license": "",
     "roster": "https://statsapi.mlb.com/api/v1/teams/867/roster?season=2026&rosterType=fullSeason",
     "file": "wbc/mexico-672386.webp",
     "throws": "R",
-    "bats": "R"
+    "bats": "R",
+    "faceCredit": "Julio Aguilar / Getty Images"
   },
   {
     "pid": 680776,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "멕시코",
     "en": "Jarren Duran",
@@ -631,8 +633,8 @@
   },
   {
     "pid": 666018,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
     "en": "Jonathan Aranda",
@@ -649,7 +651,7 @@
   },
   {
     "pid": 665871,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
@@ -667,8 +669,8 @@
   },
   {
     "pid": 687401,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
     "en": "Joey Ortiz",
@@ -685,8 +687,8 @@
   },
   {
     "pid": 693304,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
     "en": "Nick Gonzales",
@@ -703,7 +705,7 @@
   },
   {
     "pid": 676395,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
@@ -721,7 +723,7 @@
   },
   {
     "pid": 668227,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
@@ -739,7 +741,7 @@
   },
   {
     "pid": 680767,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "멕시코",
@@ -757,8 +759,8 @@
   },
   {
     "pid": 592450,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "team": "미국",
     "en": "Aaron Judge",
@@ -775,8 +777,8 @@
   },
   {
     "pid": 621439,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Byron Buxton",
@@ -793,7 +795,7 @@
   },
   {
     "pid": 677951,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -811,8 +813,8 @@
   },
   {
     "pid": 668930,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Brice Turang",
@@ -829,8 +831,8 @@
   },
   {
     "pid": 547180,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Bryce Harper",
@@ -847,25 +849,26 @@
   },
   {
     "pid": 663728,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Cal Raleigh",
     "ko": "C. 랄리",
     "pos": "C",
-    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/41292.png",
+    "face": "https://www.gettyimages.com/detail/news-photo/cal-raleigh-of-the-seattle-mariners-poses-for-a-portrait-news-photo/2200873858",
     "source": "",
     "credit": "",
     "license": "",
     "roster": "https://statsapi.mlb.com/api/v1/teams/940/roster?season=2026&rosterType=fullSeason",
     "file": "wbc/usa-663728.webp",
     "throws": "R",
-    "bats": "S"
+    "bats": "S",
+    "faceCredit": "Steph Chambers / Getty Images"
   },
   {
     "pid": 477132,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -883,7 +886,7 @@
   },
   {
     "pid": 605280,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -901,7 +904,7 @@
   },
   {
     "pid": 670280,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -919,25 +922,26 @@
   },
   {
     "pid": 676391,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "미국",
     "en": "Ernie Clement",
     "ko": "E. 클레멘트",
     "pos": "2B/3B/SS",
-    "face": "https://a.espncdn.com/i/headshots/mlb/players/full/41287.png",
+    "face": "https://www.gettyimages.com/detail/news-photo/ernie-clement-of-the-toronto-blue-jays-poses-for-a-portrait-news-photo/2262878625",
     "source": "https://commons.wikimedia.org/wiki/File:Ernie_Clement_(51268885305).jpg",
     "credit": "Erik Drost",
     "license": "CC BY 2.0",
     "roster": "https://statsapi.mlb.com/api/v1/teams/940/roster?season=2026&rosterType=fullSeason",
     "file": "wbc/usa-676391.webp",
     "throws": "R",
-    "bats": "R"
+    "bats": "R",
+    "faceCredit": "Kevin C. Cox / Getty Images"
   },
   {
     "pid": 642100,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "미국",
@@ -955,7 +959,7 @@
   },
   {
     "pid": 643377,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -973,7 +977,7 @@
   },
   {
     "pid": 664076,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -991,8 +995,8 @@
   },
   {
     "pid": 683002,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Gunnar Henderson",
@@ -1009,7 +1013,7 @@
   },
   {
     "pid": 676477,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -1027,7 +1031,7 @@
   },
   {
     "pid": 656546,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "미국",
@@ -1045,8 +1049,8 @@
   },
   {
     "pid": 656941,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "미국",
     "en": "Kyle Schwarber",
@@ -1063,7 +1067,7 @@
   },
   {
     "pid": 657277,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "미국",
@@ -1081,7 +1085,7 @@
   },
   {
     "pid": 695243,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "미국",
@@ -1099,7 +1103,7 @@
   },
   {
     "pid": 571510,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -1117,7 +1121,7 @@
   },
   {
     "pid": 608379,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "team": "미국",
@@ -1135,7 +1139,7 @@
   },
   {
     "pid": 694973,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -1153,8 +1157,8 @@
   },
   {
     "pid": 691718,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Pete Crow-Armstrong",
@@ -1171,8 +1175,8 @@
   },
   {
     "pid": 701350,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "미국",
     "en": "Roman Anthony",
@@ -1189,7 +1193,7 @@
   },
   {
     "pid": 669373,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -1207,7 +1211,7 @@
   },
   {
     "pid": 676684,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -1225,7 +1229,7 @@
   },
   {
     "pid": 669257,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "미국",
@@ -1243,7 +1247,7 @@
   },
   {
     "pid": 694037,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
@@ -1261,7 +1265,7 @@
   },
   {
     "pid": 660825,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "team": "베네수엘라",
@@ -1279,7 +1283,7 @@
   },
   {
     "pid": 553993,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "team": "베네수엘라",
@@ -1297,8 +1301,8 @@
   },
   {
     "pid": 678662,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
     "en": "Ezequiel Tovar",
@@ -1315,7 +1319,7 @@
   },
   {
     "pid": 650402,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
@@ -1333,7 +1337,7 @@
   },
   {
     "pid": 676130,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
@@ -1351,7 +1355,7 @@
   },
   {
     "pid": 621237,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
@@ -1369,8 +1373,8 @@
   },
   {
     "pid": 694192,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
     "en": "Jackson Chourio",
@@ -1387,7 +1391,7 @@
   },
   {
     "pid": 679883,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
@@ -1405,8 +1409,8 @@
   },
   {
     "pid": 672580,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "베네수엘라",
     "en": "Maikel Garcia",
@@ -1423,7 +1427,7 @@
   },
   {
     "pid": 660670,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "베네수엘라",
@@ -1441,7 +1445,7 @@
   },
   {
     "pid": 521692,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "베네수엘라",
@@ -1459,8 +1463,8 @@
   },
   {
     "pid": 677800,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "베네수엘라",
     "en": "Wilyer Abreu",
@@ -1477,7 +1481,7 @@
   },
   {
     "pid": 661388,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
     "team": "베네수엘라",
@@ -1495,7 +1499,7 @@
   },
   {
     "pid": 665862,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "영국",
@@ -1513,7 +1517,7 @@
   },
   {
     "pid": 656848,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "영국",
@@ -1531,7 +1535,7 @@
   },
   {
     "pid": 663941,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "영국",
@@ -1549,7 +1553,7 @@
   },
   {
     "pid": 665152,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "이스라엘",
@@ -1567,7 +1571,7 @@
   },
   {
     "pid": 676661,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이스라엘",
@@ -1585,8 +1589,8 @@
   },
   {
     "pid": 687462,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "team": "이스라엘",
     "en": "Spencer Horwitz",
@@ -1603,7 +1607,7 @@
   },
   {
     "pid": 605400,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
@@ -1621,7 +1625,7 @@
   },
   {
     "pid": 689690,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
@@ -1639,8 +1643,8 @@
   },
   {
     "pid": 686527,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
     "en": "Dominic Canzone",
@@ -1657,7 +1661,7 @@
   },
   {
     "pid": 700669,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
@@ -1675,7 +1679,7 @@
   },
   {
     "pid": 669711,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
@@ -1693,8 +1697,8 @@
   },
   {
     "pid": 805300,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
     "en": "Jakob Marsee",
@@ -1711,7 +1715,7 @@
   },
   {
     "pid": 693312,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
@@ -1729,7 +1733,7 @@
   },
   {
     "pid": 691019,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "team": "이탈리아",
@@ -1747,7 +1751,7 @@
   },
   {
     "pid": 670036,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
@@ -1765,8 +1769,8 @@
   },
   {
     "pid": 686469,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "이탈리아",
     "en": "Vinnie Pasquantino",
@@ -1783,8 +1787,8 @@
   },
   {
     "pid": 807799,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "일본",
     "en": "Masataka Yoshida",
@@ -1801,8 +1805,8 @@
   },
   {
     "pid": 673548,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "일본",
     "en": "Seiya Suzuki",
@@ -1819,7 +1823,7 @@
   },
   {
     "pid": 579328,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "일본",
@@ -1837,7 +1841,7 @@
   },
   {
     "pid": 808967,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "일본",
@@ -1855,7 +1859,7 @@
   },
   {
     "pid": 666310,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "캐나다",
@@ -1873,7 +1877,7 @@
   },
   {
     "pid": 647304,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "캐나다",
@@ -1891,7 +1895,7 @@
   },
   {
     "pid": 592791,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "캐나다",
@@ -1909,8 +1913,8 @@
   },
   {
     "pid": 672640,
-    "action": "bat",
-    "stance": "R",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
     "team": "캐나다",
     "en": "Otto Lopez",
@@ -1927,7 +1931,7 @@
   },
   {
     "pid": 642239,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "team": "캐나다",
@@ -1945,8 +1949,8 @@
   },
   {
     "pid": 660162,
-    "action": "bat",
-    "stance": "L",
+    "action": "portrait",
+    "stance": "",
     "licenseUrl": "",
     "team": "쿠바",
     "en": "Yoán Moncada",
@@ -1963,7 +1967,7 @@
   },
   {
     "pid": 624641,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "파나마",
@@ -1981,7 +1985,7 @@
   },
   {
     "pid": 671056,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "파나마",
@@ -1999,7 +2003,7 @@
   },
   {
     "pid": 671106,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "파나마",
@@ -2017,7 +2021,7 @@
   },
   {
     "pid": 518585,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "team": "푸에르토리코",
@@ -2035,7 +2039,7 @@
   },
   {
     "pid": 671218,
-    "action": "field",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "푸에르토리코",
@@ -2053,7 +2057,7 @@
   },
   {
     "pid": 670329,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "푸에르토리코",
@@ -2071,7 +2075,7 @@
   },
   {
     "pid": 607625,
-    "action": "pitch",
+    "action": "portrait",
     "stance": "",
     "licenseUrl": "",
     "team": "푸에르토리코",

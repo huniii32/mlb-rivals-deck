@@ -14,7 +14,7 @@
     "pid": 660271,
     "en": "Shohei Ohtani",
     "pos": "DH/SP",
-    "action": "pitch",
+    "action": "portrait",
     "throws": "R",
     "bats": "L",
     "stance": ""
@@ -38,9 +38,9 @@
     "pid": 592450,
     "en": "Aaron Judge",
     "pos": "RF",
-    "action": "bat",
+    "action": "portrait",
     "throws": "R",
     "bats": "R",
-    "stance": "R"
+    "stance": ""
   }
 ]
