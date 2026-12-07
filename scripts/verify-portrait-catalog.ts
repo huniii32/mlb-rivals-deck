@@ -58,6 +58,9 @@ for (const entry of entries) {
     wbc ? "" : entry.team, entry.names[0], entry.names[1], wbc ? entry.team : "");
   assert.equal(row?.file, entry.file, entry.team + "/" + entry.names[1]);
 }
+for (const card of ["시그니처", "명예의 전당", "WBC 시그니처"]) {
+  for (const blank of ["", "   ", "."]) assert.deepEqual(searchPortraits(card, blank), []);
+}
 assert.ok(searchPortraits("명예의 전당", "로빈슨").some(p => p.en === "Jackie Robinson" && p.team === "LAD"));
 assert.ok(searchPortraits("WBC 시그니처 블랙", "저지").every(p => p.team === "미국"));
 assert.equal(playerPortrait("R. 가르시아", "", "WBC 시그니처 블랙"), undefined);

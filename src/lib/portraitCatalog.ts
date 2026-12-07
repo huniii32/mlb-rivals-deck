@@ -106,13 +106,23 @@ export function ambiguousPortraitChoices(card: string, name: string, enName: str
 
 export function searchPortraits(card: string, query: string, preferredClub = "") {
   const key = portraitKey(query.trim());
+  if (!key) return [];
   const club = portraitClub(preferredClub);
   if (card === "명예의 전당" || card.toUpperCase() === "HOF") {
-    return hof.players.filter(p => !key || [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(hofNameKey(query))))
+    const hofKey = hofNameKey(query);
+    return hof.players.filter(p => [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(hofKey)))
       .flatMap(p => p.teams.map(team => hofChoice(p, team)));
   }
   const wbc = card.toUpperCase().startsWith("WBC");
-  return index.filter(p => p.grades.some(g => g.startsWith("WBC")) === wbc &&
-    (!key || [...namesById.get(p.pid)!].some(n => n.includes(key))))
+  const matchingIds = new Set<number>();
+  for (const [pid, aliases] of namesById) {
+    for (const alias of aliases) {
+      if (alias.includes(key)) {
+        matchingIds.add(pid);
+        break;
+      }
+    }
+  }
+  return index.filter(p => matchingIds.has(p.pid) && p.grades.some(g => g.startsWith("WBC")) === wbc)
     .map(clubChoice).sort((a,b) => Number(b.team === club) - Number(a.team === club));
 }
