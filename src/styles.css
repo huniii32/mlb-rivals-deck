@@ -203,11 +203,11 @@ h4 { margin: 12px 0 6px; font-size: 13.5px; }
 .gc-top { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; padding: 2px 4px 0; z-index: 1; position: relative; }
 .gc-ovr { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
   color: #ffd166; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-.gc-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.gc-tags { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .gc-team { font-size: 10px; font-weight: 800; letter-spacing: 0.05em; color: #ffd166;
   border: 1px solid rgba(255, 209, 102, 0.7); border-radius: 4px; padding: 0 4px;
   background: rgba(0, 0, 0, 0.45); }
-.gc-diff { position: absolute; top: 3px; left: 6px; z-index: 2; font-size: 10.5px; font-weight: 800;
+.gc-diff { position: absolute; bottom: 48px; right: 3px; z-index: 2; font-size: 10.5px; font-weight: 800;
   padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.55);
   font-variant-numeric: tabular-nums; }
 /* 일러스트: 카드 상단부터 이름 띠 바로 위까지 채움 (bottom = 이름 띠 25 + gap 2 + 등급 18 + padding 3 = 48px) */

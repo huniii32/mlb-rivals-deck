@@ -1,3 +1,4 @@
+import { CardMetrics } from "./CardMetrics";
 import {GradePortrait} from "./portraits/GradePortrait";
 import { applyHofMask } from "./portraits/hofMask";
 import "./portraits/card-effects.css";
@@ -59,12 +60,12 @@ export function PlayerArt({ kind, pos, team, card = "" }: { kind: Kind; pos?: st
 }
 
 type PortraitProps = Parameters<typeof PlayerArt>[0] & {
-  name: string; enName?: string; wbcCountry?: string; photoUrl?: string; className?: string;
+  name: string; enName?: string; preferredTeam?: string; wbcCountry?: string; photoUrl?: string; className?: string;
 };
 
 export function PlayerPortrait(props: PortraitProps) {
   const custom = props.photoUrl?.trim() || "";
-  const catalog = playerPortrait(props.name, props.enName, props.card, props.team, props.wbcCountry);
+  const catalog = playerPortrait(props.name, props.enName, props.card, props.team, props.wbcCountry, props.preferredTeam);
   return <PortraitImage key={JSON.stringify([custom, catalog?.url])} {...props} custom={custom} catalog={catalog} />;
 }
 
@@ -94,9 +95,9 @@ function frameVars(t: GradeTheme): CSSProperties {
 }
 
 export function GameCard({
-  pos, name, enName, team, wbcCountry, card, score, filled, kind, artUrl, onClick, diff,
+  pos, name, enName, team, wbcCountry, preferredTeam, card, score, enhancement, filled, kind, artUrl, onClick, diff,
 }: {
-  pos: string; name: string; enName?: string; team: string; wbcCountry?: string; card: string; score: number; filled: boolean;
+  pos: string; name: string; enName?: string; preferredTeam?: string; team: string; wbcCountry?: string; card: string; score: number; enhancement: number | ""; filled: boolean;
   kind: Kind; artUrl?: string; onClick: () => void; diff?: number;
 }) {
   if (!filled) {
@@ -116,10 +117,9 @@ export function GameCard({
       title={`${name} — 클릭하면 입력 팝업`}
     >
       <span className="gc-top">
-        <span className="gc-ovr">{score.toFixed(0)}</span>
         <span className="gc-tags">
-          {team && <b className="gc-team">{team.slice(0, 3)}</b>}
           <span className="dc-pos">{pos}</span>
+          {team && <b className="gc-team">{team.slice(0, 3)}</b>}
         </span>
       </span>
       {diff !== undefined && diff !== 0 && (
@@ -128,7 +128,8 @@ export function GameCard({
         </b>
       )}
       <span className="gc-artbox">
-        <PlayerPortrait className="gc-img" name={name} enName={enName} photoUrl={artUrl} wbcCountry={wbcCountry} kind={kind} pos={pos} team={team} card={card} />
+        <CardMetrics score={score} enhancement={enhancement} />
+        <PlayerPortrait preferredTeam={preferredTeam} className="gc-img" name={name} enName={enName} photoUrl={artUrl} wbcCountry={wbcCountry} kind={kind} pos={pos} team={team} card={card} />
       </span>
       <span className="gc-name">{name}</span>
       <span className="dc-grade">{shortCardName(card)}</span>

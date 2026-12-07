@@ -31,13 +31,13 @@ const DEF_ROW: Record<string, number> = Object.fromEntries(LINEUP.map((l) => [l.
 const artOf = (p: PlayerInput) => p.photoUrl.trim() || undefined;
 
 export function LineupView({
-  players, results, onSelect, diff, bullpenControls,
+  players, results, onSelect, diff, bullpenControls, preferredTeam,
 }: {
   players: PlayerInput[]; // 타자 9 + 선발 5 + 불펜 최대 7
   results: PlayerResult[];
   onSelect: (excelRow: number) => void;
   diff?: Record<number, number>;
-  bullpenControls?: ReactNode;
+  bullpenControls?: ReactNode; preferredTeam?: string;
 }) {
   const batters = players.slice(0, 9);
   const pitchers = players.slice(9);
@@ -120,13 +120,13 @@ export function LineupView({
           const hit = byPos.get(pos);
           return (
             <div key={pos} className="dslot" style={{ left: `${x}%`, top: `${y}%` }}>
-              <GameCard
+              <GameCard preferredTeam={preferredTeam}
                 pos={pos}
                 kind="batter"
                 name={hit?.p.name ?? ""} enName={hit?.p.enName} wbcCountry={hit?.p.wbcCountry}
                 team={hit?.p.team ?? ""}
                 card={hit?.p.card ?? ""}
-                score={hit?.r.total ?? 0}
+                enhancement={hit?.p.enhLv ?? ""} score={hit?.r.total ?? 0}
                 filled={!!hit?.p.name.trim()}
                 artUrl={hit ? artOf(hit.p) : undefined}
                 diff={hit ? diff?.[hit.p.excelRow] : undefined}
@@ -139,7 +139,7 @@ export function LineupView({
       <h4>선발</h4>
       <div className="prow">
         {pitchers.slice(0, 5).map((p, i) => (
-          <GameCard key={p.excelRow} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} score={results[9 + i].total}
+          <GameCard preferredTeam={preferredTeam} key={p.excelRow} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} enhancement={p.enhLv} score={results[9 + i].total}
             filled={!!p.name.trim()} artUrl={artOf(p)} diff={diff?.[p.excelRow]} onClick={() => onSelect(p.excelRow)} />
         ))}
       </div>
@@ -152,7 +152,7 @@ export function LineupView({
             <div className="prow">
               {group.map(({ p, r }) => (
                 <div key={p.excelRow} className="bullpen-slot">
-                  <GameCard pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} score={r.total}
+                  <GameCard preferredTeam={preferredTeam} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} enhancement={p.enhLv} score={r.total}
                     filled={!!p.name.trim()} artUrl={artOf(p)} diff={diff?.[p.excelRow]} onClick={() => onSelect(p.excelRow)} />
                   {r.tactics[0] > 0 && <span className="pill">전술 +{r.tactics[0]}</span>}
                 </div>

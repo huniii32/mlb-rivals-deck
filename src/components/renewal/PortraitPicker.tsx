@@ -5,10 +5,10 @@ import {searchPortraits} from "../../lib/portraitCatalog";
 import {playerPortrait} from "../../lib/playerPortraits";
 import {WBC_COUNTRIES, isWbcCard} from "../../lib/wbcSkills";
 
-export function PortraitPicker({player, update}: {player: PlayerInput; update: (patch: Partial<PlayerInput>) => void}) {
+export function PortraitPicker({player, update, preferredTeam}: {player: PlayerInput; preferredTeam?: string; update: (patch: Partial<PlayerInput>) => void}) {
   const [query, setQuery] = useState<string | null>(null);
   const {name, enName, card, team, photoUrl, wbcCountry} = player;
-  const current = playerPortrait(name, enName, card, team, wbcCountry);
+  const current = playerPortrait(name, enName, card, team, wbcCountry, preferredTeam);
   const status = photoUrl.trim() ? "직접 등록한 이미지 우선" : current?.sampleTeam
     ? `구단 미입력 · ${current.sampleTeam} 미페 표시 중` : current ? "선수 미페 연결됨" : "선수 미페 미연결";
   const options = query === null ? [] : searchPortraits(card, query);

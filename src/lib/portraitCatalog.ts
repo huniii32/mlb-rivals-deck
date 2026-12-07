@@ -58,11 +58,11 @@ export function displayPortraitEntry(grade: string, team: string, name: string, 
   const wbc = grade.startsWith("WBC");
   const scope = scopeOf(wbc, team, country);
   const rows = candidates(wbc, name, enName, scope);
-  // Without an affiliation a shared surname cannot establish the player's identity.
-  if (!scope && rows.some(p => p.pid !== rows[0].pid)) return undefined;
+  // A uniform or card grade cannot distinguish two people with the same name on a team.
+  if (rows.some(p => p.pid !== rows[0].pid)) return undefined;
   const eligible = rows.filter(p => p.grades.includes(grade));
   const pool = eligible.length ? eligible : rows;
-  if (!pool.length || pool.some(p => p.pid !== pool[0].pid)) return undefined;
+  if (!pool.length) return undefined;
   if (wbc && pool.length > 1) return undefined;
   return pool.reduce((a, b) => a.team < b.team ? a : b);
 }

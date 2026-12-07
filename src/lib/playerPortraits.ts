@@ -16,7 +16,17 @@ const portraits = [
 const byName = new Map(portraits.flatMap(p =>
   p.aliases.map(alias => [portraitKey(alias), p] as const)));
 
-export function playerPortrait(name: string, enName = "", card = "", team = "", wbcCountry = "") {
+// A deck preference is only a display hint for older players with an empty club.
+export function playerPortrait(name: string, enName = "", card = "", team = "", wbcCountry = "", preferredTeam = "") {
+  if (!team.trim() && preferredTeam.trim() && !card.toUpperCase().startsWith("WBC")) {
+    const club = portraitClub(preferredTeam);
+    const preferred = lookupPortrait(name, enName, card, club, wbcCountry);
+    if (preferred) return {...preferred, sampleTeam: club};
+  }
+  return lookupPortrait(name, enName, card, team, wbcCountry);
+}
+
+function lookupPortrait(name: string, enName: string, card: string, team: string, wbcCountry: string) {
   const hof = hofPlayer(card, name, enName, team);
   if (hof) {
     const file = hofPortraitFile(hof, portraitClub(team) || hof.teams[0]);

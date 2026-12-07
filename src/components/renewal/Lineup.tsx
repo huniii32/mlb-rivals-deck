@@ -163,7 +163,7 @@ export function RenewalLineup({
             </small>
           </div>
           {view === "art" ? (
-            <Stadium
+            <Stadium preferredTeam={deck.preferredTeam}
               players={shown}
               group={group}
               onSelect={(p) => onSelect(p.excelRow)}

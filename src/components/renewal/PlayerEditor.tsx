@@ -38,7 +38,7 @@ type StatField =
   | "leaderBonus"
   | "finalOv";
 export function RenewalPlayerEditor({
-  player: p,
+  player: p, preferredTeam,
   players,
   result: r,
   results,
@@ -48,7 +48,7 @@ export function RenewalPlayerEditor({
   tables,
 }: {
   tables: SkillTables;
-  player: PlayerInput;
+  player: PlayerInput; preferredTeam?: string;
   players: PlayerInput[];
   result: PlayerResult;
   results: PlayerResult[];
@@ -120,7 +120,7 @@ export function RenewalPlayerEditor({
     >
       <div className="player-edit-summary">
         <div className="editor-art" style={{ borderColor: gradeColor(p.card) }}>
-          <PlayerPortrait name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
+          <PlayerPortrait preferredTeam={preferredTeam} name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
         </div>
         <div>
           <small>
@@ -163,7 +163,7 @@ export function RenewalPlayerEditor({
         </div>
         <details className="auto-breakdown" open={infoOpen} onToggle={e => setInfoOpen(e.currentTarget.open)}>
           <summary>선수 기본 정보</summary>
-          <PortraitPicker player={p} update={update} />
+          <PortraitPicker preferredTeam={preferredTeam} player={p} update={update} />
           <div className="player-info-grid">
             <label>
               선수 이름

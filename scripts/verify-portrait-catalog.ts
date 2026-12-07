@@ -60,3 +60,13 @@ for (const entry of entries) {
 assert.ok(searchPortraits("명예의 전당", "로빈슨").some(p => p.en === "Jackie Robinson" && p.team === "LAD"));
 assert.ok(searchPortraits("WBC 시그니처 블랙", "저지").every(p => p.team === "미국"));
 assert.equal(playerPortrait("R. 가르시아", "", "WBC 시그니처 블랙"), undefined);
+
+assert.ok(playerPortrait("스미스", "", "모먼트", "LAD")?.url.includes("lad-669257.webp"));
+assert.equal(playerPortrait("스미스", "", "모먼트"), undefined);
+assert.equal(playerPortrait("로빈슨", "", "HOF"), undefined);
+assert.ok(playerPortrait("로빈슨", "", "HOF", "다저스")?.url.endsWith("jackie-robinson-lad.webp"));
+assert.ok(playerPortrait("로빈슨", "", "HOF", "BAL")?.url.endsWith("brooks-robinson-bal.webp"));
+assert.ok(playerPortrait("로빈슨", "", "HOF", "", "", "LAD")?.url.endsWith("jackie-robinson-lad.webp"));
+assert.ok(playerPortrait("로빈슨", "", "HOF", "BAL", "", "LAD")?.url.endsWith("brooks-robinson-bal.webp"));
+assert.ok(playerPortrait("스미스", "", "모먼트", "", "", "LAD")?.url.includes("lad-669257.webp"));
+assert.equal(playerPortrait("로빈슨", "", "HOF", "", "", "CLE"), undefined);
