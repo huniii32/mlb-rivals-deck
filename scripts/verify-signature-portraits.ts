@@ -3,6 +3,7 @@ import {existsSync, readdirSync, readFileSync} from "node:fs";
 import type {Portrait} from "../src/admin/PortraitCollection";
 import samples from "../src/data/portraitSamples.json";
 import roster from "../src/data/portraitRoster.json";
+import {portraitEntry} from "../src/lib/portraitCatalog";
 import {findTeam} from "../src/lib/mlbTeams";
 
 const dir = "src/data/signaturePortraits";
@@ -20,8 +21,9 @@ for (const name of readdirSync(dir).filter(file => file.endsWith(".json"))) {
     assert.ok(findTeam(p.team) && eligible.has(p.team + "/" + p.ko), key);
     assert.ok(existsSync("public/media/" + p.file), p.file);
     assert.ok(["L", "R"].includes(p.throws) && ["R", "L", "S"].includes(p.bats), key);
-    if (p.action === "bat") assert.ok(["R", "L"].includes(p.stance) && (p.bats === "S" || p.bats === p.stance), key);
-    else assert.ok(["catch", "pitch", "field", "portrait"].includes(p.action) && !p.stance, key);
+    assert.equal(p.action, "portrait", key);
+    assert.equal(p.stance, "", key);
+    assert.equal(portraitEntry("Signature", p.team, p.ko, p.en)?.file, p.file, key);
   }
 }
 console.log("시그니처 원화 구단·선수 중복, 명단, 투타, 이미지 파일 확인 완료");

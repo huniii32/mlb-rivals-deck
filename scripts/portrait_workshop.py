@@ -74,16 +74,25 @@ def prepare(args):
     meta = dict(**hands, cardId=card['id'], team=args.team, subject=args.subject, pose=args.pose,
                 source=args.source, credit=args.credit, license=args.license,
                 referenceHash=hashlib.sha256(args.reference.read_bytes()).hexdigest())
-    prompt = (f"Create an original detailed sports manga full-body baseball card of {args.subject}, "
-              f"{args.team}, for {card['en']} ({card['grade']}). Use the supplied photograph for "
-              f"identity, era, anatomy and uniform. Pose: {args.pose}. {hand_instructions(hands)} "
-              "Compose a new full-length action pose with cap, bat, feet and all "
-              "equipment inside a square with 8% margin. Elegant dark ink, warm cel shading, "
-              "premium abstract collectible card FX behind the isolated player, an ink-dark navy field with "
-              + ("fine gold prismatic foil shards and narrow diagonal amber energy ribbons" if card['grade'] in ('Signature', 'HOF')
-                 else "cool icy cyan light trails, tiny silver sparks and thin crystalline facets")
-              + ". No scenery whatsoever: no stadium, crowd, ground, dirt, architecture or field. No captions, panels, "
-              "card frame, scores, signatures or watermark.")
+    if card['grade'] == 'HOF' or card['grade'].startswith('WBC'):
+        prompt = (f"Create an original detailed sports manga full-body baseball card of {args.subject}, "
+                  f"{args.team}, for {card['en']} ({card['grade']}). Use the supplied photograph for "
+                  f"identity, era, anatomy and uniform. Pose: {args.pose}. {hand_instructions(hands)} "
+                  "Compose a new full-length action pose with cap, bat, feet and all "
+                  "equipment inside a square with 8% margin. Elegant dark ink, warm cel shading, "
+                  "premium abstract collectible card FX behind the isolated player, an ink-dark navy field with "
+                  + ("fine gold prismatic foil shards and narrow diagonal amber energy ribbons" if card['grade'] in ('Signature', 'HOF')
+                     else "cool icy cyan light trails, tiny silver sparks and thin crystalline facets")
+                  + ". No scenery whatsoever: no stadium, crowd, ground, dirt, architecture or field. No captions, panels, "
+                  "card frame, scores, signatures or watermark.")
+    else:
+        meta['framing'] = 'upper-body'
+        prompt = (f"Illustrate {args.subject} in the {args.team} uniform for {card['en']}. "
+                  "Use the photograph for identity, era, uniform and individual build. "
+                  "Draw the entire cap, both shoulders, face, and torso down to the waist "
+                  "as a single naturally proportioned athlete in a square frame. Use a focused "
+                  "expression, subtle sports illustration shading and a transparent background. "
+                  "Keep the thighs, legs, card frame, lettering outside the uniform and effects out of view.")
     job_id = hashlib.sha256((json.dumps(meta, sort_keys=True)+prompt).encode()).hexdigest()[:12]
     job = args.directory/(card['id']+'-'+args.team+'-'+job_id)
     job.mkdir(parents=True, exist_ok=True)
@@ -109,7 +118,8 @@ def render(job):
     response = subprocess.run(['curl', '--fail-with-body', '--silent', '--show-error', '--max-time','300',
         'https://api.openai.com/v1/images/edits', '-H','@-', '-F','model=gpt-image-1',
         '-F',f'image=@{ref};filename=reference.{fmt.lower()};type={Image.MIME[fmt]}',
-        '-F',f'prompt=<{job/"prompt.txt"}', '-F','size=1024x1024'],
+        '-F',f'prompt=<{job/"prompt.txt"}', '-F','size=1024x1024',
+        *(['-F','background=transparent'] if meta.get('framing') == 'upper-body' else [])],
         input=('Authorization: Bearer '+key+'\n').encode(), stdout=subprocess.PIPE, check=True)
     image = base64.b64decode(json.loads(response.stdout)['data'][0]['b64_json'], validate=True)
     with tempfile.NamedTemporaryFile(dir=job, delete=False) as f:

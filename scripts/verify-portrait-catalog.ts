@@ -12,12 +12,21 @@ for (const p of entries) {
   assert.ok(!subjects.has(subject), subject);
   subjects.add(subject);
   assert.ok(p.grades.length && p.grades.every(g => g in portraitGrades), subject);
+  if (!p.grades.some(grade => grade.startsWith("WBC"))) {
+    const filename = `${p.team.toLowerCase()}-${p.pid}.webp`;
+    assert.ok([`club/${filename}`, `club/upper/${filename}`].includes(p.file), subject);
+  }
   assert.ok(existsSync("public/media/" + p.file), p.file);
 }
 assert.equal(new Set(Object.values(portraitGrades).map(g => gradeTheme(g).frame[1])).size, Object.keys(portraitGrades).length);
 assert.equal(new Set(entries.map(p => p.file)).size, entries.length, "원화 파일은 선수·소속 단위로 고유해야 합니다.");
+const robinsonClub = portraitEntry("Signature", "LAD", "재키 로빈슨");
+assert.equal(robinsonClub?.file, "club/upper/lad-121314.webp");
+assert.ok(playerPortrait("재키 로빈슨", "Jackie Robinson", "명예의 전당", "LAD")?.url.endsWith("/hof/jackie-robinson-lad.webp"));
 const angels = playerPortrait("오타니", "", "시그니처", "LAA")?.url;
 assert.ok(angels);
+assert.equal(playerPortrait("오타니 쇼헤이", "", "", "LAA")?.url, angels);
+assert.equal(playerPortrait("오타니", "", "", "NYY"), undefined);
 assert.equal(playerPortrait("S. 오타니", "", "시그니처 블랙", "LAA")?.url, angels);
 assert.equal(playerPortrait("오타니", "", "프라임", "LA 에인절스")?.url, angels);
 assert.equal(playerPortrait("오타니", "", "시그니처", "NYY"), undefined);

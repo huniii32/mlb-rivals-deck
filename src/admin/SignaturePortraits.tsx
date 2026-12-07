@@ -10,7 +10,7 @@ const collection: Portrait[] = [...extra, ...Object.entries(batches).flatMap(([p
   return rows.map(row => ({...row, batch}));
 })].sort((a, b) => b.batch - a.batch || a.team.localeCompare(b.team) || a.ko.localeCompare(b.ko));
 for (const sample of samples) {
-  collection.push({...sample, ko: sample.name, file: "portrait-samples/" + sample.file, batch: 0});
+  collection.push({...sample, ko: sample.name, batch: 0});
 }
 
 function teamName(code: string) {

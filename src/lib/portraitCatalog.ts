@@ -34,6 +34,10 @@ export function portraitEntry(grade: string, team: string, name: string, enName 
   }
 }
 
+export function portraitForTeam(team: string, pid: number) {
+  return bySubject.get(team + "/" + pid);
+}
+
 export function portraitEligibility(team: string, pid: number) {
-  return bySubject.get(team + "/" + pid)?.grades ?? [];
+  return portraitForTeam(team, pid)?.grades ?? [];
 }

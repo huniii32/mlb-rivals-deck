@@ -6,7 +6,7 @@
     "role": "투수",
     "reference": "에인절스 투구 사진",
     "face": "https://a.espncdn.com/i/headshots/mlb/players/full/39832.png",
-    "file": "ohtani-laa-v2.webp",
+    "file": "club/upper/laa-660271.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Shohei_Ohtani_Pitching_May_6_2018_(41045678165)_(cropped).jpg",
     "credit": "hj_west from USA",
     "license": "CC BY-SA 2.0",
@@ -14,7 +14,7 @@
     "pid": 660271,
     "en": "Shohei Ohtani",
     "pos": "DH/SP",
-    "action": "pitch",
+    "action": "portrait",
     "throws": "R",
     "bats": "L",
     "stance": ""
@@ -26,7 +26,7 @@
     "role": "타자",
     "reference": "양키스 타격 상반신 사진",
     "face": "https://a.espncdn.com/i/headshots/mlb/players/full/33192.png",
-    "file": "judge-nyy-v2.webp",
+    "file": "club/upper/nyy-592450.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Aaron_Judge_Batting_in_2018.jpg",
     "credit": "DR. Buddie",
     "license": "CC BY-SA 4.0",
@@ -38,9 +38,9 @@
     "pid": 592450,
     "en": "Aaron Judge",
     "pos": "RF",
-    "action": "bat",
+    "action": "portrait",
     "throws": "R",
     "bats": "R",
-    "stance": "R"
+    "stance": ""
   }
 ]

@@ -93,12 +93,12 @@ export default function PortraitCollection({title, teamLabel, portraits, pending
         <h3>{p.ko}</h3><p>{portraitGrades[shownGrade]}</p><p lang="en">{p.en}</p><p>{teamName(p.team)} · {p.pos}</p>
         <p>{p.throws === "L" ? "좌투" : "우투"}{batting[p.bats]}{p.bats === "S" && p.action === "bat" && " · 그림은 " + pose}</p>
         <details><summary>선수 정보와 출처</summary>
-          {p.year && <p>{p.year}년 유니폼</p>}
+          {p.year && <p>{p.year}년 {p.action === "portrait" ? "카드" : "유니폼"}</p>}
           <p><a href={"https://www.mlb.com/player/" + p.pid} target="_blank" rel="noreferrer">MLB 선수 프로필 · 투타 ↗</a></p>
           {p.face && <p><a href={p.face} target="_blank" rel="noreferrer">참고한 프로필 사진 ↗</a></p>}
           {p.source && <p><a href={p.source} target="_blank" rel="noreferrer">{p.credit || "참고 사진"} ↗</a> {p.licenseUrl ?
             <a href={p.licenseUrl} target="_blank" rel="noreferrer">{p.license}</a> : p.license}</p>}
-          {p.fullBodyCheck && <p><a href={p.fullBodyCheck.url} target="_blank" rel="noreferrer">{p.fullBodyCheck.credit} · 전신 자세 확인 사진 ↗</a></p>}
+          {p.fullBodyCheck && <p><a href={p.fullBodyCheck.url} target="_blank" rel="noreferrer">{p.fullBodyCheck.credit} · {p.action === "portrait" ? "참고 사진" : "전신 자세 확인 사진"} ↗</a></p>}
           {p.roster && <p><a href={p.roster} target="_blank" rel="noreferrer">대표팀 명단 ↗</a></p>}
         </details>
       </article>;
