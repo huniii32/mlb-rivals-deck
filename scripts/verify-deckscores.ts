@@ -67,8 +67,9 @@ for (const key of ["10-team-L", "29-team-L", "10-spec-L", "12-spec-L", "22-spec-
   expectBonus(key, 0, { team: "NYY" }, none);
   expectBonus(key, 0, { team: "" }, none, "");
 }
-for (const card of ["FA 시그니처", "WBC 시그니처", "명예의 전당"]) {
+for (const card of ["FA 프라임", "FA 시그니처", "FA 시그니처 블랙", "WBC 시그니처", "명예의 전당"]) {
   expectBonus("10-team-L", 0, { team: "NYY", card }, [3, 3, 3]);
+  expectBonus("10-spec-L", 0, { team: "NYY", card }, [2, 2, 2]);
 }
 for (const ovr of [79, "", undefined] as const) {
   expectBonus("24-spec-L", 0, { cardOvr: ovr }, none);

@@ -522,10 +522,27 @@
   box-shadow:inset 0 -3px var(--blue);color:var(--blue);font-weight:750;
 }
 
-.editor-player-selection { display:flex; flex-wrap:wrap; gap:.75rem; align-items:flex-start; margin-block:.75rem; }
-.editor-player-selection > label, .portrait-picker label { display:grid; gap:.25rem; }
-.portrait-picker { display:grid; gap:.35rem; flex:1 1 16rem; min-width:0; }
-.portrait-picker input { width:100%; }
+.editor-player-selection {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0, 1fr));
+  align-items:start;
+  gap:.75rem;
+  margin-block:.75rem;
+}
+.renewal dialog .editor-player-selection label {
+  display:grid;
+  gap:.35rem;
+  line-height:1.4;
+}
+.renewal dialog .editor-player-selection :is(input, select) {
+  box-sizing:border-box;
+  width:100%;
+  height:2.75rem;
+  margin:0;
+  padding:.5rem .65rem;
+  font-size:1rem;
+}
+.portrait-picker { display:grid; gap:.35rem; min-width:0; }
 .portrait-picker > small { color:var(--muted); }
 .portrait-picker ul { list-style:none; padding:0; margin:0; max-height:13rem; overflow:auto; }
 .renewal .player-caption .pick-needed { color:#ffe09a; font-weight:700; }
