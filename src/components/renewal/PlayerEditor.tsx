@@ -1,6 +1,7 @@
 import {lazy, Suspense, useState} from "react";
 import { LineupMatchup } from "./LineupMatchup";
 import { PlayerPortrait, gradeColor } from "../../components/CardArt";
+import { PortraitPicker } from "./PortraitPicker";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
 import { hofNotice, hofPlayer } from "../../lib/hofClubs";
@@ -61,12 +62,12 @@ export function RenewalPlayerEditor({
   const stats = p.kind === "batter" ? BATTER_STATS : PITCHER_STATS;
   const role = bullpenRole(p);
   const black = isSigBlackCard(p.card);
-  const hof = hofPlayer(p.card, p.name, p.enName);
+  const hof = hofPlayer(p.card, p.name, p.enName, p.team);
   const clubs = hof ? TEAMS.filter(t => hof.teams.includes(t.id)) : TEAMS;
   const teamCode = findTeam(p.team)?.id ?? p.team;
   function updateIdentity(patch: Partial<Pick<PlayerInput, "name" | "enName" | "card">>) {
     const next = {...p, ...patch};
-    const profile = hofPlayer(next.card, next.name, next.enName);
+    const profile = hofPlayer(next.card, next.name, next.enName, next.team);
     update(profile && !profile.teams.includes(teamCode)
       ? {...patch, team: profile.teams.length === 1 ? profile.teams[0] : ""}
       : patch);
@@ -162,13 +163,14 @@ export function RenewalPlayerEditor({
         </div>
         <details className="auto-breakdown" open={infoOpen} onToggle={e => setInfoOpen(e.currentTarget.open)}>
           <summary>선수 기본 정보</summary>
+          <PortraitPicker player={p} update={update} />
           <div className="player-info-grid">
             <label>
               선수 이름
               <input
                 value={p.name}
                 maxLength={40}
-                onChange={(e) => updateIdentity({ name: e.target.value })}
+                onChange={(e) => updateIdentity({ name: e.target.value, enName: "" })}
               />
             </label>
             <label>

@@ -1,37 +1,70 @@
+import hof from "../data/hofClubs.json";
 import index from "../data/portraitIndex.json";
-import {portraitKey} from "./hofClubs";
+import {portraitKey, portraitClub} from "./portraitIdentity";
 import {WBC_COUNTRIES} from "./wbcSkills";
-import {findTeam} from "./mlbTeams";
 
 type Entry = typeof index[number];
 const entries = new Map<string, Entry[]>();
 const bySubject = new Map(index.map(p => [p.team + "/" + p.pid, p]));
-const key = (value: string) => portraitKey(value.replace(/'\d\d$/, "")).normalize("NFD").replace(/\p{M}/gu, "");
+const namesById = new Map<number, Set<string>>();
 
+// The same person's Korean full name may only be listed on one club or national card.
+const legacyNames: Record<number, string[]> = {
+  120191: ["라파엘 팔메이로"], 276545: ["마이클 영"], 115114: ["러스티 그리어"],
+  694973: ["폴 스킨스"], 656641: ["제이크 라츠"], 430606: ["마이크 애덤스"],
+};
 for (const p of index) {
-  const names = new Set(p.names.map(key));
-  for (const name of p.names) {
-    const last = name.match(/^[A-Z.]+\.\s*([가-힣]+)$/)?.[1];
-    if (last) names.add(key(last));
+  const names = namesById.get(p.pid) ?? new Set<string>();
+  for (const name of [...p.names, ...(legacyNames[p.pid] ?? [])]) {
+    names.add(portraitKey(name));
+    const surname = name.match(/^[A-Z.]+\.\s*(.+)$/)?.[1];
+    if (surname) names.add(portraitKey(surname));
   }
-  const teams = p.grades.some(g => g.startsWith("WBC")) ? [p.team, "*"] : [p.team];
-  for (const team of teams) for (const name of names) {
-    const k = team + "/" + name;
-    const matches = entries.get(k);
+  namesById.set(p.pid, names);
+}
+for (const p of index) {
+  const family = p.grades.some(g => g.startsWith("WBC")) ? "wbc" : "club";
+  for (const name of namesById.get(p.pid)!) {
+    const key = family + "/" + name;
+    const matches = entries.get(key);
     if (matches) matches.push(p);
-    else entries.set(k, [p]);
+    else entries.set(key, [p]);
   }
 }
-
-export function portraitEntry(grade: string, team: string, name: string, enName = "", country = "") {
-  const club = findTeam(team)?.id || team;
-  const nationalTeam = (WBC_COUNTRIES[country] || country).replace(/\s/g, "");
-  const scopes = grade.startsWith("WBC") ? (nationalTeam ? [nationalTeam] : [club, "*"]) : [club];
-  for (const scope of scopes) for (const alias of [enName, name]) {
-    if (!alias) continue;
-    const matches = entries.get(scope + "/" + key(alias))?.filter(p => p.grades.includes(grade));
-    if (matches?.length === 1) return matches[0];
+function candidates(wbc: boolean, name: string, enName: string, scope: string) {
+  for (const input of [enName, name]) {
+    if (!input.trim()) continue;
+    const rows = entries.get((wbc ? "wbc/" : "club/") + portraitKey(input));
+    const matches = rows?.filter(p => !scope || p.team === scope);
+    if (matches?.length) return matches;
   }
+  return [];
+}
+function scopeOf(wbc: boolean, team: string, country: string) {
+  return wbc ? (WBC_COUNTRIES[country] || country).replace(/\s/g, "") : portraitClub(team);
+}
+
+// Official grade eligibility is kept for the scout list.
+export function portraitEntry(grade: string, team: string, name: string, enName = "", country = "") {
+  const wbc = grade.startsWith("WBC");
+  const scope = scopeOf(wbc, team, country);
+  if (!wbc && !scope) return undefined;
+  const rows = candidates(wbc, name, enName, scope).filter(p => p.grades.includes(grade));
+  return rows.length === 1 ? rows[0] : undefined;
+}
+
+// Club artwork is per player and uniform. Card grades only change its frame.
+export function displayPortraitEntry(grade: string, team: string, name: string, enName: string, country: string) {
+  const wbc = grade.startsWith("WBC");
+  const scope = scopeOf(wbc, team, country);
+  const rows = candidates(wbc, name, enName, scope);
+  // Without an affiliation a shared surname cannot establish the player's identity.
+  if (!scope && rows.some(p => p.pid !== rows[0].pid)) return undefined;
+  const eligible = rows.filter(p => p.grades.includes(grade));
+  const pool = eligible.length ? eligible : rows;
+  if (!pool.length || pool.some(p => p.pid !== pool[0].pid)) return undefined;
+  if (wbc && pool.length > 1) return undefined;
+  return pool.reduce((a, b) => a.team < b.team ? a : b);
 }
 
 export function portraitForTeam(team: string, pid: number) {
@@ -40,4 +73,17 @@ export function portraitForTeam(team: string, pid: number) {
 
 export function portraitEligibility(team: string, pid: number) {
   return portraitForTeam(team, pid)?.grades ?? [];
+}
+
+export function searchPortraits(card: string, query: string) {
+  const key = portraitKey(query.trim());
+  if (!key) return [];
+  if (card === "명예의 전당" || card.toUpperCase() === "HOF") {
+    return hof.players.filter(p => [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(key)))
+      .flatMap(p => p.teams.map(team => ({name:p.name, en:p.enName, team})));
+  }
+  const wbc = card.toUpperCase().startsWith("WBC");
+  return index.filter(p => p.grades.some(g => g.startsWith("WBC")) === wbc &&
+    [...namesById.get(p.pid)!].some(n => n.includes(key)))
+    .map(p => ({name:p.names[0], en:p.names[1], team:p.team}));
 }

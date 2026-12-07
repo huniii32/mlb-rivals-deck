@@ -74,10 +74,11 @@ function PortraitImage({ name, className, custom, catalog, ...art }: PortraitPro
   const src = sources[index];
   if (!src) return <PlayerArt {...art} />;
   const fullBody = src === catalog?.url && catalog.fullBody;
+  const title = src === catalog?.url && catalog.sampleTeam ? `구단 미입력 · ${catalog.sampleTeam} 미페` : undefined;
   if (src === catalog?.url && catalog.themed)
-    return <GradePortrait card={art.card || ""} className={className} src={src} alt={name} onError={() => setIndex(index + 1)}/>;
+    return <GradePortrait title={title} card={art.card || ""} className={className} src={src} alt={name} onError={() => setIndex(index + 1)}/>;
   const hof = fullBody && src.includes("/media/hof/");
-  return <img key={src} onLoad={hof ? e=>applyHofMask(e.currentTarget) : undefined} className={[className, fullBody && "full-body-art"].filter(Boolean).join(" ")} src={src} alt={name} onError={() => setIndex(index + 1)}
+  return <img key={src} title={title} onLoad={hof ? e=>applyHofMask(e.currentTarget) : undefined} className={[className, fullBody && "full-body-art"].filter(Boolean).join(" ")} src={src} alt={name} onError={() => setIndex(index + 1)}
     style={fullBody ? {objectFit: "contain", objectPosition: "center", backgroundColor: hof ? "transparent" : "#195356"} : src === catalog?.url ? {objectFit: "contain", objectPosition: "center bottom"} : undefined} />;
 }
 

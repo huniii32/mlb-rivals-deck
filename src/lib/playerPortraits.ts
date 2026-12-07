@@ -1,8 +1,8 @@
 import { hofPlayer, hofPortraitFile, portraitKey } from "./hofClubs";
-import { findTeam } from "./mlbTeams";
+import { portraitClub } from "./portraitIdentity";
 
 import {cardDisplayName} from "./cardNames";
-import {portraitEntry, portraitForTeam} from "./portraitCatalog";
+import {displayPortraitEntry, portraitForTeam} from "./portraitCatalog";
 import {portraitGrades} from "./portraitGrades";
 const gradeKeys = new Map(Object.entries(portraitGrades).map(([code, label]) => [label, code]));
 
@@ -17,19 +17,19 @@ const byName = new Map(portraits.flatMap(p =>
   p.aliases.map(alias => [portraitKey(alias), p] as const)));
 
 export function playerPortrait(name: string, enName = "", card = "", team = "", wbcCountry = "") {
-  const hof = hofPlayer(card, name, enName);
+  const hof = hofPlayer(card, name, enName, team);
   if (hof) {
-    const file = hofPortraitFile(hof, findTeam(team)?.id);
-    return file ? {url: `${import.meta.env.BASE_URL}media/hof/${file}`, fullBody: true, themed: false} : undefined;
+    const file = hofPortraitFile(hof, portraitClub(team) || hof.teams[0]);
+    return file ? {url: `${import.meta.env.BASE_URL}media/hof/${file}`, fullBody: true, themed: false, sampleTeam: team.trim() ? undefined : hof.teams[0]} : undefined;
   }
   const grade = gradeKeys.get(cardDisplayName(card));
-  if (grade) {
-    const entry = portraitEntry(grade, team, name, enName, wbcCountry);
-    return entry ? {url: `${import.meta.env.BASE_URL}media/${entry.file}`, fullBody: true, themed: true} : undefined;
-  }
+  if (card === "명예의 전당" || card.toUpperCase() === "HOF") return undefined;
+  const entry = displayPortraitEntry(grade ?? card, team, name, enName, wbcCountry);
+  if (entry) return {url: `${import.meta.env.BASE_URL}media/${entry.file}`, fullBody: true, themed: true, sampleTeam: team.trim() || grade?.startsWith("WBC") ? undefined : entry.team};
+  if (grade) return undefined;
   const fallback = byName.get(portraitKey(enName)) ?? byName.get(portraitKey(name));
   if (!fallback) return undefined;
-  const club = findTeam(team)?.id || team || fallback.team;
+  const club = portraitClub(team) || fallback.team;
   const file = portraitForTeam(club, fallback.pid)?.file ?? (club === fallback.team ? fallback.file : undefined);
-  return file ? {url: `${import.meta.env.BASE_URL}media/${file}`, fullBody: false, themed: false} : undefined;
+  return file ? {url: `${import.meta.env.BASE_URL}media/${file}`, fullBody: false, themed: false, sampleTeam: undefined} : undefined;
 }

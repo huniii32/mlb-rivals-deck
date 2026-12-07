@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import entries from "../src/data/portraitIndex.json";
-import {portraitEntry} from "../src/lib/portraitCatalog";
+import {displayPortraitEntry, searchPortraits, portraitEntry} from "../src/lib/portraitCatalog";
 import {playerPortrait} from "../src/lib/playerPortraits";
 import {portraitGrades} from "../src/lib/portraitGrades";
 import {gradeTheme} from "../src/components/card/theme";
@@ -41,3 +41,22 @@ assert.equal(portraitEntry("WBC Signature", "TEX", "R. 가르시아", "", "MEX")
 assert.equal(portraitEntry("WBC Signature", "TEX", "R. 가르시아", "", "PUR")?.pid, 670329);
 assert.equal(portraitEntry("Live", "LAA", "오타니"), undefined);
 console.log("선수·구단 미페, 대표팀 원화, 등급별 배경 확인 완료");
+
+assert.ok(playerPortrait("루스", "", "명예의 전당")?.url.includes("/hof/babe-ruth-"));
+assert.ok(playerPortrait("로빈슨", "", "명예의 전당", "LAD")?.url.endsWith("jackie-robinson-lad.webp"));
+assert.equal(playerPortrait("로빈슨", "", "명예의 전당"), undefined);
+assert.equal(playerPortrait("루스", "", "명예의 전당", "TOR"), undefined);
+assert.equal(playerPortrait("저지", "", "WBC 시그니처 블랙")?.url, playerPortrait("저지", "", "WBC 시그니처")?.url);
+assert.ok(playerPortrait("저지", "", "WBC 시그니처 블랙")?.url.endsWith("usa-592450.webp"));
+assert.equal(playerPortrait("라파엘 팔메이로", "", "모먼트", "TEX")?.url, playerPortrait("Rafael Palmeiro", "", "시그니처", "TEX")?.url);
+assert.ok(playerPortrait("커쇼", "", "라이브/시즌", "다저스")?.url.includes("lad-477132.webp"));
+
+for (const entry of entries) {
+  const wbc = entry.grades[0].startsWith("WBC");
+  const row = displayPortraitEntry(wbc ? "WBC Signature Black" : "Moment",
+    wbc ? "" : entry.team, entry.names[0], entry.names[1], wbc ? entry.team : "");
+  assert.equal(row?.file, entry.file, entry.team + "/" + entry.names[1]);
+}
+assert.ok(searchPortraits("명예의 전당", "로빈슨").some(p => p.en === "Jackie Robinson" && p.team === "LAD"));
+assert.ok(searchPortraits("WBC 시그니처 블랙", "저지").every(p => p.team === "미국"));
+assert.equal(playerPortrait("R. 가르시아", "", "WBC 시그니처 블랙"), undefined);
