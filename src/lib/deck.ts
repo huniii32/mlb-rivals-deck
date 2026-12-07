@@ -1,3 +1,4 @@
+import {portraitClub} from "./portraitIdentity";
 import type { Chem, Kind, PlayerInput } from "./engine";
 import { migrateSkillName } from "./engine";
 import { BULLPEN_ROLES, BULLPEN_ROWS, MAX_BULLPEN, ROLE_LIMITS, bullpenCounts, bullpenRole, normalizeTactics } from "./bullpen";
@@ -74,7 +75,7 @@ const statValue = (v: unknown) => v === "" || (typeof v === "number" && Number.i
 export const normalizePlayer = (p: PlayerInput): PlayerInput => ({
   ...blankPlayer(p.excelRow, p.kind, p.pos, p.order ?? ""),
   ...p,
-  enName: p.enName ?? "", photoUrl: p.photoUrl ?? "", team: p.team ?? "",
+  enName: p.enName ?? "", photoUrl: p.photoUrl ?? "", team: portraitClub(p.team ?? ""),
   ...Object.fromEntries(STAT_ARRAYS.map(key => [key, Array.from({ length: 3 }, (_, i) => p[key]?.[i] ?? "")])),
   skills: Array.from({ length: 4 }, (_, i) => migrateSkillName(p.kind, p.skills?.[i] ?? "")) as PlayerInput["skills"],
 });

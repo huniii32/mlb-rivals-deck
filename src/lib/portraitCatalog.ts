@@ -1,4 +1,5 @@
 import hof from "../data/hofClubs.json";
+import {hofCandidates, hofNameKey} from "./hofClubs";
 import index from "../data/portraitIndex.json";
 import {portraitKey, portraitClub} from "./portraitIdentity";
 import {WBC_COUNTRIES} from "./wbcSkills";
@@ -19,6 +20,11 @@ for (const p of index) {
     names.add(portraitKey(name));
     const surname = name.match(/^[A-Z.]+\.\s*(.+)$/)?.[1];
     if (surname) names.add(portraitKey(surname));
+  }
+  // Some official entries only supply Korean and English full names, without an initialled alias.
+  for (const fullName of [p.names[0], p.names[1]]) {
+    const surname = fullName?.trim().match(/^[\p{L}’-]+\s+([\p{L}’-]+)$/u)?.[1];
+    if (surname && surname.length > 1 && !/^(Jr|Sr|II|III|IV)$/i.test(surname)) names.add(portraitKey(surname));
   }
   namesById.set(p.pid, names);
 }
@@ -75,11 +81,27 @@ export function portraitEligibility(team: string, pid: number) {
   return portraitForTeam(team, pid)?.grades ?? [];
 }
 
+// Offer exact candidates from the same scope used for automatic matching.
+export function ambiguousPortraitChoices(card: string, name: string, enName: string, team: string, country: string, preferredTeam: string) {
+  if (!name.trim() && !enName.trim()) return [];
+  if (card === "명예의 전당" || card.toUpperCase() === "HOF") {
+    let players = hofCandidates(card, name, enName, team || preferredTeam);
+    if (!players.length && !team.trim()) players = hofCandidates(card, name, enName);
+    return players.length > 1 ? players.flatMap(p => p.teams.filter(t => !team || portraitClub(team) === t)
+      .map(t => ({name:p.name, en:p.enName, team:t}))) : [];
+  }
+  const wbc = card.toUpperCase().startsWith("WBC");
+  const scope = scopeOf(wbc, team || preferredTeam, country);
+  let rows = candidates(wbc, name, enName, scope);
+  if (!wbc && !team.trim() && !rows.length) rows = candidates(false, name, enName, "");
+  return rows.length > 1 ? rows.map(p => ({name:p.names[0], en:p.names[1], team:p.team})) : [];
+}
+
 export function searchPortraits(card: string, query: string) {
   const key = portraitKey(query.trim());
   if (!key) return [];
   if (card === "명예의 전당" || card.toUpperCase() === "HOF") {
-    return hof.players.filter(p => [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(key)))
+    return hof.players.filter(p => [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(hofNameKey(query))))
       .flatMap(p => p.teams.map(team => ({name:p.name, en:p.enName, team})));
   }
   const wbc = card.toUpperCase().startsWith("WBC");

@@ -18,6 +18,8 @@ const byName = new Map(portraits.flatMap(p =>
 
 // A deck preference is only a display hint for older players with an empty club.
 export function playerPortrait(name: string, enName = "", card = "", team = "", wbcCountry = "", preferredTeam = "") {
+  // For an identified HOF player the first team in the official list is the default.
+  if (!team.trim() && hofPlayer(card, name, enName)) return lookupPortrait(name, enName, card, "", wbcCountry);
   if (!team.trim() && preferredTeam.trim() && !card.toUpperCase().startsWith("WBC")) {
     const club = portraitClub(preferredTeam);
     const preferred = lookupPortrait(name, enName, card, club, wbcCountry);

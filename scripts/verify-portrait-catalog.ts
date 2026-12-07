@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import entries from "../src/data/portraitIndex.json";
-import {displayPortraitEntry, searchPortraits, portraitEntry} from "../src/lib/portraitCatalog";
+import {ambiguousPortraitChoices, displayPortraitEntry, searchPortraits, portraitEntry} from "../src/lib/portraitCatalog";
 import {playerPortrait} from "../src/lib/playerPortraits";
 import {portraitGrades} from "../src/lib/portraitGrades";
 import {gradeTheme} from "../src/components/card/theme";
@@ -70,3 +70,18 @@ assert.ok(playerPortrait("로빈슨", "", "HOF", "", "", "LAD")?.url.endsWith("j
 assert.ok(playerPortrait("로빈슨", "", "HOF", "BAL", "", "LAD")?.url.endsWith("brooks-robinson-bal.webp"));
 assert.ok(playerPortrait("스미스", "", "모먼트", "", "", "LAD")?.url.includes("lad-669257.webp"));
 assert.equal(playerPortrait("로빈슨", "", "HOF", "", "", "CLE"), undefined);
+
+for (const name of ["A. 저지26", "A. 저지 2026", "A. 저지’26"]) {
+  assert.equal(playerPortrait(name, "", "WBC 시그니처")?.url, playerPortrait("A. 저지", "", "WBC 시그니처")?.url);
+}
+assert.equal(playerPortrait("B. 루스", "", "HOF", "NNY")?.url, playerPortrait("B. 루스", "", "HOF", "NYY")?.url);
+assert.ok(playerPortrait("루스", "", "HOF", "", "", "BOS")?.url.endsWith("babe-ruth-nyy.webp"));
+assert.ok(playerPortrait("루스", "", "HOF", "BOS")?.url.endsWith("babe-ruth-bos.webp"));
+assert.ok(playerPortrait("엔리케스", "", "슈프림 모먼트", "LAD")?.url.endsWith("lad-683618.webp"));
+assert.ok(playerPortrait("메덕스", "", "HOF")?.url.endsWith("greg-maddux-atl.webp"));
+assert.equal(playerPortrait("허드슨", "", "모먼트", "LAD"), undefined);
+assert.deepEqual(ambiguousPortraitChoices("모먼트", "허드슨", "", "", "", "LAD").map(p => p.en).sort(),
+  ["Bryan Hudson", "Orlando Hudson"]);
+assert.equal(ambiguousPortraitChoices("모먼트", "네일러", "", "CLE", "", "").length, 2);
+assert.equal(playerPortrait("크루스", "", "모먼트", "CIN")?.url, playerPortrait("Fernando Cruz", "", "모먼트", "CIN")?.url);
+assert.equal(playerPortrait("Maddux26", "", "HOF")?.url, playerPortrait("메덕스", "", "HOF")?.url);

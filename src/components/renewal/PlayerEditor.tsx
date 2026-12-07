@@ -5,6 +5,7 @@ import { PortraitPicker } from "./PortraitPicker";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
 import { hofNotice, hofPlayer } from "../../lib/hofClubs";
+import { portraitClub } from "../../lib/portraitIdentity";
 import { findTeam, TEAMS } from "../../lib/mlbTeams";
 import { WBC_COUNTRIES, isWbcCard } from "../../lib/wbcSkills";
 import {
@@ -63,13 +64,13 @@ export function RenewalPlayerEditor({
   const role = bullpenRole(p);
   const black = isSigBlackCard(p.card);
   const hof = hofPlayer(p.card, p.name, p.enName, p.team);
-  const clubs = hof ? TEAMS.filter(t => hof.teams.includes(t.id)) : TEAMS;
-  const teamCode = findTeam(p.team)?.id ?? p.team;
+  const teamCode = findTeam(portraitClub(p.team))?.id ?? "";
+  const shownClub = teamCode || (!p.team.trim() ? hof?.teams[0] : "") || "";
   function updateIdentity(patch: Partial<Pick<PlayerInput, "name" | "enName" | "card">>) {
     const next = {...p, ...patch};
     const profile = hofPlayer(next.card, next.name, next.enName, next.team);
     update(profile && !profile.teams.includes(teamCode)
-      ? {...patch, team: profile.teams.length === 1 ? profile.teams[0] : ""}
+      ? {...patch, team: profile.teams[0]}
       : patch);
   }
   function numberInput(
@@ -175,11 +176,9 @@ export function RenewalPlayerEditor({
             </label>
             <label>
               구단
-              <select aria-label="구단" value={teamCode} onChange={e => update({team: e.target.value})}>
-                <option value="">구단 선택</option>
-                {teamCode && !clubs.some(t => t.id === teamCode) &&
-                  <option value={teamCode} disabled>{p.team} (기존 입력)</option>}
-                {clubs.map(t => <option key={t.id} value={t.id}>{t.name} ({t.id})</option>)}
+              <select aria-label="구단" value={shownClub} onChange={e => update({team: e.target.value})}>
+                <option value="" disabled={!!hof}>{p.team && !teamCode ? `기존 구단 확인 · ${p.team}` : "구단 선택"}</option>
+                {TEAMS.map(t => <option key={t.id} value={t.id} disabled={!!hof && !hof.teams.includes(t.id)}>{t.name} ({t.id})</option>)}
               </select>
             </label>
             <label>
