@@ -80,10 +80,10 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
   } catch { /* 저장소를 읽을 수 없어도 편집 화면은 연다. */ }
   if (import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" || (import.meta.env.DEV && !supabase)) {
     const development = openDevelopmentRoster(decks);
-    if (new URLSearchParams(window.location.search).get("testDeck") === "lad") {
-      return {...openDodgersPortraitDemo(development.decks, blankDeck), recovery};
-    }
-    return {...development, recovery};
+    const dodgers = openDodgersPortraitDemo(development.decks, blankDeck);
+    const showDodgers = new URLSearchParams(window.location.search).get("testDeck") === "lad"
+      || activeId === dodgers.activeId;
+    return {decks: dodgers.decks, activeId: showDodgers ? dodgers.activeId : development.activeId, recovery};
   }
   if (!decks.length) decks.push(blankDeck(""));
   return { decks, activeId: decks.find(d => d.id === activeId)?.id ?? decks[0].id, recovery };
