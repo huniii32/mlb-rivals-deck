@@ -4,9 +4,7 @@
 
 ## 작업 폴더
 
-- 앱 데이터는 `src/data/`의 `decks`, `skills`, `portraits`, `rivals-series`, `news`에 둔다.
-- 관리자 미페 화면은 `src/admin/portraits/`, 이용 통계는 `src/admin/usage/`에서 관리한다.
-- `scripts/imports/`는 수집·가공, `scripts/build/`는 빌드, `scripts/database/`는 SQL과 DB 검증, `scripts/checks/`는 계산 검증, `scripts/browser/`는 화면 검증에 사용한다. 일반 검증은 저장소 루트에서 `npm test`, DB 검증은 `npm run test:db`로 실행한다.
+새 파일의 위치와 경로 변경 후 검증 방법은 [웹 저장소 파일 규칙](AGENTS.md)을 따른다. 관리자 미페 화면은 `src/admin/portraits/`, 이용 통계는 `src/admin/usage/`에서 관리한다.
 
 ## 리뉴얼 운영 배포 (v0.9)
 - 사용자 승인으로 리뉴얼을 운영 배포한다. PR #2, `feat/deck-renewal` → `main`.
