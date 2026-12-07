@@ -35,3 +35,37 @@ export function openDevelopmentRoster(saved: Deck[]) {
   }
   return {decks, activeId: active.id};
 }
+
+const dodgersPlayers: Record<string, [string, string]> = {
+  C: ["W. 스미스", "모먼트"],
+  "1B": ["프리먼", "슈프림 모먼트"],
+  "2B": ["재키 로빈슨", "명예의 전당"],
+  "3B": ["Max Muncy", "시그니처"],
+  SS: ["C. 시거", "시그니처 블랙"],
+  LF: ["T. 에르난데스", "모먼트"],
+  CF: ["Cody Bellinger", "시그니처"],
+  RF: ["베츠", "시그니처 블랙"],
+  DH: ["오타니", "시그니처"],
+  SP1: ["커쇼", "시그니처 블랙"],
+  SP2: ["류현진", "슈프림 모먼트"],
+  SP3: ["박찬호", "시그니처"],
+  SP4: ["야마모토", "모먼트"],
+  SP5: ["Walker Buehler", "시그니처"],
+  RP1: ["A. 베시아", "시그니처"],
+  RP2: ["그라테롤", "시그니처"],
+  RP3: ["Evan Phillips", "슈프림 모먼트"],
+  CP1: ["잰슨", "시그니처 블랙"],
+};
+
+export function openDodgersPortraitDemo(saved: Deck[], createDeck: (name: string) => Deck) {
+  const id = "dev-portraits-dodgers-v1";
+  if (saved.some(deck => deck.id === id)) return {decks: saved, activeId: id};
+  const deck = createDeck("다저스 미페 테스트");
+  deck.id = id;
+  deck.preferredTeam = "LAD";
+  deck.players = deck.players.map(player => {
+    const [name, card] = dodgersPlayers[player.pos];
+    return {...player, name, card, team: "LAD"};
+  });
+  return {decks: [...saved, deck], activeId: id};
+}

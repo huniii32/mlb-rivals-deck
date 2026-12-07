@@ -1,4 +1,4 @@
-import { openDevelopmentRoster } from "./lib/developmentRoster";
+import { openDevelopmentRoster, openDodgersPortraitDemo } from "./lib/developmentRoster";
 import { LineupMatchup } from "./components/renewal/LineupMatchup";
 import { useSiteUsage } from "./lib/siteUsage";
 import { rankingEligibility } from "./lib/rankingEligibility";
@@ -79,7 +79,11 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
     }
   } catch { /* 저장소를 읽을 수 없어도 편집 화면은 연다. */ }
   if (import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" || (import.meta.env.DEV && !supabase)) {
-    return { ...openDevelopmentRoster(decks), recovery };
+    const development = openDevelopmentRoster(decks);
+    if (new URLSearchParams(window.location.search).get("testDeck") === "lad") {
+      return {...openDodgersPortraitDemo(development.decks, blankDeck), recovery};
+    }
+    return {...development, recovery};
   }
   if (!decks.length) decks.push(blankDeck(""));
   return { decks, activeId: decks.find(d => d.id === activeId)?.id ?? decks[0].id, recovery };
