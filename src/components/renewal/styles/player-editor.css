@@ -527,3 +527,11 @@
 .portrait-picker > div, .portrait-picker input { width:100%; }
 .portrait-picker ul { list-style:none; padding:0; margin:.4rem 0; max-height:13rem; overflow:auto; }
 .portrait-picker li button { width:100%; text-align:start; }
+
+.editor-player-selection { display:flex; flex-wrap:wrap; gap:.75rem; align-items:flex-start; margin-block:.75rem; }
+.editor-player-selection > label { display:grid; gap:.25rem; }
+.editor-player-selection .portrait-picker { flex:1 1 16rem; margin:.15rem 0; }
+.renewal .player-caption .pick-needed { color:#ffe09a; font-weight:700; }
+.portrait-picker li button { display:flex; align-items:center; gap:.65rem; }
+.portrait-picker li img { width:2.7rem; height:2.7rem; object-fit:contain; border-radius:.25rem; background:#26374c; }
+.portrait-picker li small { display:block; color:var(--muted); }

@@ -212,6 +212,7 @@ for (const [target, expected] of [
   ["/event-demo/", "/event-demo/?view=admin"],
   ["/", "/"],
   ["/?testDeck=lad", "/?testDeck=lad"],
+  ["/?testDeck=matching", "/?testDeck=matching"],
   ["https://attacker.test/", "/event-demo/?view=admin"],
   ['//attacker.test/" onfocus=alert(1)', "/event-demo/?view=admin"],
 ]) {

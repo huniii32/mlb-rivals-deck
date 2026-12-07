@@ -1,3 +1,4 @@
+import {unresolvedChoices} from "../../lib/playerPortraits";
 import { useState } from "react";
 import type { Deck } from "../../lib/deck";
 import { deckTotals, type PlayerResult } from "../../lib/engine";
@@ -14,6 +15,7 @@ export type RosterPlayer = {
   name: string;
   pos: string;
   artPos: string;
+  needsSelection: boolean;
   card: string;
   team: string;
   enName?: string;
@@ -58,6 +60,7 @@ export function RenewalLineup({
       ...p,
       bullpenRole: role ?? undefined,
       artPos: p.pos,
+      needsSelection: unresolvedChoices(p, deck.preferredTeam).length > 0,
       pos: role ? `${ROLE_LABELS[role]}${ordinal}` : p.pos,
       score: results[i].total,
       skill: results[i].skill,
@@ -212,7 +215,7 @@ export function RenewalLineup({
                           onClick={() => onSelect(p.excelRow)}
                         >
                           {p.name || "+ 선수 등록"}
-                          <small>{cardDisplayName(p.card)}</small>
+                          <small>{p.needsSelection ? "선수 선택" : cardDisplayName(p.card)}</small>
                         </button>
                       </td>
                       {p.stats

@@ -1,4 +1,4 @@
-import { openDevelopmentRoster, openDodgersPortraitDemo } from "./lib/developmentRoster";
+import { openDevelopmentRoster, openDodgersPortraitDemo, openPortraitMatchingDemo } from "./lib/developmentRoster";
 import { LineupMatchup } from "./components/renewal/LineupMatchup";
 import { useSiteUsage } from "./lib/siteUsage";
 import { rankingEligibility } from "./lib/rankingEligibility";
@@ -81,7 +81,9 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
   if (import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" || (import.meta.env.DEV && !supabase)) {
     const development = openDevelopmentRoster(decks);
     const dodgers = openDodgersPortraitDemo(development.decks, blankDeck);
-    const showDodgers = new URLSearchParams(window.location.search).get("testDeck") === "lad"
+    const example = new URLSearchParams(window.location.search).get("testDeck");
+    if (example === "matching") return {...openPortraitMatchingDemo(dodgers.decks, blankDeck), recovery};
+    const showDodgers = example === "lad"
       || activeId === dodgers.activeId;
     return {decks: dodgers.decks, activeId: showDodgers ? dodgers.activeId : development.activeId, recovery};
   }

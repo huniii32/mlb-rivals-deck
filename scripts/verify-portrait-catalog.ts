@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import {existsSync} from "node:fs";
 import entries from "../src/data/portraitIndex.json";
 import {ambiguousPortraitChoices, displayPortraitEntry, searchPortraits, portraitEntry} from "../src/lib/portraitCatalog";
-import {playerPortrait} from "../src/lib/playerPortraits";
+import {blankPlayer} from "../src/lib/deck";
+import {playerPortrait, unresolvedChoices, withCatalogName} from "../src/lib/playerPortraits";
 import {portraitGrades} from "../src/lib/portraitGrades";
 import {gradeTheme} from "../src/components/card/theme";
 
@@ -85,3 +86,15 @@ assert.deepEqual(ambiguousPortraitChoices("모먼트", "허드슨", "", "", "", 
 assert.equal(ambiguousPortraitChoices("모먼트", "네일러", "", "CLE", "", "").length, 2);
 assert.equal(playerPortrait("크루스", "", "모먼트", "CIN")?.url, playerPortrait("Fernando Cruz", "", "모먼트", "CIN")?.url);
 assert.equal(playerPortrait("Maddux26", "", "HOF")?.url, playerPortrait("메덕스", "", "HOF")?.url);
+
+const legacyJudge = {...blankPlayer(18, "batter", "RF", 1), name:"A. 저지26", card:"WBC 시그니처", team:"NYY"};
+const canonicalJudge = withCatalogName(legacyJudge);
+assert.equal(canonicalJudge.name, "A. 저지");
+assert.equal(canonicalJudge.enName, "Aaron Judge");
+assert.deepEqual(canonicalJudge, {...legacyJudge, name:"A. 저지", enName:"Aaron Judge"});
+assert.equal(withCatalogName(canonicalJudge), canonicalJudge);
+const hudson = {...legacyJudge, name:"허드슨", card:"모먼트", team:"LAD"};
+assert.equal(withCatalogName(hudson), hudson);
+assert.equal(unresolvedChoices(hudson).length, 2);
+const ownerPhoto = {...legacyJudge, photoUrl:"https://example.com/portrait.jpg"};
+assert.equal(withCatalogName(ownerPhoto), ownerPhoto);

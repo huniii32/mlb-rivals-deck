@@ -69,3 +69,21 @@ export function openDodgersPortraitDemo(saved: Deck[], createDeck: (name: string
   });
   return {decks: [...saved, deck], activeId: id};
 }
+
+// An editable local deck with examples for each step of the catalog workflow.
+export function openPortraitMatchingDemo(saved: Deck[], createDeck: (name: string) => Deck) {
+  const id = "dev-portrait-matching-v1";
+  if (saved.some(deck => deck.id === id)) return {decks:saved, activeId:id};
+  const deck = createDeck("선수 선택 테스트");
+  deck.id = id;
+  deck.preferredTeam = "LAD";
+  const cases: Record<string, [string,string,string]> = {
+    "2B":["허드슨", "모먼트", "LAD"], RF:["A. 저지26","WBC 시그니처","NYY"],
+    "1B":["B. 루스","명예의 전당","NNY"], RP1:["엔리케스","슈프림 모먼트","LAD"],
+  };
+  for (const p of deck.players) {
+    const example = cases[p.pos];
+    if (example) [p.name, p.card, p.team] = example;
+  }
+  return {decks:[...saved, normalizeDeck(deck)], activeId:id};
+}

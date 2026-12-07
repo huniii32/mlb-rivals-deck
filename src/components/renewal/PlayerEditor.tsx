@@ -1,6 +1,7 @@
 import {lazy, Suspense, useState} from "react";
 import { LineupMatchup } from "./LineupMatchup";
 import { PlayerPortrait, gradeColor } from "../../components/CardArt";
+import {withCatalogName} from "../../lib/playerPortraits";
 import { PortraitPicker } from "./PortraitPicker";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
@@ -135,6 +136,16 @@ export function RenewalPlayerEditor({
           <strong>{r.total.toFixed(1)}</strong>
         </div>
       </div>
+      <div className="editor-player-selection">
+        <label>
+          카드
+          <select aria-label="카드" value={p.card} onChange={e => updateIdentity({card:e.target.value})}>
+            <option value="">카드 선택</option>
+            {LOOKUP.cards.map(c => <option value={c} key={c}>{cardDisplayName(c)}</option>)}
+          </select>
+        </label>
+        <PortraitPicker preferredTeam={preferredTeam} player={p} update={update} />
+      </div>
       <LineupMatchup key={p.excelRow} players={players} results={results} editing={p}/>
       <div className="editor-tabs" role="tablist" aria-label="선수 편집 항목">
         {editorTabs.map((label, i) => (
@@ -164,16 +175,22 @@ export function RenewalPlayerEditor({
         </div>
         <details className="auto-breakdown" open={infoOpen} onToggle={e => setInfoOpen(e.currentTarget.open)}>
           <summary>선수 기본 정보</summary>
-          <PortraitPicker preferredTeam={preferredTeam} player={p} update={update} />
           <div className="player-info-grid">
-            <label>
-              선수 이름
-              <input
-                value={p.name}
-                maxLength={40}
-                onChange={(e) => updateIdentity({ name: e.target.value, enName: "" })}
-              />
-            </label>
+            <details>
+              <summary>선수 이름 직접 입력</summary>
+              <label>선수 이름
+                <input
+                  aria-label="선수 이름"
+                  value={p.name}
+                  maxLength={40}
+                  onChange={(e) => updateIdentity({ name: e.target.value, enName: "" })}
+                  onBlur={() => {
+                    const canonical = withCatalogName(p);
+                    if (canonical !== p) updateIdentity({name:canonical.name, enName:canonical.enName});
+                  }}
+                />
+              </label>
+            </details>
             <label>
               구단
               <select aria-label="구단" value={shownClub} onChange={e => update({team: e.target.value})}>
@@ -181,20 +198,7 @@ export function RenewalPlayerEditor({
                 {TEAMS.map(t => <option key={t.id} value={t.id} disabled={!!hof && !hof.teams.includes(t.id)}>{t.name} ({t.id})</option>)}
               </select>
             </label>
-            <label>
-              카드
-              <select
-                value={p.card}
-                onChange={(e) => updateIdentity({ card: e.target.value })}
-              >
-                <option value="">카드 선택</option>
-                {LOOKUP.cards.map((c) => (
-                  <option value={c} key={c}>
-                    {cardDisplayName(c)}
-                  </option>
-                ))}
-              </select>
-            </label>
+
             <label>
               연도{numberInput("연도", p.year, (v) => update({ year: v }))}
             </label>

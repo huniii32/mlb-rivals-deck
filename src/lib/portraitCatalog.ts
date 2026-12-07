@@ -1,5 +1,5 @@
 import hof from "../data/hofClubs.json";
-import {hofCandidates, hofNameKey} from "./hofClubs";
+import {hofCandidates, hofNameKey, hofPortraitFile} from "./hofClubs";
 import index from "../data/portraitIndex.json";
 import {portraitKey, portraitClub} from "./portraitIdentity";
 import {WBC_COUNTRIES} from "./wbcSkills";
@@ -81,6 +81,13 @@ export function portraitEligibility(team: string, pid: number) {
   return portraitForTeam(team, pid)?.grades ?? [];
 }
 
+function clubChoice(p: Entry) {
+  return {name:p.names[0], en:p.names[1], team:p.team, file:p.file};
+}
+function hofChoice(p: typeof hof.players[number], team: string) {
+  return {name:p.name, en:p.enName, team, file:"hof/"+hofPortraitFile(p, team)};
+}
+
 // Offer exact candidates from the same scope used for automatic matching.
 export function ambiguousPortraitChoices(card: string, name: string, enName: string, team: string, country: string, preferredTeam: string) {
   if (!name.trim() && !enName.trim()) return [];
@@ -88,24 +95,24 @@ export function ambiguousPortraitChoices(card: string, name: string, enName: str
     let players = hofCandidates(card, name, enName, team || preferredTeam);
     if (!players.length && !team.trim()) players = hofCandidates(card, name, enName);
     return players.length > 1 ? players.flatMap(p => p.teams.filter(t => !team || portraitClub(team) === t)
-      .map(t => ({name:p.name, en:p.enName, team:t}))) : [];
+      .map(t => hofChoice(p, t))) : [];
   }
   const wbc = card.toUpperCase().startsWith("WBC");
   const scope = scopeOf(wbc, team || preferredTeam, country);
   let rows = candidates(wbc, name, enName, scope);
   if (!wbc && !team.trim() && !rows.length) rows = candidates(false, name, enName, "");
-  return rows.length > 1 ? rows.map(p => ({name:p.names[0], en:p.names[1], team:p.team})) : [];
+  return rows.length > 1 ? rows.map(clubChoice) : [];
 }
 
-export function searchPortraits(card: string, query: string) {
+export function searchPortraits(card: string, query: string, preferredClub = "") {
   const key = portraitKey(query.trim());
-  if (!key) return [];
+  const club = portraitClub(preferredClub);
   if (card === "명예의 전당" || card.toUpperCase() === "HOF") {
-    return hof.players.filter(p => [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(hofNameKey(query))))
-      .flatMap(p => p.teams.map(team => ({name:p.name, en:p.enName, team})));
+    return hof.players.filter(p => !key || [p.name, p.shortName, p.enName].some(n => portraitKey(n).includes(hofNameKey(query))))
+      .flatMap(p => p.teams.map(team => hofChoice(p, team)));
   }
   const wbc = card.toUpperCase().startsWith("WBC");
   return index.filter(p => p.grades.some(g => g.startsWith("WBC")) === wbc &&
-    [...namesById.get(p.pid)!].some(n => n.includes(key)))
-    .map(p => ({name:p.names[0], en:p.names[1], team:p.team}));
+    (!key || [...namesById.get(p.pid)!].some(n => n.includes(key))))
+    .map(clubChoice).sort((a,b) => Number(b.team === club) - Number(a.team === club));
 }
