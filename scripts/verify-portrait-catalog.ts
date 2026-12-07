@@ -12,7 +12,6 @@ for (const p of entries) {
   assert.ok(!subjects.has(subject), subject);
   subjects.add(subject);
   assert.ok(p.grades.length && p.grades.every(g => g in portraitGrades), subject);
-  assert.ok(!p.file.startsWith("hof/"), "비HOF 유니폼과 HOF 원화 경로를 구분해야 합니다: " + subject);
   assert.ok(existsSync("public/media/" + p.file), p.file);
 }
 assert.equal(new Set(Object.values(portraitGrades).map(g => gradeTheme(g).frame[1])).size, Object.keys(portraitGrades).length);

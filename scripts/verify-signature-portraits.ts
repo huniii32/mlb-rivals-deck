@@ -20,8 +20,8 @@ for (const name of readdirSync(dir).filter(file => file.endsWith(".json"))) {
     assert.ok(findTeam(p.team) && eligible.has(p.team + "/" + p.ko), key);
     assert.ok(existsSync("public/media/" + p.file), p.file);
     assert.ok(["L", "R"].includes(p.throws) && ["R", "L", "S"].includes(p.bats), key);
-    assert.equal(p.action, "portrait", key);
-    assert.equal(p.stance, "", key);
+    if (p.action === "bat") assert.ok(["R", "L"].includes(p.stance) && (p.bats === "S" || p.bats === p.stance), key);
+    else assert.ok(["catch", "pitch", "field", "portrait"].includes(p.action) && !p.stance, key);
   }
 }
 console.log("시그니처 원화 구단·선수 중복, 명단, 투타, 이미지 파일 확인 완료");

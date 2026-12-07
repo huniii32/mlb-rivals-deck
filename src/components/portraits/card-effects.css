@@ -69,6 +69,7 @@
   mask-size: contain;
   mask-repeat: no-repeat;
 }
+.grade-portrait.with-matte > img { mask-image: radial-gradient(ellipse 67% 83% at 50% 49%, black 45%, #000e 66%, transparent 100%); }
 .grade-portrait::after {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portrait-edge) 55%, transparent);
   background: linear-gradient(112deg, transparent 45%, color-mix(in srgb, var(--portrait-edge) 20%, transparent) 50%, transparent 54%) 105% 0 / 240% 100% no-repeat;
