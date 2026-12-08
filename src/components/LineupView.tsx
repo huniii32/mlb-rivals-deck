@@ -120,7 +120,7 @@ export function LineupView({
           const hit = byPos.get(pos);
           return (
             <div key={pos} className="dslot" style={{ left: `${x}%`, top: `${y}%` }}>
-              <GameCard preferredTeam={preferredTeam}
+              <GameCard year={hit?.p.year} preferredTeam={preferredTeam}
                 pos={pos}
                 kind="batter"
                 name={hit?.p.name ?? ""} enName={hit?.p.enName} wbcCountry={hit?.p.wbcCountry}
@@ -139,7 +139,7 @@ export function LineupView({
       <h4>선발</h4>
       <div className="prow">
         {pitchers.slice(0, 5).map((p, i) => (
-          <GameCard preferredTeam={preferredTeam} key={p.excelRow} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} enhancement={p.enhLv} score={results[9 + i].total}
+          <GameCard year={p.year} preferredTeam={preferredTeam} key={p.excelRow} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} enhancement={p.enhLv} score={results[9 + i].total}
             filled={!!p.name.trim()} artUrl={artOf(p)} diff={diff?.[p.excelRow]} onClick={() => onSelect(p.excelRow)} />
         ))}
       </div>
@@ -152,7 +152,7 @@ export function LineupView({
             <div className="prow">
               {group.map(({ p, r }) => (
                 <div key={p.excelRow} className="bullpen-slot">
-                  <GameCard preferredTeam={preferredTeam} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} enhancement={p.enhLv} score={r.total}
+                  <GameCard year={p.year} preferredTeam={preferredTeam} pos={p.pos} kind="pitcher" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} team={p.team} card={p.card} enhancement={p.enhLv} score={r.total}
                     filled={!!p.name.trim()} artUrl={artOf(p)} diff={diff?.[p.excelRow]} onClick={() => onSelect(p.excelRow)} />
                   {r.tactics[0] > 0 && <span className="pill">전술 +{r.tactics[0]}</span>}
                 </div>

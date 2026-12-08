@@ -1,14 +1,14 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 
 import {GradePortrait} from "../../components/portraits/GradePortrait";
-import {portraitEligibility} from "../../lib/portraitCatalog";
+import {portraitDisplayGrades} from "../../lib/portraitCatalog";
 import {portraitGrades} from "../../lib/portraitGrades";
 
 export type Portrait = {
   pid: number; team: string; en: string; ko: string; pos: string;
   action: string; throws: string; bats: string; stance: string; file: string; face: string;
   source?: string; credit?: string; license?: string; licenseUrl?: string; roster?: string;
-  fullBodyCheck?: {url: string; credit: string}; batch?: number; year?: number;
+  illustratedSeason?: boolean; fullBodyCheck?: {url: string; credit: string}; batch?: number; year?: number;
 };
 
 type PendingPortrait = Pick<Portrait,"pid" | "en" | "ko" | "team"> & {grades: string[]; url: string; batch: number};
@@ -29,7 +29,7 @@ function PortraitDetail({player, grade, team, close}: {player: Portrait; grade: 
     <header><h3>{player.ko} · {team}</h3><button type="button" onClick={close}>닫기</button></header>
     <GradePortrait card={portraitGrades[selected]} src={src} alt={player.ko + " " + portraitGrades[selected] + " 미페"}/>
     <footer><label>카드 등급 <select value={selected} aria-label="확대 보기 등급" onChange={e => setSelected(e.target.value)}>
-      {Object.keys(portraitGrades).filter(g => portraitEligibility(player.team, player.pid).includes(g))
+      {Object.keys(portraitGrades).filter(g => portraitDisplayGrades(player.team, player.pid).includes(g))
         .map(g => <option key={g} value={g}>{portraitGrades[g]}</option>)}
     </select></label>
     <a href={src} target="_blank" rel="noreferrer">원화 열기 ↗</a></footer>
@@ -47,14 +47,14 @@ export default function PortraitCollection({title, teamLabel, portraits, pending
   const [page, setPage] = useState(0);
   const pageSize = 36;
   const grades = useMemo(() => Object.keys(portraitGrades).filter(g =>
-    portraits.some(p => portraitEligibility(p.team, p.pid).includes(g))), [portraits]);
+    portraits.some(p => portraitDisplayGrades(p.team, p.pid).includes(g))), [portraits]);
   const teams = useMemo(() => [...new Set(portraits.map(p => p.team))].sort((a, b) =>
     teamName(a).localeCompare(teamName(b), "ko")), [portraits, teamName]);
   const batches = [...new Set(portraits.flatMap(p => p.batch === undefined ? [] : [p.batch]))].sort((a,b) => b - a);
   const text = query.trim().toLocaleLowerCase();
   const waiting = pending.filter(p => (!grade || p.grades.includes(grade)) && (!team || team === p.team)
     && (!batch || String(p.batch) === batch) && [p.ko, p.en, p.team, teamName(p.team)].some(v => v.toLocaleLowerCase().includes(text)));
-  const visible = portraits.filter(p => (!grade || portraitEligibility(p.team, p.pid).includes(grade)) && (!team || p.team === team) && (!batch || String(p.batch) === batch) &&
+  const visible = portraits.filter(p => (!grade || portraitDisplayGrades(p.team, p.pid).includes(grade)) && (!team || p.team === team) && (!batch || String(p.batch) === batch) &&
     [p.ko, p.en, p.team, teamName(p.team)].some(value => value.toLocaleLowerCase().includes(text)));
 
   return <section className="portrait-samples wbc-portraits">
@@ -83,7 +83,7 @@ export default function PortraitCollection({title, teamLabel, portraits, pending
     </nav>}
     <div className="sample-grid">{visible.slice(page * pageSize, (page + 1) * pageSize).map((p, index) => {
       const src = import.meta.env.BASE_URL + "media/" + p.file;
-      const available = portraitEligibility(p.team, p.pid);
+      const available = portraitDisplayGrades(p.team, p.pid);
       const shownGrade = grade || grades.find(g => available.includes(g)) || "";
       const pose = p.action === "portrait" ? "상반신" : p.action === "bat" ? batting[p.stance] + "석" : p.action === "pitch" ? "투구" : "수비";
       return <article key={p.team + "-" + p.pid}>
@@ -93,7 +93,7 @@ export default function PortraitCollection({title, teamLabel, portraits, pending
         <h3>{p.ko}</h3><p>{portraitGrades[shownGrade]}</p><p lang="en">{p.en}</p><p>{teamName(p.team)} · {p.pos}</p>
         <p>{p.throws === "L" ? "좌투" : "우투"}{batting[p.bats]}{p.bats === "S" && p.action === "bat" && " · 그림은 " + pose}</p>
         <details><summary>선수 정보와 출처</summary>
-          {p.year && <p>{p.year}년 {p.action === "portrait" ? "카드" : "유니폼"}</p>}
+          {p.year && <p>{p.year}년 {p.action === "portrait" && !p.illustratedSeason ? "카드" : "유니폼"}</p>}
           <p><a href={"https://www.mlb.com/player/" + p.pid} target="_blank" rel="noreferrer">MLB 선수 프로필 · 투타 ↗</a></p>
           {p.face && <p><a href={p.face} target="_blank" rel="noreferrer">참고한 프로필 사진 ↗</a></p>}
           {p.source && <p><a href={p.source} target="_blank" rel="noreferrer">{p.credit || "참고 사진"} ↗</a> {p.licenseUrl ?

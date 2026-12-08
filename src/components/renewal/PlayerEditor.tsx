@@ -4,7 +4,7 @@ import { PlayerPortrait, gradeColor } from "../../components/CardArt";
 import { PortraitPicker } from "./PortraitPicker";
 import { SkillSlot } from "../../components/SkillInput";
 import { cardDisplayName } from "../../lib/cardNames";
-import { hofNotice, hofPlayer } from "../../lib/hofClubs";
+import { hofNotice, hofPlayer, hofTeamFor } from "../../lib/hofClubs";
 import { portraitClub } from "../../lib/portraitIdentity";
 import { findTeam, TEAMS } from "../../lib/mlbTeams";
 import { WBC_COUNTRIES, isWbcCard } from "../../lib/wbcSkills";
@@ -63,15 +63,13 @@ export function RenewalPlayerEditor({
   const stats = p.kind === "batter" ? BATTER_STATS : PITCHER_STATS;
   const role = bullpenRole(p);
   const black = isSigBlackCard(p.card);
-  const hof = hofPlayer(p.card, p.name, p.enName, p.team);
+  const hof = hofPlayer(p.card, p.name, p.enName, p.team, p.pos);
   const teamCode = findTeam(portraitClub(p.team))?.id ?? "";
-  const shownClub = teamCode || (!p.team.trim() ? hof?.teams[0] : "") || "";
+  const shownClub = hof ? hofTeamFor(hof, p.team) : teamCode;
   function updateIdentity(patch: Partial<Pick<PlayerInput, "name" | "enName" | "card">>) {
     const next = {...p, ...patch};
-    const profile = hofPlayer(next.card, next.name, next.enName, next.team);
-    update(profile && !profile.teams.includes(teamCode)
-      ? {...patch, team: profile.teams[0]}
-      : patch);
+    const profile = hofPlayer(next.card, next.name, next.enName, next.team, next.pos);
+    update(profile ? {...patch, team: hofTeamFor(profile, next.team)} : patch);
   }
   function numberInput(
     label: string,
@@ -121,7 +119,7 @@ export function RenewalPlayerEditor({
     >
       <div className="player-edit-summary">
         <div className="editor-art" style={{ borderColor: gradeColor(p.card) }}>
-          <PlayerPortrait preferredTeam={preferredTeam} name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
+          <PlayerPortrait year={p.year} preferredTeam={preferredTeam} name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl} kind={p.kind} pos={p.pos} team={p.team} card={p.card} />
         </div>
         <div>
           <small>

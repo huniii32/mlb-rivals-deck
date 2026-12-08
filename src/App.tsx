@@ -39,6 +39,7 @@ import { SkillLab } from "./components/renewal/SkillLab";
 import "./styles.css";
 import "./components/renewal/renewal.css";
 
+const PublicDeckBrowser = import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" ? lazy(() => import("./components/portraits/PublicDeckBrowser")) : null;
 const InboxNotification = lazy(() => import("./components/messages/InboxNotification"));
 const Inbox = lazy(() => import("./components/messages/Inbox"));
 const Simulator = lazy(() => import("./components/Simulator"));
@@ -136,6 +137,7 @@ export default function App() {
   useSiteUsage(tab === "simulator" ? null : tab === "matchup" ? "lineup" : tab);
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "dark");
   const [modal, setModal] = useState<"inquiry" | "patch" | "guide" | "inbox" | null>(null);
+  const [showLocalRanking, setShowLocalRanking] = useState(() => location.hash.startsWith("#d="));
   const [preview, setPreview] = useState<Deck | null>(null);
   const { links, setLinks, status, code } = useRankSync(decks, tables);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -465,12 +467,14 @@ export default function App() {
 
       {tab === "ranking" && (
         <>
-          <SharePanel
+          {PublicDeckBrowser && <Suspense fallback={<p>공개 덱을 여는 중…</p>}><PublicDeckBrowser onPreview={setPreview}/></Suspense>}
+          {PublicDeckBrowser && <button aria-expanded={showLocalRanking} onClick={() => setShowLocalRanking(v=>!v)}>테스트 덱 공유 도구</button>}
+          {(!PublicDeckBrowser || showLocalRanking) && <SharePanel
             decks={decks} tables={tables} activeId={deck.id}
             links={links} setLinks={setLinks} code={code} onRestoreDeck={(d, id, credential) => { restoreDeck(d, id, credential); navigate("lineup"); }} onSaveDeck={() => setSaveOpen(true)}
             onImportDeck={(d) => { addDeckData(d, "공유받은 덱"); navigate("lineup"); }}
             onPreviewDeck={(d) => setPreview(d)}
-          />
+          />}
         </>
       )}
 

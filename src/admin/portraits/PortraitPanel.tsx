@@ -14,6 +14,7 @@ export default function PortraitPanel() {
     <nav aria-label="미페 분류" className="operator-mail-tabs">
       {sections.map(label => <button key={label} aria-pressed={section === label}
         onClick={() => setSection(label)}>{label}</button>)}
+      {import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" && <a href={import.meta.env.BASE_URL+"#ranking"}>공개 덱 미리보기 ↗</a>}
     </nav>
     {section === "HOF 미페" && <Gallery/>}
     {section === "등급별 선수 명단" && <Suspense fallback={<p>선수 명단을 불러오는 중입니다.</p>}>

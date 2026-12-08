@@ -12,6 +12,7 @@ import { cardDisplayName } from "../../lib/cardNames";
 import { Stadium } from "./Stadium";
 
 export type RosterPlayer = {
+  year?: number | "";
   name: string;
   pos: string;
   artPos: string;

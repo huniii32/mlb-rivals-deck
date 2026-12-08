@@ -1,5 +1,6 @@
 import {useMemo, useState} from "react";
 import type {PlayerInput} from "../../lib/engine";
+import {portraitClub} from "../../lib/portraitIdentity";
 import {findTeam} from "../../lib/mlbTeams";
 import {ambiguousPortraitChoices, searchPortraits} from "../../lib/portraitCatalog";
 import {playerPortrait, withCatalogName} from "../../lib/playerPortraits";
@@ -15,25 +16,28 @@ type Props = {
 export function PortraitPicker({player, update, updateIdentity, preferredTeam = ""}: Props) {
   const [editing, setEditing] = useState(false);
   const [composing, setComposing] = useState(false);
-  const {name, enName, card, team, photoUrl, wbcCountry = ""} = player;
+  const {name, enName, card, team, pos, year, photoUrl, wbcCountry = ""} = player;
   const hasName = !!name.trim();
   const current = useMemo(() => hasName && !photoUrl.trim()
-    ? playerPortrait(name, enName, card, team, wbcCountry, preferredTeam) : null,
-    [hasName, photoUrl, name, enName, card, team, wbcCountry, preferredTeam]);
+    ? playerPortrait(name, enName, card, team, wbcCountry, preferredTeam, pos, year) : null,
+    [hasName, photoUrl, name, enName, card, team, wbcCountry, preferredTeam, pos, year]);
   const options = useMemo(() => {
     if (!hasName || composing) return [];
     if (!current && !photoUrl.trim()) {
-      const exact = ambiguousPortraitChoices(card, name, enName, team, wbcCountry, preferredTeam);
+      const exact = ambiguousPortraitChoices(card, name, enName, team, wbcCountry, preferredTeam, pos, year);
       if (exact.length) return exact;
     }
-    return editing ? searchPortraits(card, name, team || preferredTeam) : [];
-  }, [hasName, composing, current, photoUrl, card, name, enName, team, wbcCountry, preferredTeam, editing]);
+    return editing ? searchPortraits(card, name, team || preferredTeam, pos) : [];
+  }, [hasName, composing, current, photoUrl, card, name, enName, team, wbcCountry, preferredTeam, pos, year, editing]);
+  const suggestedClub = !team.trim() && !current && (card === "명예의 전당" || card.toUpperCase() === "HOF")
+    ? portraitClub(preferredTeam) : "";
   const showResults = options.length > 0;
   return <div className="portrait-picker" onBlur={event => {
     if (event.currentTarget.contains(event.relatedTarget)) return;
     setEditing(false);
     const canonical = withCatalogName(player);
-    if (canonical !== player) updateIdentity({name:canonical.name, enName:canonical.enName});
+    if (canonical.team !== team) update({name:canonical.name, enName:canonical.enName, team:canonical.team});
+    else if (canonical !== player) updateIdentity({name:canonical.name, enName:canonical.enName});
   }}>
     <label>선수 이름
       <input value={name} maxLength={40} autoComplete="off" placeholder="한글 또는 영문 선수명"
@@ -52,7 +56,7 @@ export function PortraitPicker({player, update, updateIdentity, preferredTeam = 
         setEditing(false);
       }}>
         <img alt="" src={import.meta.env.BASE_URL+"media/"+p.file} loading="lazy"/>
-        <span><strong>{p.name}</strong><small>{p.en} · {findTeam(p.team)?.name ?? p.team}</small></span>
+        <span><strong>{p.name}</strong><small>{p.en} · {findTeam(p.team)?.name ?? p.team}{suggestedClub === p.team && " · 덱 선호 구단"}</small></span>
       </button>
     </li>)}</ul>}
     {options.length > 30 && <small>검색 결과 {options.length}개 중 처음 30개입니다. 이름을 더 입력해 주세요.</small>}

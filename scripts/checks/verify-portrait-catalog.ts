@@ -12,7 +12,7 @@ for (const p of entries) {
   const subject = p.team + "/" + p.pid;
   assert.ok(!subjects.has(subject), subject);
   subjects.add(subject);
-  assert.ok(p.grades.length && p.grades.every(g => g in portraitGrades), subject);
+  assert.ok([...p.grades, ...(p.displayGrades ?? [])].length && [...p.grades, ...(p.displayGrades ?? [])].every(g => g in portraitGrades), subject);
   if (!p.grades.some(grade => grade.startsWith("WBC"))) {
     const filename = `${p.team.toLowerCase()}-${p.pid}.webp`;
     assert.ok([`club/${filename}`, `club/upper/${filename}`].includes(p.file), subject);
@@ -46,14 +46,14 @@ console.log("선수·구단 미페, 대표팀 원화, 등급별 배경 확인 �
 assert.ok(playerPortrait("루스", "", "명예의 전당")?.url.includes("/hof/babe-ruth-"));
 assert.ok(playerPortrait("로빈슨", "", "명예의 전당", "LAD")?.url.endsWith("jackie-robinson-lad.webp"));
 assert.equal(playerPortrait("로빈슨", "", "명예의 전당"), undefined);
-assert.equal(playerPortrait("루스", "", "명예의 전당", "TOR"), undefined);
+assert.ok(playerPortrait("루스", "", "명예의 전당", "TOR")?.url.endsWith("babe-ruth-nyy.webp"));
 assert.equal(playerPortrait("저지", "", "WBC 시그니처 블랙")?.url, playerPortrait("저지", "", "WBC 시그니처")?.url);
 assert.ok(playerPortrait("저지", "", "WBC 시그니처 블랙")?.url.endsWith("usa-592450.webp"));
 assert.equal(playerPortrait("라파엘 팔메이로", "", "모먼트", "TEX")?.url, playerPortrait("Rafael Palmeiro", "", "시그니처", "TEX")?.url);
 assert.ok(playerPortrait("커쇼", "", "라이브/시즌", "다저스")?.url.includes("lad-477132.webp"));
 
 for (const entry of entries) {
-  const wbc = entry.grades[0].startsWith("WBC");
+  const wbc = entry.grades[0]?.startsWith("WBC");
   const row = displayPortraitEntry(wbc ? "WBC Signature Black" : "Moment",
     wbc ? "" : entry.team, entry.names[0], entry.names[1], wbc ? entry.team : "");
   assert.equal(row?.file, entry.file, entry.team + "/" + entry.names[1]);
@@ -101,3 +101,72 @@ assert.equal(withCatalogName(hudson), hudson);
 assert.equal(unresolvedChoices(hudson).length, 2);
 const ownerPhoto = {...legacyJudge, photoUrl:"https://example.com/portrait.jpg"};
 assert.equal(withCatalogName(ownerPhoto), ownerPhoto);
+
+const legacyHof = {...legacyJudge, card:"명예의 전당", name:"B.Ruth’26", enName:"", team:"임의 구단"};
+const canonicalRuth = withCatalogName(legacyHof);
+assert.deepEqual(canonicalRuth, {...legacyHof, name:"베이브 루스", enName:"Babe Ruth", team:"NYY"});
+assert.equal(withCatalogName(canonicalRuth), canonicalRuth);
+assert.equal(withCatalogName({...legacyHof, team:"보스턴 레드삭스 (BOS)"}).team, "BOS");
+const customHof = {...legacyHof, photoUrl:ownerPhoto.photoUrl};
+assert.equal(withCatalogName(customHof), customHof);
+for (const [name, en] of [["랜존","Randy Johnson"], ["J. 베그월","Jeff Bagwell"], ["T. Perez","Tony Pérez"], ["C.Ripken","Cal Ripken Jr."]]) {
+  assert.equal(withCatalogName({...legacyHof, name}).enName, en);
+  assert.ok(searchPortraits("HOF", name).some(p => p.en === en));
+}
+const robinson = {...legacyHof, name:"Robinson", team:"HOU"};
+assert.equal(withCatalogName(robinson), robinson);
+assert.deepEqual([...new Set(unresolvedChoices(robinson).map(p => p.en))].sort(), ["Brooks Robinson","Jackie Robinson"]);
+for (const [name, enName] of [["데일","Don Drysdale"], ["R.워커","Larry Walker"], ["워커","Larry Walker"]]) {
+  assert.equal(withCatalogName({...legacyHof, name}).enName, enName);
+}
+assert.equal(withCatalogName({...robinson, pos:"2B"}).enName, "Jackie Robinson");
+assert.equal(withCatalogName({...robinson, pos:"3B", team:"BAL"}).enName, "Brooks Robinson");
+assert.equal(withCatalogName({...robinson, pos:"2B", name:"B. 로빈슨"}).enName, "Brooks Robinson");
+const thirdBase = {...robinson, pos:"3B", team:""};
+assert.equal(withCatalogName(thirdBase), thirdBase);
+assert.equal(unresolvedChoices(thirdBase, "LAD").length, 2);
+assert.equal(playerPortrait("로빈슨", "", "HOF", "", "", "LAD", "3B"), undefined);
+assert.equal(playerPortrait("로빈슨", "", "HOF", "", "", "BAL", "2B")?.en, "Jackie Robinson");
+
+for (const [pos, en] of [["3B", "Chipper Jones"], ["좌익수", "Chipper Jones"], ["CF", "Andruw Jones"]]) {
+  assert.equal(withCatalogName({...legacyHof, name:"존스", team:"ATL", pos}).enName, en);
+}
+assert.equal(playerPortrait("존스", "", "HOF", "ATL", "", "", "DH"), undefined);
+assert.equal(playerPortrait("맥구", "", "HOF", "워싱턴", "", "", "1루수")?.en, "Fred McGriff");
+assert.equal(playerPortrait("맥구", "", "HOF", "", "", "", "3B"), undefined);
+assert.equal(playerPortrait("맥구", "", "시그니처", "", "", "", "1B"), undefined);
+assert.equal(searchPortraits("HOF", "맥구", "", "1B")[0]?.en, "Fred McGriff");
+
+// Use the saved club and role to distinguish namesakes.
+const momentSlot = {...hudson, pos:"RP2", enName:""};
+assert.equal(withCatalogName(momentSlot).enName, "Bryan Hudson");
+assert.equal(withCatalogName({...momentSlot, pos:"2B"}).enName, "Orlando Hudson");
+assert.equal(playerPortrait("파헤스", "", "슈프림 모먼트", "", "", "STL", "CF")?.en, "Andy Pages");
+assert.equal(playerPortrait("파헤스", "", "모먼트", "", "", "", "C")?.en, "Pedro Pagés");
+assert.equal(playerPortrait("마이어스", "", "모먼트", "HOU", "", "", "CP1")?.en, "Brett Myers");
+assert.equal(playerPortrait("마틴", "", "모먼트", "", "", "", "RP3"), undefined);
+assert.equal(playerPortrait("Mustgrove", "", "슈프림 모먼트", "SD", "", "", "SP2")?.en, "Joe Musgrove");
+assert.equal(playerPortrait("Mustgrove", "", "슈프림 모먼트", "NYY", "", "", "SP2"), undefined);
+assert.equal(playerPortrait("Mustgrove", "", "시그니처", "SD")?.en, "Joe Musgrove");
+assert.deepEqual(searchPortraits("슈프림 모먼트", "파헤스", "", "CF").map(p => p.en), ["Andy Pages"]);
+assert.equal(playerPortrait("R.프레슬리", "", "모먼트", "HOU", "", "", "CP1")?.en, "Ryan Pressly");
+const unclear = {...momentSlot, name:"로드리게스", team:"SF"};
+assert.equal(withCatalogName(unclear), unclear);
+assert.equal(unresolvedChoices(unclear).length, 2);
+const customMoment = {...momentSlot, photoUrl:"my-portrait.jpg"};
+assert.equal(withCatalogName(customMoment), customMoment);
+assert.equal(playerPortrait("파헤스", "", "슈프림 모먼트", "STL", "", "", "CF"), undefined);
+assert.equal(playerPortrait("파헤스", "Andy Pages", "모먼트", "STL", "", "", "C"), undefined);
+
+const nathan = withCatalogName({...momentSlot, card:"시그니처", team:"", pos:"CP1", name:"네이선min"});
+assert.equal(nathan.team, "MIN");
+assert.equal(nathan.enName, "Joe Nathan");
+assert.equal(withCatalogName(nathan).team, "MIN");
+assert.equal(playerPortrait("오타니", "", "시그니처", "", "", "", "DH", 24)?.file, "club/upper/lad-660271.webp");
+assert.equal(playerPortrait("오타니", "", "시그니처", "", "", "", "DH"), undefined);
+assert.equal(playerPortrait("J.벌랜더", "", "WBC 블랙 시그니처", "HOU", "", "", "SP2", 2019), undefined);
+assert.equal(playerPortrait("다르빗슈 유", "", "블랙 시그니처", "TEX")?.en, "Yu Darvish");
+const cole = withCatalogName({...momentSlot, name:"게릿 콜", card:"FA 시그니처", team:"CWS", year:2019, pos:"SP1"});
+assert.equal(cole.team, "CWS");
+assert.match(playerPortrait(cole.name, cole.enName, cole.card, cole.team, "", "", cole.pos, cole.year)?.file ?? "", /hou-/);
+assert.deepEqual(ambiguousPortraitChoices("시그니처", "테일러", "", "", "", "", "CF", 17).map(p => p.en).sort(), ["Chris Taylor", "Michael A. Taylor"]);

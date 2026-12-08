@@ -1,0 +1,7 @@
+.public-deck-browser header,.public-deck-search {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.public-deck-browser h2 {margin:0}
+.public-deck-search {margin-top:16px;align-items:end}
+.public-deck-search label {display:grid;gap:4px;flex:1;min-width:130px}
+.public-deck-browser ol {padding:0;margin:0;list-style:none;max-height:60vh;overflow:auto}
+.public-deck-browser li button {display:grid;width:100%;grid-template-columns:3em minmax(0,1fr) auto auto 1em;align-items:center;gap:8px;text-align:left;margin-bottom:3px}
+.public-deck-browser li strong {overflow-wrap:anywhere}
