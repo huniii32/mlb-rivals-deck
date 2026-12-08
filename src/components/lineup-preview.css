@@ -1,0 +1,89 @@
+.stadium { container-type: inline-size; }
+.stadium .diamond {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(7px, 1.8cqw, 18px) 0;
+  align-items: start;
+  aspect-ratio: auto;
+  padding: clamp(10px, 2cqw, 22px) 4px;
+  overflow: hidden;
+  border-radius: 12px;
+  isolation: isolate;
+}
+.stadium .diamond > svg { z-index: -1; }
+.stadium .dslot {
+  position: static;
+  transform: none;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 2px;
+}
+.dslot[data-position="LF"] { grid-area: 1 / 1 / 2 / 5; }
+.dslot[data-position="CF"] { grid-area: 1 / 5 / 2 / 9; }
+.dslot[data-position="RF"] { grid-area: 1 / 9 / 2 / 13; }
+.dslot:is([data-position="LF"],[data-position="RF"],[data-position="3B"],[data-position="1B"]) { margin-top: clamp(8px, 2.5cqw, 28px); }
+.dslot[data-position="3B"] { grid-area: 2 / 1 / 3 / 4; }
+.dslot[data-position="SS"] { grid-area: 2 / 4 / 3 / 7; }
+.dslot[data-position="2B"] { grid-area: 2 / 7 / 3 / 10; }
+.dslot[data-position="1B"] { grid-area: 2 / 10 / 3 / 13; }
+.dslot[data-position="C"]  { grid-area: 3 / 5 / 4 / 9; }
+.dslot[data-position="DH"] { grid-area: 3 / 9 / 4 / 12; }
+
+.stadium button.gcard {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  align-items: center;
+  justify-items: stretch;
+  gap: 0;
+  width: min(100%, clamp(72px, 18cqw, 118px));
+  min-height: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gf-a, #66768a) 58%, #344255);
+  border-radius: 8px;
+  background: #182332;
+  color: #f0f4f8;
+  box-shadow: 0 2px 6px #07101938;
+}
+.stadium .gcard::after { display: none; }
+.stadium .gcard .card-metrics { display: contents; }
+.stadium .gcard .dc-pos, .stadium .gcard .card-score, .stadium .gcard .card-enhancement {
+  position: static;
+  align-self: center;
+  padding: 3px;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.stadium .gcard .dc-pos { grid-area: 1 / 1; text-align: left; font-size: 10px; }
+.stadium .gcard .card-score { grid-area: 1 / 2; text-align: right; font-size: clamp(10px, 2cqw, 14px); }
+.stadium .gcard .card-enhancement { grid-area: 4 / 2; color: #dfc6ff; font-size: 10px; text-align: right; }
+.stadium .gcard .gc-artbox { grid-area: 2 / 1 / 3 / -1; position: relative; inset: auto; width: 100%; aspect-ratio: 1.3; background: #273448; }
+.stadium .gcard .gc-team { position: absolute; bottom: 2px; left: 2px; font-size: 9px; line-height: 1.2; max-width: 90%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: #14202ce0; }
+.stadium .gcard .gc-diff { bottom: 2px; right: 1px; }
+.stadium .gcard .gc-name {
+  grid-area: 3 / 1 / 4 / -1; padding: 2px 3px 0; margin: 0;
+  display: grid; place-content: center; min-height: 2.65em;
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.23; text-align: center;
+  font-size: clamp(11px, 1.8cqw, 14px); background: transparent; letter-spacing: 0;
+}
+.stadium .gcard .dc-grade { grid-area: 4 / 1 / 5 / -1; text-align: left; padding: 2px 2.4em 2px 3px; min-height: 0; white-space: normal; overflow-wrap: anywhere; color: #b9c8d8; }
+.stadium button.gcard.empty { display: flex; justify-content: center; align-items: center; align-self: stretch; min-height: 70px; border-style: dashed; }
+.stadium .rotation-title { margin: 16px 0 8px; }
+.stadium .prow { display: flex; flex-wrap: wrap; gap: 6px; }
+.stadium > .prow { justify-content: center; }
+.stadium .relief-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 10px; margin-top: 12px; }
+.stadium .bullpen-group { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.stadium .bullpen-group h4 { margin: 0 0 8px; }
+.stadium .bullpen-slot { flex: 0 1 calc(50% - 3px); max-width: 118px; min-width: 0; }
+.stadium .bullpen-slot .gcard { width: 100%; }
+@container (max-width: 540px) {
+  .stadium .relief-groups { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+  .stadium .bullpen-group { padding: 4px; }
+  .stadium .bullpen-group .prow { gap: 4px; }
+  .stadium .bullpen-slot { flex-basis: calc(50% - 2px); }
+  .stadium > .prow { flex-wrap: nowrap; justify-content: start; overflow-x: auto; padding: 3px 1px 6px; }
+  .stadium > .prow .gcard { flex: 0 0 max(72px, calc((100% - 24px) / 5)); }
+}

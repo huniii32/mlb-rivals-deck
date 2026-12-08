@@ -90,7 +90,7 @@ function frameVars(t: GradeTheme): CSSProperties {
     "--gf-b": t.frame[1],
     "--gf-c": t.frame[2],
     "--gf-glow": t.glow,
-    boxShadow: `0 0 12px ${t.glow}66`,
+
   } as CSSProperties;
 }
 
@@ -114,22 +114,16 @@ export function GameCard({
       className="pcard dcard gcard"
       style={frameVars(gradeTheme(card))}
       onClick={onClick}
-      title={`${name} — 클릭하면 입력 팝업`}
+      title={`${pos} · ${name} · ${card}`}
     >
-      <span className="gc-top">
-        <span className="gc-tags">
-          <span className="dc-pos">{pos}</span>
-          {team && <b className="gc-team">{team.slice(0, 3)}</b>}
-        </span>
-      </span>
-      {diff !== undefined && diff !== 0 && (
-        <b className="gc-diff" style={{ color: diff > 0 ? "var(--good)" : "var(--danger)" }}>
-          {diff > 0 ? "+" : ""}{diff.toFixed(1)}
-        </b>
-      )}
+      <span className="dc-pos">{pos}</span>
+      <CardMetrics score={score} enhancement={enhancement} />
       <span className="gc-artbox">
-        <CardMetrics score={score} enhancement={enhancement} />
         <PlayerPortrait year={year} preferredTeam={preferredTeam} className="gc-img" name={name} enName={enName} photoUrl={artUrl} wbcCountry={wbcCountry} kind={kind} pos={pos} team={team} card={card} />
+        {team && <b className="gc-team">{team}</b>}
+        {diff !== undefined && diff !== 0 && <b className="gc-diff" style={{ color:diff > 0 ? "var(--good)" : "var(--danger)" }}>
+          {diff > 0 ? "+" : ""}{diff.toFixed(1)}
+        </b>}
       </span>
       <span className="gc-name">{name}</span>
       <span className="dc-grade">{shortCardName(card)}</span>

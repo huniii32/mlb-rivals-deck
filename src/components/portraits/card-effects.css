@@ -77,7 +77,3 @@
 @media (prefers-reduced-motion: no-preference) {
   .grade-portrait::after { animation: hof-gold-glint 7s ease-in-out infinite; }
 }
-
-.gcard .gc-artbox:has(>img.full-body-art[src*="/media/hof/"]) {
-  position: absolute;
-}
