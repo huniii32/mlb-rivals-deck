@@ -40,7 +40,7 @@ export function Stadium({
       <button
         className={`player-card ${!p.name ? "vacant" : ""}`}
         onClick={() => onSelect(p)}
-        aria-label={`${p.pos} ${p.name || "선수 등록"}${p.needsSelection ? " · 선수 선택" : ""}`}
+        aria-label={`${p.pos} ${p.displayName || "선수 등록"}${p.needsSelection ? " · 선수 선택" : ""}`}
       >
         {p.name ? (
           <>
@@ -51,7 +51,7 @@ export function Stadium({
               <CardMetrics score={p.score} enhancement={p.enhLv} />
             </div>
             <div className="player-caption">
-              <strong>{p.name}</strong>
+              <strong title={p.name}>{p.displayName}</strong>
               <span className={p.needsSelection ? "pick-needed" : undefined}>{p.needsSelection ? "선수 선택 ›" : cardDisplayName(p.card)}</span>
             </div>
           </>

@@ -56,7 +56,7 @@ export function PortraitPicker({player, update, updateIdentity, preferredTeam = 
         setEditing(false);
       }}>
         <img alt="" src={import.meta.env.BASE_URL+"media/"+p.file} loading="lazy"/>
-        <span><strong>{p.name}</strong><small>{p.en} · {findTeam(p.team)?.name ?? p.team}{suggestedClub === p.team && " · 덱 선호 구단"}</small></span>
+        <span><strong>{p.shortName}</strong><small>{p.en} · {findTeam(p.team)?.name ?? p.team}{suggestedClub === p.team && " · 덱 선호 구단"}</small></span>
       </button>
     </li>)}</ul>}
     {options.length > 30 && <small>검색 결과 {options.length}개 중 처음 30개입니다. 이름을 더 입력해 주세요.</small>}

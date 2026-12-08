@@ -23,6 +23,26 @@ function artworkGrades(p: Entry): string[] {
 }
 const entries = new Map<string, Entry[]>();
 const bySubject = new Map(index.map(p => [p.team + "/" + p.pid, p]));
+const listedShortNames = new Map<number, string>();
+const initialled = /^(?:[A-Z]+\.\s*)+[가-힣]/;
+for (const row of index) {
+  const listed = row.names[0];
+  if (initialled.test(listed)) listedShortNames.set(row.pid, listed);
+}
+
+export function clubShortName(row: Entry) {
+  const short = initialled.test(row.names[0]) ? row.names[0] : listedShortNames.get(row.pid) ?? row.names.find(name => initialled.test(name));
+  if (short) return short.replace(/\.\s*(?=[가-힣])/, ". ");
+  const [ko, en] = row.names;
+  // These Korean listings put the family name first.
+  if (en === "Roki Sasaki") return "R. 사사키";
+  if (en === "Yu Darvish") return "Y. 다르빗슈";
+  const parts = ko.split(/\s+/);
+  if (parts.length < 2 || !/^[A-Za-z]/.test(en)) return ko;
+  const given = parts.shift()!;
+  const initial = /^[A-Z]{2,3}$/.test(given) ? given : en[0].toUpperCase();
+  return initial + ". " + parts.join(" ");
+}
 const namesById = new Map<number, Set<string>>();
 
 // The same person's Korean full name may only be listed on one club or national card.
@@ -32,7 +52,7 @@ const legacyNames: Record<number, string[]> = {
 };
 for (const p of index) {
   const names = namesById.get(p.pid) ?? new Set<string>();
-  for (const name of [...p.names, ...(legacyNames[p.pid] ?? [])]) {
+  for (const name of [clubShortName(p), ...p.names, ...(legacyNames[p.pid] ?? [])]) {
     names.add(portraitKey(name));
     const surname = name.match(/^[A-Z.]+\.\s*(.+)$/)?.[1];
     if (surname) names.add(portraitKey(surname));
@@ -198,10 +218,10 @@ export function portraitEligibility(team: string, pid: number) {
 }
 
 function clubChoice(p: Entry) {
-  return {name:p.names[0], en:p.names[1], team:p.team, file:p.file};
+  return {name:p.names[0], shortName:clubShortName(p), en:p.names[1], team:p.team, file:p.file};
 }
 function hofChoice(p: typeof hof.players[number], team: string) {
-  return {name:p.name, en:p.enName, team, file:"hof/"+hofPortraitFile(p, team)};
+  return {name:p.name, shortName:p.shortName, en:p.enName, team, file:"hof/"+hofPortraitFile(p, team)};
 }
 
 // Offer exact candidates from the same scope used for automatic matching.

@@ -4,7 +4,7 @@ import { applyHofMask } from "./portraits/hofMask";
 import "./portraits/card-effects.css";
 import { shortCardName } from "../lib/cardNames";
 import { useState, type CSSProperties } from "react";
-import { playerPortrait } from "../lib/playerPortraits";
+import { lineupPlayerName, playerPortrait } from "../lib/playerPortraits";
 import type { Kind } from "../lib/engine";
 import { gradeTheme, type GradeTheme } from "./card/theme";
 import { ROLE, variantOf } from "./card/figure";
@@ -125,7 +125,7 @@ export function GameCard({
           {diff > 0 ? "+" : ""}{diff.toFixed(1)}
         </b>}
       </span>
-      <span className="gc-name">{name}</span>
+      <span className="gc-name">{lineupPlayerName(name, enName, card, team, wbcCountry, preferredTeam, pos, year)}</span>
       <span className="dc-grade">{shortCardName(card)}</span>
     </button>
   );

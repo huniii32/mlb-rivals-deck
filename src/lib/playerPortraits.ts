@@ -3,7 +3,7 @@ import { hofCandidates, hofPlayer, hofPortraitFile, hofTeamFor, portraitKey } fr
 import { portraitClub, nameWithClub } from "./portraitIdentity";
 
 import {cardDisplayName} from "./cardNames";
-import {ambiguousPortraitChoices, displayPortraitEntry, usesClubPositions, portraitForTeam} from "./portraitCatalog";
+import {ambiguousPortraitChoices, clubShortName, displayPortraitEntry, usesClubPositions, portraitForTeam} from "./portraitCatalog";
 import {portraitGrades} from "./portraitGrades";
 const gradeKeys = new Map(Object.entries(portraitGrades).map(([code, label]) => [label, code]));
 
@@ -21,6 +21,11 @@ const byName = new Map(portraits.flatMap(p =>
 export function playerPortrait(name: string, enName = "", card = "", team = "", wbcCountry = "", preferredTeam = "", pos = "", year: number | string = "") {
   const match = resolvePortrait(name, enName, card, team, wbcCountry, preferredTeam, pos, year);
   return match && {...match, url: `${import.meta.env.BASE_URL}media/${match.file}`};
+}
+
+export function lineupPlayerName(name: string, enName = "", card = "", team = "", country = "", preferredTeam = "", pos = "", year: number | string = "") {
+  if (!name.trim()) return name;
+  return resolvePortrait(name, enName, card, team, country, preferredTeam, pos, year)?.shortName ?? name;
 }
 
 function resolvePortrait(name: string, enName: string, card: string, team: string, wbcCountry: string, preferredTeam: string, pos: string, year: number | string) {
@@ -44,19 +49,19 @@ function lookupPortrait(name: string, enName: string, card: string, team: string
   if (hof) {
     const hofTeam = hofTeamFor(hof, team);
     const file = hofPortraitFile(hof, hofTeam);
-    return file ? {name:hof.name, en:hof.enName, hofTeam, file:"hof/"+file, fullBody: true, themed: false, sampleTeam: team.trim() ? undefined : hof.teams[0]} : undefined;
+    return file ? {name:hof.name, shortName:hof.shortName, en:hof.enName, hofTeam, file:"hof/"+file, fullBody: true, themed: false, sampleTeam: team.trim() ? undefined : hof.teams[0]} : undefined;
   }
   const grade = gradeKeys.get(cardDisplayName(card));
   if (card === "명예의 전당" || card.toUpperCase() === "HOF") return undefined;
   const entry = displayPortraitEntry(grade ?? card, team, name, enName, wbcCountry, pos, preferredTeam, year);
-  if (entry) return {name:entry.names[0], en:entry.names[1], file:entry.file, fullBody: true, themed: true, sampleTeam: team.trim() || grade?.startsWith("WBC") ? undefined : entry.team};
+  if (entry) return {name:entry.names[0], shortName:clubShortName(entry), en:entry.names[1], file:entry.file, fullBody: true, themed: true, sampleTeam: team.trim() || grade?.startsWith("WBC") ? undefined : entry.team};
   if (grade) return undefined;
   const fallback = byName.get(portraitKey(enName)) ?? byName.get(portraitKey(name));
   if (!fallback) return undefined;
   const club = portraitClub(team) || fallback.team;
   const subject = portraitForTeam(club, fallback.pid);
   const file = subject?.file ?? (club === fallback.team ? fallback.file : undefined);
-  return file ? {name:subject?.names[0] ?? fallback.aliases[1], en:subject?.names[1] ?? fallback.aliases[fallback.aliases.length-1], file, fullBody: false, themed: false, sampleTeam: undefined} : undefined;
+  return file ? {shortName:subject ? clubShortName(subject) : undefined, name:subject?.names[0] ?? fallback.aliases[1], en:subject?.names[1] ?? fallback.aliases[fallback.aliases.length-1], file, fullBody: false, themed: false, sampleTeam: undefined} : undefined;
 }
 
 // Only persist identities established by the saved player fields. A preferred club can

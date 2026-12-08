@@ -3,7 +3,7 @@ import {existsSync} from "node:fs";
 import entries from "../../src/data/portraits/portraitIndex.json";
 import {ambiguousPortraitChoices, displayPortraitEntry, searchPortraits, portraitEntry} from "../../src/lib/portraitCatalog";
 import {blankPlayer} from "../../src/lib/deck";
-import {playerPortrait, unresolvedChoices, withCatalogName} from "../../src/lib/playerPortraits";
+import {lineupPlayerName, playerPortrait, unresolvedChoices, withCatalogName} from "../../src/lib/playerPortraits";
 import {portraitGrades} from "../../src/lib/portraitGrades";
 import {gradeTheme} from "../../src/components/card/theme";
 
@@ -170,3 +170,11 @@ const cole = withCatalogName({...momentSlot, name:"게릿 콜", card:"FA 시그�
 assert.equal(cole.team, "CWS");
 assert.match(playerPortrait(cole.name, cole.enName, cole.card, cole.team, "", "", cole.pos, cole.year)?.file ?? "", /hou-/);
 assert.deepEqual(ambiguousPortraitChoices("시그니처", "테일러", "", "", "", "", "CF", 17).map(p => p.en).sort(), ["Chris Taylor", "Michael A. Taylor"]);
+
+for (const card of ["명예의 전당", "시그니처"]) {
+  const ripken = searchPortraits(card, "립켄", "", "SS").find(p => p.team === "BAL" && p.en === "Cal Ripken Jr.");
+  assert.equal(ripken?.shortName, "C. 립켄 주니어");
+  assert.equal(lineupPlayerName("칼 립켄 주니어", "", card, "BAL", "", "", "SS"), "C. 립켄 주니어");
+}
+assert.equal(lineupPlayerName("애런 저지", "Aaron Judge", "시그니처", "NYY"), "A. 저지");
+assert.equal(lineupPlayerName("이름 확인 중", "", "시그니처", "NYY"), "이름 확인 중");
