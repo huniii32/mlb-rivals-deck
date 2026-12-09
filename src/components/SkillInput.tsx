@@ -1,3 +1,5 @@
+import { SkillMark } from "./SkillMark";
+import { SkillEffectDetails } from "./SkillEffectDetails";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, SkillTables } from "../lib/engine";
 import { LOOKUP, fmtScore, skillScore, suggestSkills } from "../lib/engine";
@@ -81,21 +83,22 @@ export function SkillInput({ kind, value, onChange, tables }: {
 }
 
 /** 스킬 슬롯 1칸: 라벨 + 점수/표없음 pill + 입력 (팝업 에디터·스킬 비교 공용) */
-export function SkillSlot({ label, n, kind, value, tables, onChange, applied }: {
+export function SkillSlot({ label, n, kind, value, tables, onChange, applied, baseline }: {
   label: string;
   n: number;
   kind: Kind;
   value: string;
   tables: SkillTables;
   onChange: (v: string) => void;
+  baseline?: Record<string, number>;
   applied?: {name: string; score: number | null; note?: string};
 }) {
   const sc = applied ? applied.score : value.trim() ? skillScore(kind, value, tables) : 0;
   const appliedName = applied?.name ?? value;
   const detail = HOF19_SKILLS.find(s => s.kind === kind && s.name === appliedName) ?? NEW_SKILLS.find(s => s.kind === kind && s.name === appliedName);
   return (
-    <label>
-      <span className="sk-head">{label}{n}
+    <div><label>
+      <span className="sk-head"><SkillMark kind={kind} name={value} />{label}{n}
         {sc !== null && value.trim() !== "" && <b className="pill">+{fmtScore(sc)}</b>}
         {sc === null && <b className="pill bad-pill">점수·조건 확인</b>}
       </span>
@@ -103,5 +106,7 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied }: 
       {applied?.note && <small className="muted">{applied.note}</small>}
       {detail && <small className="muted">{detail.formula} · <a href={detail.source} target="_blank" rel="noreferrer">공식 효과 근거</a></small>}
     </label>
+      <SkillEffectDetails kind={kind} name={applied?.name || value} baseline={applied?.score ? baseline : undefined} referenceOnly={!!applied && (applied.score === null || (applied.score === 0 && !!applied.note?.includes("미적용")))} />
+    </div>
   );
 }

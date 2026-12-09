@@ -24,7 +24,7 @@
 
 등급을 먼저 뽑고 선택 범위 안의 해당 등급 **카드 항목을 균등 추첨**합니다. 개별 카드의 결합 확률은 공식 조합 표에서 확인되지 않아 이 부분은 모델 가정입니다.
 
-재수집: `python3 scripts/import_combination_roster.py --refresh`. 원본 캐시는 `data/combination-roster/`에, 검증된 결과와 원본 URL·SHA-256은 `src/data/combinationPlayers.json`에 저장합니다.
+재수집: `python3 scripts/imports/import_combination_roster.py --refresh`. 원본 캐시는 `data/combination-roster/`에, 검증된 결과와 원본 URL·SHA-256은 `src/data/decks/combinationPlayers.json`에 저장합니다.
 
 ## 후보와 선택
 
@@ -41,9 +41,9 @@
 
 - [조합·확정권 공식 안내](https://community.withhive.com/MLB9IRIVALS/ko/board/9/16627)
 - [현재 공식 확률표](https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261105/RV1105LD.htm)
-- `scripts/verify-combination-roster.ts`: 명단 수·고유 ID·30개 구단·39개 선택 범위, 셔플 보존, 실제 획득과 후보 포함 빈도 검증.
-- `scripts/test_combination_roster.py`: 이름 정규화, 구단 별칭, 테마 구분, 모호한 명단 일치 거부 검증.
-- `scripts/verify-moment-combination.ts`: 기존 재료별 합산 확률과 셔플·선택 공통 함수 회귀 검증. 보호권 없는 재료 선택 UI는 제공하지 않습니다.
+- `scripts/checks/verify-combination-roster.ts`: 명단 수·고유 ID·30개 구단·39개 선택 범위, 셔플 보존, 실제 획득과 후보 포함 빈도 검증.
+- `scripts/imports/test_combination_roster.py`: 이름 정규화, 구단 별칭, 테마 구분, 모호한 명단 일치 거부 검증.
+- `scripts/checks/verify-moment-combination.ts`: 기존 재료별 합산 확률과 셔플·선택 공통 함수 회귀 검증. 보호권 없는 재료 선택 UI는 제공하지 않습니다.
 - 브라우저: 선수·테마 표시, 구단·지구·리그 제한, 셔플 중 정보 숨김, 97회 당첨 시 재료 291장·보호권 97장·확정권 97장, 명단 검색·더 보기, 모바일·태블릿·데스크톱 화면 검증.
 
 

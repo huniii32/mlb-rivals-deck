@@ -1,4 +1,4 @@
-import roster from '../data/rivalsSeries-20261119.json';
+import roster from '../data/rivals-series/rivalsSeries-20261119.json';
 import {calculateBuffs} from './rivalsSeriesBuffs';
 
 export interface SeriesPlayer {

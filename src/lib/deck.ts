@@ -1,3 +1,5 @@
+import {withCatalogName} from "./playerPortraits";
+import {portraitClub} from "./portraitIdentity";
 import type { Chem, Kind, PlayerInput } from "./engine";
 import { migrateSkillName } from "./engine";
 import { BULLPEN_ROLES, BULLPEN_ROWS, MAX_BULLPEN, ROLE_LIMITS, bullpenCounts, bullpenRole, normalizeTactics } from "./bullpen";
@@ -74,7 +76,7 @@ const statValue = (v: unknown) => v === "" || (typeof v === "number" && Number.i
 export const normalizePlayer = (p: PlayerInput): PlayerInput => ({
   ...blankPlayer(p.excelRow, p.kind, p.pos, p.order ?? ""),
   ...p,
-  enName: p.enName ?? "", photoUrl: p.photoUrl ?? "", team: p.team ?? "",
+  enName: p.enName ?? "", photoUrl: p.photoUrl ?? "", team: portraitClub(p.team ?? ""),
   ...Object.fromEntries(STAT_ARRAYS.map(key => [key, Array.from({ length: 3 }, (_, i) => p[key]?.[i] ?? "")])),
   skills: Array.from({ length: 4 }, (_, i) => migrateSkillName(p.kind, p.skills?.[i] ?? "")) as PlayerInput["skills"],
 });
@@ -101,7 +103,7 @@ export function isDeck(d: unknown): d is Deck {
   if (!Array.isArray(players) || players.length < 14 || players.length > MAX_PLAYERS) return false;
   if (!players.every((p) => p && typeof p.name === "string" && typeof p.pos === "string" && Number.isInteger(p.excelRow))) return false;
   if (!players.every(p => {
-    for (const key of ["card", "team", "photoUrl", "enName", "wbcCountry"]) if (p[key] !== undefined && typeof p[key] !== "string") return false;
+    for (const key of ["card", "team", "portraitTeam", "photoUrl", "enName", "wbcCountry"]) if (p[key] !== undefined && typeof p[key] !== "string") return false;
     for (const key of ["year", "cardOvr", "order", "transLv", "enhLv", "pohLv"]) if (p[key] !== undefined && !statValue(p[key])) return false;
     for (const key of STAT_ARRAYS) if (p[key] !== undefined && (!Array.isArray(p[key]) || p[key].length > 3 || !p[key].every(statValue))) return false;
     if (p.skills !== undefined && (!Array.isArray(p.skills) || p.skills.length > 4 || !p.skills.every((v: unknown) => typeof v === "string"))) return false;
@@ -126,7 +128,7 @@ export function normalizeRoster(players: PlayerInput[]): PlayerInput[] {
 export function normalizeDeck(d: Deck): Deck {
   const chem = { ...DEFAULT_CHEM, ...d.chem };
   delete chem.comebackFlag;
-  return { ...d, id: d.id ?? newId(), name: d.name ?? "가져온 덱", updatedAt: d.updatedAt ?? Date.now(), flags: d.flags ?? {}, yearInputs: d.yearInputs ?? {}, chem, players: normalizeRoster(d.players), bullpenTactics: normalizeTactics(d.bullpenTactics) };
+  return { ...d, id: d.id ?? newId(), name: d.name ?? "가져온 덱", updatedAt: d.updatedAt ?? Date.now(), flags: d.flags ?? {}, yearInputs: d.yearInputs ?? {}, chem, players: normalizeRoster(d.players).map(withCatalogName), bullpenTactics: normalizeTactics(d.bullpenTactics) };
 }
 
 /** 역할별 배치 수 변경. 감소 시 빈 슬롯부터 제거하고, 선수 삭제 확인은 호출자가 담당한다. */

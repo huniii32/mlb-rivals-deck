@@ -1,4 +1,4 @@
-import source from "../data/skillProbabilities.json";
+import source from "../data/skills/skillProbabilities.json";
 
 export const POSITIONS = { SP: "선발 투수", RP: "중계 투수", CP: "마무리 투수", C: "포수", "1B": "1루수", "2B": "2루수", "3B": "3루수", SS: "유격수", LF: "좌익수", CF: "중견수", RF: "우익수", DH: "지명타자" } as const;
 export type SimPosition = keyof typeof POSITIONS;

@@ -1,8 +1,8 @@
 import { HOF19_SKILLS, resolveHofSkill, handlebarTeamLevel } from "./hofSkills";
 import { NEW_SKILLS } from "./skillUpdates";
 import { WBC_CLUB_BONUS, WBC_SKILLS, hasWbcClubBonus, resolveWbcSkill } from "./wbcSkills";
-import lookup from "../data/lookup.json";
-import { flags as workbookFlags } from "../data/deckrules.json";
+import lookup from "../data/decks/lookup.json";
+import { flags as workbookFlags } from "../data/decks/deckrules.json";
 import { ROLE_PROFILES, bullpenRole, tacticBonuses } from "./bullpen";
 import type { BullpenRole, BullpenTactics } from "./bullpen";
 import { additionalTeamScore } from "./teamBuffs";
@@ -50,6 +50,7 @@ export interface PlayerInput {
   wbcCountry?: string; // WBC 카드 뒷면 국가 코드. 기존 덱은 미입력으로 유지.
   year: number | "";
   enName: string; // Wikimedia Commons 검색용 영문명
+  portraitTeam?: string; // FA 미페에서 선택한 원 소속 구단
   photoUrl: string; // 수동 사진 URL (직접 지정 시 우선)
   base: [number | "", number | "", number | ""];
   train: [number | "", number | "", number | ""];
@@ -359,7 +360,7 @@ export function calcPlayer(
     const relieverOnly = /^\[S[0-4]\](신속한처리|레버리지릴리퍼|승리공식|컴백플래그)\(/i.test(normalizeSkillKey(s));
     if (p.kind === "pitcher" && relieverOnly && (!role || role === "closer")) {
       warnings.push(`${s}: 중계 투수 전용 효과 미적용`);
-      return {name: s, score: 0};
+      return {name: s, score: 0, note: "중계 투수 전용 효과 미적용"};
     }
     const applied = resolveHofSkill(p, s) ?? resolveWbcSkill(p, s, ctx.players);
     if (applied) {

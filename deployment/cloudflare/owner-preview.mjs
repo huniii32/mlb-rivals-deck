@@ -15,7 +15,8 @@ export function cookie(request, name) {
 
 function safeReturn(value) {
   if (value === "/event-demo/") return "/event-demo/?view=admin";
-  return ["/", "/event-demo/", "/event-demo/?view=admin", "/rivals-series-demo/"].includes(value) ? value : "/event-demo/?view=admin";
+  if (value === "/demo/hof-art" || value === "/demo/hof-art/") return "/demo/hof-art/?view=illustrations";
+  return ["/demo/hof-art/?view=illustrations", "/event-control/", "/event-control/?tab=portraits", "/", "/?testDeck=lad", "/?testDeck=matching", "/event-demo/", "/event-demo/?view=admin", "/rivals-series-demo/", "/demo/player-editor/"].includes(value) ? value : "/event-demo/?view=admin";
 }
 
 function loginPage(status = 401, wrong = false, returnTo = "/event-demo/?view=admin") {

@@ -147,9 +147,9 @@ h4 { margin: 12px 0 6px; font-size: 13.5px; }
 .scoreboard .sb-total b { font-size: 26px; color: #ffd166; }
 [data-theme="light"] .scoreboard .sb-total b { color: #b45309; }
 
-.diamond { position: relative; width: 100%; aspect-ratio: 100/90; margin: 6px 0 10px; padding-top: 60px; }
-.diamond svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dslot { position: absolute; transform: translate(-50%, -50%) scale(var(--k, 1)); }
+.diamond { position: relative; width: 100%; margin: 6px 0 10px; }
+.diamond > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
 
 /* 선수 카드 */
 .pcard {
@@ -168,7 +168,6 @@ h4 { margin: 12px 0 6px; font-size: 13.5px; }
 }
 .pcard.empty { border-style: dashed; opacity: 0.65; min-height: 66px; box-shadow: none; }
 /* 도감식 카드 */
-/* 라인업 카드 지오메트리(110x150, 그림 하단 48px)는 LineupView.tsx의 FIELD_NOMINAL_W와 함께 조정 */
 .dcard { width: 110px; min-height: 150px; padding: 0; justify-content: flex-start; }
 .dcard.empty { min-height: 84px; justify-content: center; }
 .dc-pos { font-size: 10px; font-weight: 800; background: rgba(0, 0, 0, 0.55); border-radius: 4px; padding: 1px 5px; color: #7dd3fc; }
@@ -203,11 +202,11 @@ h4 { margin: 12px 0 6px; font-size: 13.5px; }
 .gc-top { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; padding: 2px 4px 0; z-index: 1; position: relative; }
 .gc-ovr { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
   color: #ffd166; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-.gc-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.gc-tags { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .gc-team { font-size: 10px; font-weight: 800; letter-spacing: 0.05em; color: #ffd166;
   border: 1px solid rgba(255, 209, 102, 0.7); border-radius: 4px; padding: 0 4px;
   background: rgba(0, 0, 0, 0.45); }
-.gc-diff { position: absolute; top: 3px; left: 6px; z-index: 2; font-size: 10.5px; font-weight: 800;
+.gc-diff { position: absolute; bottom: 48px; right: 3px; z-index: 2; font-size: 10.5px; font-weight: 800;
   padding: 1px 5px; border-radius: 4px; background: rgba(0, 0, 0, 0.55);
   font-variant-numeric: tabular-nums; }
 /* 일러스트: 카드 상단부터 이름 띠 바로 위까지 채움 (bottom = 이름 띠 25 + gap 2 + 등급 18 + padding 3 = 48px) */
@@ -319,6 +318,12 @@ h4 { margin: 12px 0 6px; font-size: 13.5px; }
 .share-dot { width: 9px; height: 9px; border-radius: 999px; flex: none; }
 
 /* 공지사항: 날짜별 그룹 + 섹션 */
+.hof-gallery-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 10px; background: #173334; color: #fbf2df; text-decoration: none; }
+.hof-gallery-link small { display: block; color: #d3deda; }
+.hof-notice-cards { display:flex; flex-shrink:0; gap:5px; }
+.hof-notice-cards .portrait-stage { display:grid; place-items:center; border:1px solid #be9550; border-radius:4px; }
+.hof-gallery-link img { height: 58px; width: 51px; object-fit: contain; }
+@media (max-width: 420px) { .hof-gallery-link img { height: 38px; width: 32px; } }
 .patchnotes { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
 .patchnote-day { padding: 16px 0; border-top: 1px solid var(--border); }
 .patchnote-day:first-child { padding-top: 4px; border-top: none; }
@@ -410,7 +415,6 @@ button.dia-opt.on { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 2
   .topbar { margin: 0 -12px 12px; padding: 10px 12px; }
   .brand small { display: none; }
   .pcard { width: 68px; min-height: 90px; }
-  .diamond { padding-top: 52px; }
   .dcard { width: 70px; min-height: 92px; }
   .gc-ovr { font-size: 14px; }
   .scoreboard > div { min-width: 0; padding: 6px 10px; }
@@ -422,11 +426,6 @@ button.dia-opt.on { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 2
   .ed-stats td, .ed-stats th { padding: 6px 4px; font-size: 12.5px; }
   .ed-stats input { font-size: 12.5px; padding: 6px 4px; }
 }
-
-/* 다이아몬드 안 카드는 항상 공칭 크기 — 작은 화면은 .dslot의 scale(--k)로 축소 (위의 모바일/비교 오버라이드보다 우선) */
-.diamond .dcard { width: 110px; min-height: 150px; }
-.diamond .dcard.empty { min-height: 84px; }
-.diamond .gc-ovr { font-size: 18px; }
 
 /* 공개 랭킹 목록에 집중하고 개별 동작은 선택한 덱 아래에 표시한다. */
 .ranking-board { padding: 28px; }
@@ -747,3 +746,8 @@ button.dia-opt.on { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 2
 
 .sim-results-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .sim-results-heading h3 {margin:0}
+
+.skill-mark { display: inline-block; box-sizing: border-box; width: 26px; height: 26px; padding: 3px; border-radius: 6px; flex: none; }
+.skill-mark.batter { background: #184941; color: #acfae2; }
+.skill-mark.pitcher { background: #2b4270; color: #cce2ff; }
+.sk-head .skill-mark { margin-inline-end: 6px; }

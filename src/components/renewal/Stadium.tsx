@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
-import { PlayerArt } from "../../components/CardArt";
+import { CardMetrics } from "../CardMetrics";
+import { portraitLookupTeam } from "../../lib/playerPortraits";
+import { PlayerPortrait } from "../../components/CardArt";
 import { cardDisplayName } from "../../lib/cardNames";
 import { BULLPEN_ROLES, ROLE_LABELS } from "../../lib/bullpen";
 import type { RosterPlayer as Player } from "./Lineup";
@@ -16,12 +18,12 @@ const FIELD: Record<string, [number, number]> = {
 };
 export function Stadium({
   players,
-  group,
+  group, preferredTeam,
   onSelect,
   onAdd,
 }: {
   players: Player[];
-  group: string;
+  group: string; preferredTeam?: string;
   onSelect: (p: Player) => void;
   onAdd: () => void;
 }) {
@@ -39,30 +41,19 @@ export function Stadium({
       <button
         className={`player-card ${!p.name ? "vacant" : ""}`}
         onClick={() => onSelect(p)}
-        aria-label={`${p.pos} ${p.name || "선수 등록"}`}
+        aria-label={`${p.pos} ${p.displayName || "선수 등록"}${p.needsSelection ? " · 선수 선택" : ""}`}
       >
         {p.name ? (
           <>
             <div className="player-art">
-              {p.photoUrl ? (
-                <img className="gc-art" src={p.photoUrl} alt={p.name} />
-              ) : (
-                <PlayerArt
-                  kind={bat ? "batter" : "pitcher"}
-                  pos={p.artPos}
-                  team={p.team}
-                  card={p.card}
-                />
-              )}
+              <PlayerPortrait bullpen={p.bullpenRole} year={p.year} preferredTeam={preferredTeam} className="gc-art" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl}
+                kind={bat ? "batter" : "pitcher"} pos={p.artPos} team={portraitLookupTeam(p)} card={p.card} />
               <span className="position">{p.pos}</span>
-              <b>{p.score.toFixed(1)}</b>
-              {p.enhLv !== "" && (
-                <span className="enhancement">+{p.enhLv}</span>
-              )}
+              <CardMetrics score={p.score} enhancement={p.enhLv} />
             </div>
             <div className="player-caption">
-              <strong>{p.name}</strong>
-              <span>{cardDisplayName(p.card)}</span>
+              <strong title={p.name}>{p.displayName}</strong>
+              <span className={p.needsSelection ? "pick-needed" : undefined}>{p.needsSelection ? "선수 선택 ›" : cardDisplayName(p.card)}</span>
             </div>
           </>
         ) : (

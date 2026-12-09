@@ -1,4 +1,4 @@
-import data from '../data/combinationPlayers.json';
+import data from '../data/decks/combinationPlayers.json';
 import { browserRandom, type Random } from './skillSimulator';
 import { TEAMS, LEAGUES, DIVISIONS, type Team, type League, type Division } from "./mlbTeams";
 export { TEAMS, LEAGUES, DIVISIONS, type Team, type League, type Division } from "./mlbTeams";

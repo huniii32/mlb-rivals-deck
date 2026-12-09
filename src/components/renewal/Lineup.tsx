@@ -1,3 +1,4 @@
+import {lineupPlayerName, portraitLookupTeam, unresolvedChoices} from "../../lib/playerPortraits";
 import { useState } from "react";
 import type { Deck } from "../../lib/deck";
 import { deckTotals, type PlayerResult } from "../../lib/engine";
@@ -11,11 +12,17 @@ import { cardDisplayName } from "../../lib/cardNames";
 import { Stadium } from "./Stadium";
 
 export type RosterPlayer = {
+  year?: number | "";
   name: string;
   pos: string;
   artPos: string;
+  portraitTeam?: string;
+  displayName: string;
+  needsSelection: boolean;
   card: string;
   team: string;
+  enName?: string;
+  wbcCountry?: string;
   photoUrl: string;
   score: number;
   skill: number | null;
@@ -36,12 +43,14 @@ export function RenewalLineup({
   results,
   onSelect,
   openSettings,
+  openMatchup,
   openGuide,
 }: {
   deck: Deck;
   results: PlayerResult[];
   onSelect: (row: number) => void;
   openSettings: (setting: Setting) => void;
+  openMatchup: () => void;
   openGuide: () => void;
 }) {
   const [view, setView] = useState<"art" | "table">("art");
@@ -54,6 +63,8 @@ export function RenewalLineup({
       ...p,
       bullpenRole: role ?? undefined,
       artPos: p.pos,
+      displayName: lineupPlayerName(p.name, p.enName, p.card, portraitLookupTeam(p), p.wbcCountry, deck.preferredTeam, p.pos, p.year),
+      needsSelection: unresolvedChoices(p, deck.preferredTeam).length > 0,
       pos: role ? `${ROLE_LABELS[role]}${ordinal}` : p.pos,
       score: results[i].total,
       skill: results[i].skill,
@@ -128,6 +139,7 @@ export function RenewalLineup({
               </h2>
               <p>선수를 선택해 능력치와 스킬을 편집하세요.</p>
             </div>
+            <button onClick={openMatchup}>타자 VS 투수</button>
             <div className="segmented" role="group" aria-label="라인업 보기">
               {(["art", "table"] as const).map((v) => (
                 <button
@@ -158,7 +170,7 @@ export function RenewalLineup({
             </small>
           </div>
           {view === "art" ? (
-            <Stadium
+            <Stadium preferredTeam={deck.preferredTeam}
               players={shown}
               group={group}
               onSelect={(p) => onSelect(p.excelRow)}
@@ -206,8 +218,8 @@ export function RenewalLineup({
                           className="player-name"
                           onClick={() => onSelect(p.excelRow)}
                         >
-                          {p.name || "+ 선수 등록"}
-                          <small>{cardDisplayName(p.card)}</small>
+                          {p.displayName || "+ 선수 등록"}
+                          <small>{p.needsSelection ? "선수 선택" : cardDisplayName(p.card)}</small>
                         </button>
                       </td>
                       {p.stats

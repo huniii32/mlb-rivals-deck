@@ -81,11 +81,11 @@ export function DeckCompareModal({
         <div className="compare-cols">
           <div>
             <h4 style={{ margin: "0 0 8px" }}>{myName}</h4>
-            <LineupView players={myDeck.players} results={mine} onSelect={(row) => selectByExcelRow("my", row)} diff={myDiff} />
+            <LineupView preferredTeam={myDeck.preferredTeam} players={myDeck.players} results={mine} onSelect={(row) => selectByExcelRow("my", row)} diff={myDiff} />
           </div>
           <div>
             <h4 style={{ margin: "0 0 8px" }}>{otherName}</h4>
-            <LineupView players={otherDeck.players} results={other} onSelect={(row) => selectByExcelRow("other", row)} diff={otherDiff} />
+            <LineupView preferredTeam={otherDeck.preferredTeam} players={otherDeck.players} results={other} onSelect={(row) => selectByExcelRow("other", row)} diff={otherDiff} />
           </div>
         </div>
 

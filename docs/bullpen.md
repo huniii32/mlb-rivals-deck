@@ -38,9 +38,9 @@
 ## 공개 랭킹 DB
 
 기존 DB에는 `named <= 18` 제약이 있다. 19~21명 덱을 공개 랭킹에 등록하기 전
-[supabase_mig_bullpen.sql](../scripts/supabase_mig_bullpen.sql)을 Supabase SQL Editor에서
+[supabase_mig_bullpen.sql](../scripts/database/supabase_mig_bullpen.sql)을 Supabase SQL Editor에서
 적용해야 한다. 신규 설치용 기본 스키마는 21명까지 허용한다. 운영 DB의 공개 목록은
 읽기만 했으며 데이터나 스키마는 변경하지 않았다.
 
-검증: `scripts/verify-bullpen.ts`는 기존 덱 호환, 인원 제한, 최소 인원, 전술 가산,
+검증: `scripts/checks/verify-bullpen.ts`는 기존 덱 호환, 인원 제한, 최소 인원, 전술 가산,
 수동 스탯, 추가 선수 프로필, 점수 평균, 파일·랭킹 왕복 및 랭킹대전 스킬 기준을 검증한다.

@@ -6,13 +6,13 @@ import {teams, seriesData as baseline, summarize, targetFeasibility, editRequire
 import {calculateBuffs, buffRules, buffLabels, buffText} from '../lib/rivalsSeriesBuffs';
 import {RivalPickForecast} from './RivalPickForecast';
 import {arizonaBatters} from '../lib/rivalPickForecastRoster';
-import releases from '../data/rivalPickRounds.json';
+import releases from '../data/rivals-series/rivalPickRounds.json';
 import {pickPages, type OfficialRound} from '../lib/rivalPickRounds';
 import './rivalsSeries.css';
 
 const isDemo = import.meta.env.VITE_SERIES_DEMO === '1';
 type SeriesData = typeof baseline;
-const loaders = import.meta.glob<SeriesData>('../data/rival-rounds/*.json', {import:'default'});
+const loaders = import.meta.glob<SeriesData>('../data/rivals-series/rival-rounds/*.json', {import:'default'});
 
 function ReleasePlanner({release,visible}: {release:OfficialRound;visible:boolean}) {
   const [data,setData] = useState<SeriesData | null>(release.version===baseline.version ? baseline : null);
@@ -20,7 +20,7 @@ function ReleasePlanner({release,visible}: {release:OfficialRound;visible:boolea
   useEffect(()=>{
     if (release.version===baseline.version) return;
     let active=true;
-    const load=loaders[`../data/rival-rounds/${release.version}.json`];
+    const load=loaders[`../data/rivals-series/rival-rounds/${release.version}.json`];
     Promise.resolve().then(()=>load()).then(value=>{if(active)setData(value);})
       .catch(()=>{if(active)setError(true);});
     return ()=>{active=false;};

@@ -24,7 +24,7 @@ npm test
 npm run test:db
 npm run build:cloudflare
 # Playwright와 Chromium이 설치된 검증 환경. 앱은 별도로 실행한다.
-RENEWAL_URL=http://localhost:5176 node scripts/verify-renewal-browser.cjs
+RENEWAL_URL=http://localhost:5176 node scripts/browser/verify-renewal-browser.cjs
 ```
 
 브라우저 검증은 REST와 실시간 연결을 가로채 운영 DB를 수정하지 않는다. 21명 덱의 비밀번호 오류/복원, 입력 필드 보존, 강화·훈련 및 수동 최종값 보정, 같은 랭킹의 소유 세션 갱신, 새로고침 후 유지, 덱스코어·팀 버프·전술, 320~1920px 표, 스킬별 레벨/조건/4슬롯, 세 시뮬레이터 실행, 이벤트 잠금, 로고 이동, 기기 저장/백업/파일 가져오기/4자리 PIN 등록을 확인한다.

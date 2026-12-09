@@ -1,4 +1,4 @@
-import forecast from '../data/rivalPickForecast20.json';
+import forecast from '../data/rivals-series/rivalPickForecast20.json';
 import {players, type SeriesPlayer} from './rivalsSeries';
 
 export const arizonaBatters = forecast.ARI.batters;

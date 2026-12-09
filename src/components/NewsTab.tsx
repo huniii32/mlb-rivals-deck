@@ -1,7 +1,7 @@
 import { useState } from "react";
-import noticesData from "../data/notices.json";
+import noticesData from "../data/news/notices.json";
 
-import skillChanges from "../data/officialSkillChanges.json";
+import skillChanges from "../data/skills/officialSkillChanges.json";
 
 interface SkillNotice {
   date: string;

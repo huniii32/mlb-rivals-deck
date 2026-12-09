@@ -1,4 +1,5 @@
-import { openDevelopmentRoster } from "./lib/developmentRoster";
+import { openDevelopmentRoster, openDodgersPortraitDemo, openPortraitMatchingDemo } from "./lib/developmentRoster";
+import { LineupMatchup } from "./components/renewal/LineupMatchup";
 import { useSiteUsage } from "./lib/siteUsage";
 import { rankingEligibility } from "./lib/rankingEligibility";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -38,6 +39,7 @@ import { SkillLab } from "./components/renewal/SkillLab";
 import "./styles.css";
 import "./components/renewal/renewal.css";
 
+const PublicDeckBrowser = import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" ? lazy(() => import("./components/portraits/PublicDeckBrowser")) : null;
 const InboxNotification = lazy(() => import("./components/messages/InboxNotification"));
 const Inbox = lazy(() => import("./components/messages/Inbox"));
 const Simulator = lazy(() => import("./components/Simulator"));
@@ -78,7 +80,13 @@ function loadDecks(): { decks: Deck[]; activeId: string; recovery: string | null
     }
   } catch { /* 저장소를 읽을 수 없어도 편집 화면은 연다. */ }
   if (import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" || (import.meta.env.DEV && !supabase)) {
-    return { ...openDevelopmentRoster(decks), recovery };
+    const development = openDevelopmentRoster(decks);
+    const dodgers = openDodgersPortraitDemo(development.decks, blankDeck);
+    const example = new URLSearchParams(window.location.search).get("testDeck");
+    if (example === "matching") return {...openPortraitMatchingDemo(dodgers.decks, blankDeck), recovery};
+    const showDodgers = example === "lad"
+      || activeId === dodgers.activeId;
+    return {decks: dodgers.decks, activeId: showDodgers ? dodgers.activeId : development.activeId, recovery};
   }
   if (!decks.length) decks.push(blankDeck(""));
   return { decks, activeId: decks.find(d => d.id === activeId)?.id ?? decks[0].id, recovery };
@@ -119,15 +127,17 @@ export default function App() {
   const [selected, setSelected] = useState<number | null>(null);
   const [setting, setSetting] = useState<Setting | null>(null);
   const [simulatorVisit, setSimulatorVisit] = useState(0);
-  const [tab, setTab] = useState<Page>(() => {
+  const [tab, setTab] = useState<Page | "matchup">(() => {
     const hash = window.location.hash.slice(1);
     // Supabase replaces the redirect hash with login tokens; keep the event destination.
     if (new URLSearchParams(window.location.search).get("event") === "1" && (!hash || hash.startsWith("access_token=") || hash.startsWith("error="))) return "simulator";
+    if (hash === "matchup") return "matchup";
     return ["lineup", "skills", "simulator", "ranking", "news"].includes(hash) ? hash as Page : hash.startsWith("d=") ? "ranking" : "lineup";
   });
-  useSiteUsage(tab === "simulator" ? null : tab);
+  useSiteUsage(tab === "simulator" ? null : tab === "matchup" ? "lineup" : tab);
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "dark");
   const [modal, setModal] = useState<"inquiry" | "patch" | "guide" | "inbox" | null>(null);
+  const [showLocalRanking, setShowLocalRanking] = useState(() => location.hash.startsWith("#d="));
   const [preview, setPreview] = useState<Deck | null>(null);
   const { links, setLinks, status, code } = useRankSync(decks, tables);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -350,7 +360,7 @@ export default function App() {
     setSelected(null);
   };
 
-  const navigate = (page: Page) => {
+  const navigate = (page: Page | "matchup") => {
     setTab(page);
     setSelected(null);
     setSetting(null);
@@ -360,7 +370,7 @@ export default function App() {
   };
 
   return (
-    <RenewalShell page={tab} navigate={navigate} theme={theme}
+    <RenewalShell page={tab === "matchup" ? "lineup" : tab} navigate={navigate} theme={theme}
       toggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")} openModal={setModal}>
       {activeMailbox?.password && activeMailbox.token && <Suspense fallback={null}>
         <InboxNotification key={`${activeMailbox.id}:${activeMailbox.token}`} deck={{ ...activeMailbox, name: deck.name }}
@@ -421,10 +431,11 @@ export default function App() {
 
       }
       {tab === "lineup" && <>
-        <RenewalLineup deck={deck} results={results} onSelect={setSelected} openSettings={setSetting} openGuide={() => setModal("guide")} />
+        <RenewalLineup openMatchup={() => navigate("matchup")} deck={deck} results={results} onSelect={setSelected} openSettings={setSetting} openGuide={() => setModal("guide")} />
         <details className="card lineup-details"><summary>선수별 점수와 덱코 상세 보기</summary><ResultPanel players={players} results={results} /></details>
       </>}
 
+      {tab === "matchup" && <LineupMatchup key={deck.id} players={players} results={results} back={() => navigate("lineup")} />}
       {setting && <RenewalDialog title={setting} close={() => setSetting(null)}>
         <div className="working-settings">
           {setting === "덱스코어" ? <DeckScorePanel wbcCount={results.filter(r => r.wbcClubOvr > 0).length} preferredTeam={deck.preferredTeam ?? ""} setPreferredTeam={preferredTeam => patchDeck({ preferredTeam })}
@@ -445,6 +456,7 @@ export default function App() {
 
       {tab === "skills" && (
         <>
+          <button onClick={() => navigate("matchup")}>내 라인업 · 타자 VS 투수</button>
           <SkillLab tables={tables} />
           <details className="card skill-advanced"><summary>나만의 스킬 점수 설정 · 신규 스킬 추가</summary>
             <SkillPanel tables={tables} setTables={setTables} />
@@ -455,12 +467,14 @@ export default function App() {
 
       {tab === "ranking" && (
         <>
-          <SharePanel
+          {PublicDeckBrowser && <Suspense fallback={<p>공개 덱을 여는 중…</p>}><PublicDeckBrowser onPreview={setPreview}/></Suspense>}
+          {PublicDeckBrowser && <button aria-expanded={showLocalRanking} onClick={() => setShowLocalRanking(v=>!v)}>테스트 덱 공유 도구</button>}
+          {(!PublicDeckBrowser || showLocalRanking) && <SharePanel
             decks={decks} tables={tables} activeId={deck.id}
             links={links} setLinks={setLinks} code={code} onRestoreDeck={(d, id, credential) => { restoreDeck(d, id, credential); navigate("lineup"); }} onSaveDeck={() => setSaveOpen(true)}
             onImportDeck={(d) => { addDeckData(d, "공유받은 덱"); navigate("lineup"); }}
             onPreviewDeck={(d) => setPreview(d)}
-          />
+          />}
         </>
       )}
 
@@ -477,7 +491,7 @@ export default function App() {
         save={saveDeck} close={() => setSaveOpen(false)} />}
 
       {selPlayer && selRes && <RenewalDialog title="선수 편집" player close={() => setSelected(null)}>
-        <RenewalPlayerEditor players={players} player={selPlayer} result={selRes}
+        <RenewalPlayerEditor preferredTeam={deck.preferredTeam} key={selPlayer.excelRow} results={results} players={players} player={selPlayer} result={selRes}
           update={patch => update(selPlayer.excelRow, patch)} close={() => setSelected(null)}
           tables={tables} counts={bullpenCounts(players)} />
       </RenewalDialog>}

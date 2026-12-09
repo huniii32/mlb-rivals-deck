@@ -49,7 +49,7 @@ Access 인증만으로 입장하도록 전환하려면 Preview 환경에 아래 
 
 [서버 적용 절차](events-server.md#supabase에-적용)에 따라 SQL, 본인 운영자 계정, 로그인 복귀 주소를 설정한다. 본인 로그인 계정 하나만 `sim_event_admins`에 등록한다. 현재 환경에는 Cloudflare·Supabase 관리 자격 증명이 없어 계정 설정과 원격 SQL 적용은 자동 수행하지 않았다.
 
-`scripts/event-release-check.sql`은 읽기 전용 준비 점검이다. 운영 이벤트에는 테스트 참가자를 넣지 않는다. 실제 서버의 참여 흐름은 별도 검증용 Supabase / 이벤트 ID로 확인한다. 운영자 미리보기 접속 키는 실제 Supabase 운영 권한을 부여하지 않는다.
+`scripts/database/event-release-check.sql`은 읽기 전용 준비 점검이다. 운영 이벤트에는 테스트 참가자를 넣지 않는다. 실제 서버의 참여 흐름은 별도 검증용 Supabase / 이벤트 ID로 확인한다. 운영자 미리보기 접속 키는 실제 Supabase 운영 권한을 부여하지 않는다.
 
 준비가 끝나도 ‘이벤트 공개’를 누르기 전에는 일반 사용자의 접근과 참여가 차단된다. 공개는 별도 최종 단계에서 진행한다.
 

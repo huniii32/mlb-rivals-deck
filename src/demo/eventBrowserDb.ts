@@ -2,8 +2,8 @@ import { PGlite } from "@electric-sql/pglite";
 import wasmUrl from "../../node_modules/@electric-sql/pglite/dist/pglite.wasm?url";
 import initUrl from "../../node_modules/@electric-sql/pglite/dist/initdb.wasm?url";
 import dataUrl from "../../node_modules/@electric-sql/pglite/dist/pglite.data?url";
-import migration from "../../scripts/supabase_mig_events.sql?raw";
-import rules from "../../scripts/event-rules-v1.sql?raw";
+import migration from "../../scripts/database/supabase_mig_events.sql?raw";
+import rules from "../../scripts/database/event-rules-v1.sql?raw";
 import type { eventRequest, EventState } from "../lib/events";
 import type { RankRef } from "../lib/deckFile";
 

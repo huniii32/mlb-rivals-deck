@@ -1,0 +1,4 @@
+.card-metrics { position:absolute; inset:0; z-index:2; pointer-events:none; container-type:inline-size; font-variant-numeric:tabular-nums; }
+.card-score, .card-enhancement { position:absolute; padding:.12em .3em; border-radius:3px; font-weight:800; line-height:1.1; white-space:nowrap; }
+.card-score { top:3%; right:3%; font-size:clamp(8px, 13cqw, 17px); letter-spacing:-.04em; color:#ffe29b; background:#151b28eb; }
+.card-enhancement { bottom:3%; left:3%; font-size:clamp(7px, 10cqw, 12px); color:#492673; background:#f4e9ff; }

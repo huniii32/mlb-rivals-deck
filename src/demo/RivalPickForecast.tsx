@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import forecast from '../data/rivalPickForecast20.json';
+import forecast from '../data/rivals-series/rivalPickForecast20.json';
 import { TEAMS, LEAGUES, type Team } from '../lib/mlbTeams';
 
 interface ForecastRow {

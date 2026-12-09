@@ -26,7 +26,7 @@
 
 ## 배포 준비
 
-기존 DB에는 `scripts/supabase_mig_private_messages.sql`만 추가 적용한다. 선행 설치는 `supabase_mig_deck_passwords.sql`, `supabase_mig_events.sql`, `supabase_mig_event_operator.sql`이다. 기존 데이터는 변경하지 않는다. 재실행해도 메시지가 유지된다. 새 설치용 `build-event-setup.cjs`에도 포함한다.
+기존 DB에는 `scripts/database/supabase_mig_private_messages.sql`만 추가 적용한다. 선행 설치는 `supabase_mig_deck_passwords.sql`, `supabase_mig_events.sql`, `supabase_mig_event_operator.sql`이다. 기존 데이터는 변경하지 않는다. 재실행해도 메시지가 유지된다. 새 설치용 `build-event-setup.cjs`에도 포함한다.
 
 DB 마이그레이션 적용 후 프런트를 배포한다. 함수가 없으면 쪽지함에 연결 준비 안내를 표시하고 전송하지 않는다. 서비스 역할 키를 브라우저에 추가할 필요가 없고 기존 관리자 비밀번호도 그대로 사용한다.
 
@@ -35,10 +35,10 @@ DB 마이그레이션 적용 후 프런트를 배포한다. 함수가 없으면 
 ## 검증
 
 ```sh
-node scripts/verify-private-messages.cjs
+node scripts/database/verify-private-messages.cjs
 # 별도 터미널: 실제 DB와 분리된 가상 사용자/가상 경품
 EVENT_PILOT_PORT=8794 EVENT_PILOT_WEB_PORT=5194 EVENT_PILOT_DIR=/tmp/rivals-private-messages-pilot node scripts/event-pilot-server.cjs
-node scripts/verify-private-messages-browser.cjs
+node scripts/browser/verify-private-messages-browser.cjs
 ```
 
 SQL 검증: 운영자 외 발송 거부, 타 덱 열람 차단, 본문/이미지 테이블 직접 접근 차단, 위조·과대 이미지 거부, 중복 발송 방지, 최초 읽음 기록, 관리자 열람 구분, 당첨 덱 ID 연결, 페이지 구분, 마이그레이션 재실행, 인증 철회·로그아웃·만료.
@@ -51,7 +51,7 @@ SQL 검증: 운영자 외 발송 거부, 타 덱 열람 차단, 본문/이미지
 
 알림 자체는 서버 읽음 처리를 하지 않는다. 같은 브라우저에서 반복 표시하지 않도록 수신 덱별 알림 표시 이력에 메시지 ID만 최대 1,000개 보관한다. 제목·본문·이미지·인증값은 이 이력에 저장하지 않는다. 다른 기기에서는 읽지 않은 쪽지를 다시 알릴 수 있다. 덱/인증 변경은 컴포넌트를 다시 만들고 이전 요청 결과를 버리며, 인증 오류 시 알림을 제거한다.
 
-알림 브라우저 검증: `EVENT_PILOT_PORT=8795 EVENT_PILOT_WEB_PORT=5195 EVENT_PILOT_DIR=/tmp/inbox-alerts-pilot node scripts/event-pilot-server.cjs` 실행 후 `node scripts/verify-inbox-notifications-browser.cjs`. 본인 덱만 알림, 읽음 상태 보존, 닫기/새로고침 중복 방지, 새 쪽지 감지, 쪽지함 이동, 이전 덱 응답이 늦게 도착하는 상황과 320/390/1366px을 확인한다.
+알림 브라우저 검증: `EVENT_PILOT_PORT=8795 EVENT_PILOT_WEB_PORT=5195 EVENT_PILOT_DIR=/tmp/inbox-alerts-pilot node scripts/event-pilot-server.cjs` 실행 후 `node scripts/browser/verify-inbox-notifications-browser.cjs`. 본인 덱만 알림, 읽음 상태 보존, 닫기/새로고침 중복 방지, 새 쪽지 감지, 쪽지함 이동, 이전 덱 응답이 늦게 도착하는 상황과 320/390/1366px을 확인한다.
 
 ## 당첨자 발송 화면
 
@@ -59,13 +59,13 @@ SQL 검증: 운영자 외 발송 거부, 타 덱 열람 차단, 본문/이미지
 
 수신자는 기존 운영자 RPC의 당첨 구분으로 조회한다. 이는 참가 기록의 ranking_id와 현재 등록 덱을 연결하므로 이름 변경에도 대응하며, 같은 이름의 다른 덱으로 대체하지 않는다. 첫 50명 밖의 당첨자는 다음 페이지를 조회한다. 삭제된 덱은 선택 불가로 안내한다. 추가 DB 마이그레이션은 없다.
 
-‘받는 덱 선택’은 서버의 50개 단위 페이지를 끝까지 자동 조회해 전체 등록 덱을 표시한다. 검색 결과도 50개를 초과하면 모두 조회하며, 건수 표시와 ‘전체 덱 보기’를 제공한다. 검색창과 버튼은 같은 높이로 정렬한다. `scripts/verify-recipient-list-browser.cjs`는 로컬 파일럿에 123개의 가상 조회 결과를 적용해 전체 목록, 여러 페이지 검색, 선택 유지, 검색 초기화 및 320/390/1366px 정렬을 확인한다.
+‘받는 덱 선택’은 서버의 50개 단위 페이지를 끝까지 자동 조회해 전체 등록 덱을 표시한다. 검색 결과도 50개를 초과하면 모두 조회하며, 건수 표시와 ‘전체 덱 보기’를 제공한다. 검색창과 버튼은 같은 높이로 정렬한다. `scripts/browser/verify-recipient-list-browser.cjs`는 로컬 파일럿에 123개의 가상 조회 결과를 적용해 전체 목록, 여러 페이지 검색, 선택 유지, 검색 초기화 및 320/390/1366px 정렬을 확인한다.
 
 당첨 안내문/기프티콘 전달문 양식, PNG·JPG·WEBP 첨부와 발송 전 확인, 보낸 내역과 읽음 확인을 제공한다. 내용 작성부터 수신 덱을 고정하며 ‘다시 편집’에서도 고정을 유지한다. 다른 덱을 선택하려면 작성 취소 또는 발송을 완료한다. 경품 지급 완료 기록은 기존 이벤트 관리에서 별도로 처리한다. 자동 발송하거나 지급 완료로 자동 변경하지 않는다.
 
 2026-11-19부터 게임 덱 인증 없이 당첨 덱 쪽지함으로 직접 지급한다. 기존 설치에서 지급 완료 기록의 인증 선행 조건을 해제하려면 `supabase_mig_event_direct_delivery.sql`을 적용한다. 인증 완료로 자동 기록하는 우회 처리는 하지 않는다.
 
-검증: `scripts/verify-prize-recipients.ts`는 페이지 탐색·이름 변경·삭제·인증 오류를, `scripts/verify-winner-messages-browser.cjs`는 8796/5196 로컬 SQL 파일럿에서 실제 당첨자 선정→수신 덱 자동 선택→이미지 확인/발송→본인 열람·읽음 및 모바일 UI를 검사한다. 운영 당첨자에게 테스트 쪽지를 보내지 않는다.
+검증: `scripts/checks/verify-prize-recipients.ts`는 페이지 탐색·이름 변경·삭제·인증 오류를, `scripts/browser/verify-winner-messages-browser.cjs`는 8796/5196 로컬 SQL 파일럿에서 실제 당첨자 선정→수신 덱 자동 선택→이미지 확인/발송→본인 열람·읽음 및 모바일 UI를 검사한다. 운영 당첨자에게 테스트 쪽지를 보내지 않는다.
 
 ## 날짜별 전체 발송 내역
 

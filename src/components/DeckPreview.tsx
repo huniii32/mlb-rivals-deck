@@ -1,3 +1,4 @@
+import { DeckPortraitStatus } from "./portraits/DeckPortraitStatus";
 import { cardDisplayName } from "../lib/cardNames";
 import { useMemo, useState } from "react";
 import type { PlayerResult, SkillTables } from "../lib/engine";
@@ -118,7 +119,8 @@ export function DeckPreviewModal({ deck, tables, close }: {
             타자케미 {chem.batChem} · WBC투 {chem.wbcP} · WBC타 {chem.wbcB} (읽기 전용)
           </p>
         </div>
-        <LineupView players={deck.players} results={results} onSelect={setSel} />
+        {import.meta.env.VITE_DEVELOPMENT_SANDBOX === "1" && <DeckPortraitStatus deck={deck}/>}
+        <LineupView preferredTeam={deck.preferredTeam} players={deck.players} results={results} onSelect={setSel} />
         {selPlayer && selRes && <PlayerSummary p={selPlayer} res={selRes} tables={tables} />}
         <div className="grid" style={{ alignItems: "start" }}>
           <ScoreTable region="team" title="팀덱코" flags={flags} yearInputs={deck.yearInputs} />
