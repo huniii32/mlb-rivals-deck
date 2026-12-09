@@ -58,7 +58,7 @@ function EditorDemo() {
         {String.fromCharCode(65+i)} <span>{name}</span></button>)}</nav>
     </header>
     <article>
-      <header className="player"><div className="portrait"><PlayerArt kind="batter" card={player.card}/></div><div>
+      <header className="player"><div className="portrait"><PlayerArt kind={player.kind} pos={player.pos} card={player.card}/></div><div>
         <p>선수 편집</p><h1>{player.name} <small>{player.pos} · {player.card}</small></h1>
       </div></header>
       <section className="graph" aria-label="능력치 그래프">

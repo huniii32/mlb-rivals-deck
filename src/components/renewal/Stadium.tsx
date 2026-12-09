@@ -45,7 +45,7 @@ export function Stadium({
         {p.name ? (
           <>
             <div className="player-art">
-              <PlayerPortrait year={p.year} preferredTeam={preferredTeam} className="gc-art" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl}
+              <PlayerPortrait bullpen={p.bullpenRole} year={p.year} preferredTeam={preferredTeam} className="gc-art" name={p.name} enName={p.enName} wbcCountry={p.wbcCountry} photoUrl={p.photoUrl}
                 kind={bat ? "batter" : "pitcher"} pos={p.artPos} team={p.team} card={p.card} />
               <span className="position">{p.pos}</span>
               <CardMetrics score={p.score} enhancement={p.enhLv} />

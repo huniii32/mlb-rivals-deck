@@ -7,12 +7,7 @@ import { useState, type CSSProperties } from "react";
 import { lineupPlayerName, playerPortrait } from "../lib/playerPortraits";
 import type { Kind } from "../lib/engine";
 import { gradeTheme, type GradeTheme } from "./card/theme";
-import { ROLE, variantOf } from "./card/figure";
-import { Backdrop, Defs, Wordmark } from "./card/backdrop";
-import { BatterArt, CloserArt, RelieverArt, StarterArt } from "./card/players";
-
-// 게임식 일러스트 카드: 등급 프레임 + 타자/투수 벡터 일러스트 (자체 제작, 저작권 안전).
-// 일러스트는 등록된 사진이 없는 선수의 기본 카드 아트다.
+import type { BullpenRole } from "../lib/bullpen";
 
 const GRADE_COLOR: [string, string][] = [
   ["블랙", "#a855f7"],
@@ -28,38 +23,29 @@ export function gradeColor(card: string): string {
   return "#64748b";
 }
 
-// ── 선수 일러스트 ─────────────────────────────────────────────
-// 잉크 외곽선 + 해칭 음영의 코믹 일러스트 톤. 배경(색·모티프)은 카드 등급이, 포즈와
-// 유니폼 포인트색(모자 챙·소매 파이핑·양말·장갑)은 역할(타자/선발/구원/마무리)이 정한다.
-// viewBox 100x108 + "xMidYMid slice": 카드 아트박스(≈108x100, 이름 띠 위까지)는 위아래 ~4씩 잘리고,
-// 에디터 아바타(60x76)는 가운데 x≈18~82만 보인다 → 인물 핵심은 x 18~82 안.
-// 좌상단(점수)·우상단(팀/포지션 태그)은 UI가 덮으므로 얼굴은 가운데, 모서리는 어둡게.
-// 인물 그룹은 7 내려 그림 (머리 y≈22~42) → 점수(좌상단)·태그(우상단)와 겹치지 않게.
-// SVG 필터 금지(블러 필터가 카드 텍스트 합성을 깨뜨림) — 그라데이션/패턴/클립/도형만.
-// id는 문서 전역: 공용 패턴은 고정 id, 파트 클립은 변형(variant)별, 배경 그라데이션은 테마 key별 고유 id.
+type ArtProps = { kind: Kind; pos?: string; card?: string; bullpen?: BullpenRole | null };
 
-/** 타자/선발/구원/마무리 4종 일러스트. 배경은 등급(card) 테마, 뒤에 팀 코드 워드마크. */
-export function PlayerArt({ kind, pos, team, card = "" }: { kind: Kind; pos?: string; team?: string; card?: string }) {
-  const v = variantOf(kind, pos);
-  const r = ROLE[v];
-  const t = gradeTheme(card);
-  return (
-    <svg viewBox="0 0 100 108" preserveAspectRatio="xMidYMid slice" className="gc-art" aria-hidden="true">
-      <Defs t={t} />
-      <Backdrop v={v} t={t} />
-      <Wordmark team={team} v={v} t={t} />
-      {/* 카드 아트박스는 가로가 약간 넓어(≈108x100) slice로 위아래가 잘림 → 인물을 조금 내려 머리를 점수/태그 아래로 */}
-      <g transform="translate(0 7)">
-        {v === "bat" ? <BatterArt r={r} t={t} /> : v === "sp" ? <StarterArt r={r} /> : v === "rp" ? <RelieverArt r={r} /> : <CloserArt r={r} />}
-      </g>
-      {/* 점수·태그 가독성용 상단 모서리 비네팅 (테마 색) */}
-      <circle cx="4" cy="2" r="38" fill={`url(#gc2-vig-${t.key})`} />
-      <circle cx="98" cy="2" r="30" fill={`url(#gc2-vig-${t.key})`} />
-    </svg>
-  );
+function defaultPortraitRole({ kind, pos = "", bullpen }: ArtProps) {
+  const position = pos.trim().toUpperCase().replace(/\s+/g, "");
+  if (kind === "pitcher") {
+    if (bullpen) return bullpen === "closer" ? "closer" : "reliever";
+    if (/^(CP|CL|마무리)/.test(position)) return "closer";
+    if (/^(RP|MR|불펜|계투|중계|중간|승리조|추격조|롱릴리프)/.test(position)) return "reliever";
+    return "starter";
+  }
+  if (position === "C" || position === "포수") return "catcher";
+  if (/^(LF|CF|RF|OF|DH|외야|좌익|중견|우익|지명)/.test(position)) return "outfield";
+  return "infield";
 }
 
-type PortraitProps = Parameters<typeof PlayerArt>[0] & {
+export function PlayerArt(props: ArtProps) {
+  const role = defaultPortraitRole(props);
+  return <img className="gc-art default-portrait" alt="" width={320} height={320} decoding="async"
+    style={{objectFit:"contain", outlineColor:gradeTheme(props.card || "").frame[0]}}
+    src={import.meta.env.BASE_URL + "media/defaults/" + role + ".webp"} />;
+}
+
+type PortraitProps = ArtProps & { team?: string;
   name: string; enName?: string; preferredTeam?: string; year?: number | ""; wbcCountry?: string; photoUrl?: string; className?: string;
 };
 
@@ -95,10 +81,10 @@ function frameVars(t: GradeTheme): CSSProperties {
 }
 
 export function GameCard({
-  pos, name, enName, team, wbcCountry, preferredTeam, year, card, score, enhancement, filled, kind, artUrl, onClick, diff,
+  pos, name, enName, team, wbcCountry, preferredTeam, year, card, score, enhancement, filled, kind, bullpen, artUrl, onClick, diff,
 }: {
   pos: string; name: string; enName?: string; preferredTeam?: string; year?: number | ""; team: string; wbcCountry?: string; card: string; score: number; enhancement: number | ""; filled: boolean;
-  kind: Kind; artUrl?: string; onClick: () => void; diff?: number;
+  kind: Kind; bullpen?: BullpenRole; artUrl?: string; onClick: () => void; diff?: number;
 }) {
   if (!filled) {
     return (
@@ -119,7 +105,7 @@ export function GameCard({
       <span className="dc-pos">{pos}</span>
       <CardMetrics score={score} enhancement={enhancement} />
       <span className="gc-artbox">
-        <PlayerPortrait year={year} preferredTeam={preferredTeam} className="gc-img" name={name} enName={enName} photoUrl={artUrl} wbcCountry={wbcCountry} kind={kind} pos={pos} team={team} card={card} />
+        <PlayerPortrait year={year} preferredTeam={preferredTeam} className="gc-img" bullpen={bullpen} name={name} enName={enName} photoUrl={artUrl} wbcCountry={wbcCountry} kind={kind} pos={pos} team={team} card={card} />
         {team && <b className="gc-team">{team}</b>}
         {diff !== undefined && diff !== 0 && <b className="gc-diff" style={{ color:diff > 0 ? "var(--good)" : "var(--danger)" }}>
           {diff > 0 ? "+" : ""}{diff.toFixed(1)}
