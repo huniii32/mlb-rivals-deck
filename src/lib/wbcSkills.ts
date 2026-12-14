@@ -1,3 +1,4 @@
+import { skillCondition } from "./skillLabels";
 import { findTeam } from "./mlbTeams";
 import type { Kind, PlayerInput } from "./engine";
 
@@ -31,8 +32,22 @@ for (let level = 0; level <= 2; level++) {
   }
 }
 
-/** 비교 화면의 조건 이름은 유지하되 실제 덱은 카드·배치·국가 정보로 판정한다. */
-export function resolveWbcSkill(p: PlayerInput, name: string, players?: PlayerInput[]): {name: string | null; note: string; inactive?: boolean} | undefined {
+const harmonyKeys = new Set(WBC_SKILLS.filter(s => s.name.includes("하모니")).map(s => skillKey(s.name)));
+
+export function isHarmonySkill(name: string) {
+  return harmonyKeys.has(skillKey(name));
+}
+
+// 기존 저장본의 스킬명에도 인원 구간이 들어 있으므로 사용자가 고른 슬롯만 구분한다.
+export function editSkillSlot(player: PlayerInput, slot: number, name: string) {
+  const skills = [...player.skills] as PlayerInput["skills"];
+  skills[slot] = name;
+  const manual = (player.manualHarmonySlots ?? []).filter(i => i !== slot);
+  if (isHarmonySkill(name)) manual.push(slot);
+  return { skills, manualHarmonySlots: manual.length ? manual : undefined };
+}
+
+export function resolveWbcSkill(p: PlayerInput, name: string, players?: PlayerInput[], slot = p.skills.indexOf(name)): {name: string | null; note: string; inactive?: boolean} | undefined {
   const entry = WBC_SKILLS.find(s => s.kind === p.kind && skillKey(s.name) === skillKey(name));
   if (!entry) return;
   if (!isWbcCard(p.card)) return {name: null, note: "WBC 카드 전용 스킬 미적용", inactive: true};
@@ -42,6 +57,9 @@ export function resolveWbcSkill(p: PlayerInput, name: string, players?: PlayerIn
     const active = (keystone ? ["SS", "2B"] : ["C"]).includes(p.pos.trim().toUpperCase());
     const resolved = `${prefix} WBC ${keystone ? "키스톤 (SS·2B" : "사령관 (포수"} ${active ? "O" : "X"})`;
     return {name: resolved, note: `실제 포지션 ${p.pos} · 추가 효과 ${active ? "적용" : "미적용"}`};
+  }
+  if (p.manualHarmonySlots?.includes(slot)) {
+    return {name: entry.name, note: "직접 선택 · " + skillCondition(entry.name)};
   }
   const own = country(p);
   if (!own || !players) return {name: null, note: "하모니 조건 미확인: WBC 카드 국가와 라인업을 확인하세요."};
@@ -53,5 +71,5 @@ export function resolveWbcSkill(p: PlayerInput, name: string, players?: PlayerIn
   if (!p.name.trim() || count === 0 || bucket(count) !== bucket(count + unknown)) {
     return {name: null, note: `하모니 조건 미확인: 동일 국가 ${count}명 확인 · 국가 미입력 ${unknown}명`};
   }
-  return {name: `${prefix} WBC 하모니 (동일 국가 ${bucket(count)})`, note: `${WBC_COUNTRIES[own]} ${count}명 · 자신 포함${unknown ? ` · 국가 미입력 ${unknown}명은 현재 점수 구간에 영향 없음` : ""}`};
+  return {name: `${prefix} WBC 하모니 (동일 국가 ${bucket(count)})`, note: `자동 계산 · ${WBC_COUNTRIES[own]} ${count}명 · 자신 포함${unknown ? ` · 국가 미입력 ${unknown}명은 현재 점수 구간에 영향 없음` : ""}`};
 }

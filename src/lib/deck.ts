@@ -106,6 +106,8 @@ export function isDeck(d: unknown): d is Deck {
     for (const key of ["card", "team", "portraitTeam", "photoUrl", "enName", "wbcCountry"]) if (p[key] !== undefined && typeof p[key] !== "string") return false;
     for (const key of ["year", "cardOvr", "order", "transLv", "enhLv", "pohLv"]) if (p[key] !== undefined && !statValue(p[key])) return false;
     for (const key of STAT_ARRAYS) if (p[key] !== undefined && (!Array.isArray(p[key]) || p[key].length > 3 || !p[key].every(statValue))) return false;
+    if (p.manualHarmonySlots !== undefined && (!Array.isArray(p.manualHarmonySlots) ||
+        p.manualHarmonySlots.length > 4 || !p.manualHarmonySlots.every((i: unknown) => typeof i === "number" && Number.isInteger(i) && i >= 0 && i < 4))) return false;
     if (p.skills !== undefined && (!Array.isArray(p.skills) || p.skills.length > 4 || !p.skills.every((v: unknown) => typeof v === "string"))) return false;
     return p.bullpenRole === undefined || BULLPEN_ROLES.includes(p.bullpenRole);
   })) return false;

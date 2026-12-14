@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {blankPlayer, DEFAULT_CHEM, LINEUP, normalizeDeck, type Deck} from "../../src/lib/deck";
 import {calcDeckTotal, deckPlayerResults, LOOKUP, skillScore} from "../../src/lib/engine";
-import {WBC_SKILLS} from "../../src/lib/wbcSkills";
+import {calculateMatchup, initialSituation} from "../../src/lib/lineupMatchup";
+import {editSkillSlot, WBC_SKILLS} from "../../src/lib/wbcSkills";
 import {skillCondition} from "../../src/lib/skillLabels";
 import {applyDeckUpdate} from "../../src/lib/playerUpdates";
 import {parseDeckFile, buildBundle} from "../../src/lib/deckFile";
@@ -50,6 +51,31 @@ for(const n of [2,3,4]) {
  assert.deepEqual(parseDeckFile(buildBundle([d],{}))[0].deck.players,d.players);
  assert.equal(rankArgs(d,tables).args.p_total,calcDeckTotal(d,tables).total);
 }
+// The editor can explicitly include reserves without adding them to the scored roster.
+const manual = structuredClone(deck);
+for (const i of [9,10]) manual.players[i].wbcCountry = "KOR";
+const owner = manual.players[0];
+assert.equal(result(manual).skill, 26.1);
+Object.assign(owner, editSkillSlot(owner, 0, owner.skills[0]));
+assert.equal(result(manual).skill, 42.9);
+assert.equal(presetFromPlayer(owner, tables, "superior", manual.players).choices["WBC:WORLD BASEBALL CLASSIC 하모니"], owner.skills[0]);
+const restored = parseDeckFile(JSON.parse(JSON.stringify(buildBundle([manual],{}))))[0].deck;
+assert.equal(result(restored).skill, 42.9);
+assert.equal(rankArgs(restored,tables).args.p_total, calcDeckTotal(manual,tables).total);
+const starter = manual.players[9];
+Object.assign(starter, editSkillSlot(starter, 2, "[S1] WBC 하모니 (동일 국가 4명 이상)"));
+assert.equal(result(manual,9).skillDetails[2].score, 42.2);
+const matchup = calculateMatchup({player:owner,result:result(manual)}, {player:starter,result:result(manual,9)}, manual.players, initialSituation, {batter:{},pitcher:{}});
+assert.equal(matchup.totals.batter[0].own, 12);
+assert.equal(matchup.totals.pitcher[0].own, 12);
+delete owner.wbcCountry;
+assert.equal(result(manual).skill, 42.9);
+Object.assign(owner, editSkillSlot(owner, 0, "[S0] WBC 하모니 (동일 국가 1명)"));
+assert.equal(result(manual).skill, 14.1);
+owner.card = "시그니처";
+assert.equal(result(manual).skill, 0);
+Object.assign(owner, editSkillSlot(owner, 0, ""));
+assert.equal(owner.manualHarmonySlots, undefined);
 const unknown=structuredClone(deck);
 delete unknown.players[9].wbcCountry;
 assert.equal(result(unknown).skill,null);

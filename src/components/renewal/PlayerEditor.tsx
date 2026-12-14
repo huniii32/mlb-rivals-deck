@@ -8,7 +8,7 @@ import { hofNotice, hofPlayer, hofTeamFor } from "../../lib/hofClubs";
 import { portraitLookupTeam } from "../../lib/playerPortraits";
 import { portraitClub } from "../../lib/portraitIdentity";
 import { findTeam, TEAMS } from "../../lib/mlbTeams";
-import { WBC_COUNTRIES, isWbcCard } from "../../lib/wbcSkills";
+import { WBC_COUNTRIES, editSkillSlot, isHarmonySkill, isWbcCard } from "../../lib/wbcSkills";
 import {
   BATTER_STATS,
   PITCHER_STATS,
@@ -395,15 +395,14 @@ export function RenewalPlayerEditor({
               label="스킬 "
               n={i + 1}
               kind={p.kind}
-              value={p.skills[i]}
+              value={isHarmonySkill(p.skills[i]) ? r.skillDetails[i].name : p.skills[i]}
               applied={r.skillDetails[i]}
               baseline={Object.fromEntries(stats.map((stat, j) => [stat, r.final[j]]))}
               tables={tables}
-              onChange={(name) => {
-                const skills = [...p.skills] as PlayerInput["skills"];
-                skills[i] = name;
-                update({ skills });
-              }}
+              onChange={name => update(editSkillSlot(p, i, name))}
+              onAutoHarmony={p.manualHarmonySlots?.includes(i) && isHarmonySkill(p.skills[i])
+                ? () => update({manualHarmonySlots: p.manualHarmonySlots?.filter(slot => slot !== i)})
+                : undefined}
             />
           ))}
         </div>
@@ -413,8 +412,8 @@ export function RenewalPlayerEditor({
             <PlayerSkillPercentile key={p.excelRow} player={p} players={players} tables={tables}/>
           </Suspense>}
         </details>
-        {p.skills.some(s => /WBC (키스톤|사령관|하모니)/.test(s)) && <p className="editor-hint">
-          신규 WBC 스킬은 실제 카드·포지션으로 계산합니다. 하모니는 이름과 국가를 입력한 WBC 선수들을 타자·투수 전체에서 세며, 자신을 포함합니다. 스킬 비교의 조건 선택과 달리 덱에서는 라인업 변경에 따라 점수가 바뀝니다.
+        {p.skills.some(isHarmonySkill) && <p className="editor-hint">
+          하모니는 게임에서 적용되는 동일 국가 WBC 인원에 맞춰 선택하세요. 자동 계산은 사이트에 등록한 선수만 셉니다.
         </p>}
       </section>
       <div className="editor-score-parts">

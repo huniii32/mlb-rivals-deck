@@ -46,7 +46,7 @@ export function presetFromPlayer(player:PlayerInput,tables:SkillTables,ticket:Si
     if(matched.length!==1||!level){warnings.push(`${i+1}번째 스킬은 직접 확인 필요`);return null;}
     const skill=matched[0],id=skillId(skill),draw={id,name:skill.name,tier:skill.tier,level};
     const evaluator=createScoreEvaluator(settings,tables,{},draw);
-    const resolved=resolveHofSkill(player,source) ?? resolveWbcSkill(player,source,players);
+    const resolved=resolveHofSkill(player,source) ?? resolveWbcSkill(player,source,players,i);
     if(resolved&&!resolved.name)throw new Error(resolved.note);
     const original=(resolved?.name??source).replace(/^\[S[0-4]?\]/,'[S0]');
     const option=evaluator.options.get(id)?.find(o=>normalizeSkillKey(o.name)===normalizeSkillKey(original));

@@ -132,10 +132,11 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
     const {player} = side;
     const kind = player.kind;
     const opponent = kind === "batter" ? "pitcher" : "batter";
-    for (const name of player.skills.filter(n => n.trim())) {
+    for (const [slot, name] of player.skills.entries()) {
+      if (!name.trim()) continue;
       const skill: MatchSkill = { name, lines: [] };
       skills[kind].push(skill);
-      const wbc = resolveWbcSkill(player, name.replace(/^\[S\]/, "[S0]"), roster);
+      const wbc = resolveWbcSkill(player, name.replace(/^\[S\]/, "[S0]"), roster, slot);
       const description = skillEffects(kind, wbc?.name ?? name);
       if (!description) {
         partial = true;

@@ -47,6 +47,7 @@ export interface PlayerInput {
   name: string;
   team: string; // 도감식 카드 팀 뱃지용 (예: LAD, NYY)
   cardOvr?: number | "";
+  manualHarmonySlots?: number[]; // 선수 편집에서 인원 조건을 직접 고른 슬롯 (0부터 시작)
   wbcCountry?: string; // WBC 카드 뒷면 국가 코드. 기존 덱은 미입력으로 유지.
   year: number | "";
   enName: string; // Wikimedia Commons 검색용 영문명
@@ -355,14 +356,14 @@ export function calcPlayer(
     ability = (final[0] + chg) * 1.15 + (final[1] + ctl) * 1.2;
   }
 
-  const skillDetails = p.skills.map((s) => {
+  const skillDetails = p.skills.map((s, slot) => {
     // 현행 O/X·평균 이름과 이전 아웃별 이름에 같은 중계 전용 조건을 적용한다.
     const relieverOnly = /^\[S[0-4]\](신속한처리|레버리지릴리퍼|승리공식|컴백플래그)\(/i.test(normalizeSkillKey(s));
     if (p.kind === "pitcher" && relieverOnly && (!role || role === "closer")) {
       warnings.push(`${s}: 중계 투수 전용 효과 미적용`);
       return {name: s, score: 0, note: "중계 투수 전용 효과 미적용"};
     }
-    const applied = resolveHofSkill(p, s) ?? resolveWbcSkill(p, s, ctx.players);
+    const applied = resolveHofSkill(p, s) ?? resolveWbcSkill(p, s, ctx.players, slot);
     if (applied) {
       if (!applied.name) warnings.push(`${s}: ${applied.note}`);
       return {name: applied.name ?? s, score: applied.inactive ? 0 : applied.name ? skillScore(p.kind, applied.name, tables) : null, note: applied.note};

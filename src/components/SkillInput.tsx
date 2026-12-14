@@ -59,6 +59,7 @@ export function SkillInput({ kind, value, onChange, tables }: {
         value={value} placeholder="스킬 검색 (클릭하면 전체 목록)"
         role="combobox" aria-expanded={open} aria-autocomplete="list"
         onFocus={() => { setTyped(false); setOpen(true); }}
+        onClick={() => { if (!open) { setTyped(false); setOpen(true); } }}
         onBlur={() => setOpen(false)}
         onChange={(e) => { onChange(e.target.value); setTyped(true); setOpen(true); }}
         onKeyDown={onKeyDown}
@@ -71,7 +72,7 @@ export function SkillInput({ kind, value, onChange, tables }: {
             <li key={n} role="option" aria-selected={i === hi}
               className={i === hi ? "on" : ""}
               onMouseEnter={() => setHi(i)}
-              onClick={() => pick(n)}>
+              onClick={(e) => { e.preventDefault(); pick(n); }}>
               <span className="sk-name">{n}</span>
               <b>+{fmtScore(skillScore(kind, n, tables) ?? 0)}</b>
             </li>
@@ -83,7 +84,7 @@ export function SkillInput({ kind, value, onChange, tables }: {
 }
 
 /** 스킬 슬롯 1칸: 라벨 + 점수/표없음 pill + 입력 (팝업 에디터·스킬 비교 공용) */
-export function SkillSlot({ label, n, kind, value, tables, onChange, applied, baseline }: {
+export function SkillSlot({ label, n, kind, value, tables, onChange, applied, baseline, onAutoHarmony }: {
   label: string;
   n: number;
   kind: Kind;
@@ -91,6 +92,7 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied, ba
   tables: SkillTables;
   onChange: (v: string) => void;
   baseline?: Record<string, number>;
+  onAutoHarmony?: () => void;
   applied?: {name: string; score: number | null; note?: string};
 }) {
   const sc = applied ? applied.score : value.trim() ? skillScore(kind, value, tables) : 0;
@@ -106,6 +108,7 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied, ba
       {applied?.note && <small className="muted">{applied.note}</small>}
       {detail && <small className="muted">{detail.formula} · <a href={detail.source} target="_blank" rel="noreferrer">공식 효과 근거</a></small>}
     </label>
+      {onAutoHarmony && <button type="button" onClick={onAutoHarmony}>라인업 자동 계산으로 복귀</button>}
       <SkillEffectDetails kind={kind} name={applied?.name || value} baseline={applied?.score ? baseline : undefined} referenceOnly={!!applied && (applied.score === null || (applied.score === 0 && !!applied.note?.includes("미적용")))} />
     </div>
   );
