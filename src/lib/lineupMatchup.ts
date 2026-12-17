@@ -11,6 +11,7 @@ export interface Contestant { player: PlayerInput; result: PlayerResult }
 export interface Situation {
   score: "tie" | "ahead" | "behind";
   mode: "rank" | "league" | "live";
+  secondPitcher?: boolean;
   batterHome: boolean;
   runners: boolean;
   zone?: "inside" | "outside";
@@ -24,6 +25,17 @@ export interface Situation {
 export const initialSituation: Situation = {
   score: "tie", mode: "rank", batterHome: true, runners: false, inning: 1, outs: 0, faced: 1, appearance: 1,
 };
+export function matchupSituation(pitcher: PlayerInput | undefined, overrides: Partial<Situation>): Situation {
+  const bulk = pitcher?.skills.find(name => /벌크\s*릴리버/.test(name));
+  const effects = bulk && skillEffects("pitcher", bulk)?.effects;
+  if (!effects) return {...initialSituation, ...overrides};
+  return {
+    ...initialSituation,
+    score: effects.find(e => e.rule === "tieBehind")?.selected === false ? "ahead" : "tie",
+    secondPitcher: effects.find(e => e.rule === "secondPitcher")?.selected,
+    ...overrides,
+  };
+}
 type Stats = Partial<Record<string, number>>;
 export type ExtraStats = Record<Kind, Stats>;
 export interface MatchStat { stat: string; base?: number; own: number; opponent: number }
@@ -71,6 +83,7 @@ export function calculateMatchup(batter: Contestant | undefined, pitcher: Contes
       case "pull": case "opposite": controls.add("direction"); return s.direction === undefined ? undefined : s.direction === rule;
       case "emptyBases": controls.add("runners"); return !s.runners;
       case "runner": controls.add("runners"); return s.runners;
+      case "secondPitcher": controls.add("secondPitcher"); return s.secondPitcher ?? false;
       case "tieBehind": controls.add("score"); return s.score !== "ahead";
       case "tieAhead": controls.add("score"); return s.score !== "behind";
       case "league": controls.add("mode"); return s.mode === "league";

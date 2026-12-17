@@ -51,14 +51,32 @@ def update_release(fetch, article, item, match, cache):
         raise ValueError('공식 적용 일시 확인 필요')
     effective = datetime(year,*map(int,date.groups()),tzinfo=KST)
     date_code=effective.strftime('%y%m%d')
-    books={a.attrs.get('href','') for a in article.find('a')}
-    workbook, = [u for u in books if re.fullmatch(PACK+date_code+r'/[A-Za-z0-9_-]+\.htm',u)]
+    # A live notice may reuse the previous day's version update workbook.
+    # Only accept that fallback when explicitly linked as the post-update table.
+    previous=(effective-timedelta(days=1)).strftime('%y%m%d')
+    books=set()
+    for block in blocks:
+        text=compact(block.text())
+        if re.search(r'업데이트\s*이전',text): continue
+        for a in block.find('a'):
+            url=a.attrs.get('href','')
+            dated=re.fullmatch(PACK+r'(\d{6})/[A-Za-z0-9_-]+\.htm',url)
+            if dated and (dated[1]==date_code or
+                          (dated[1]==previous and re.search(r'업데이트\s*이후',text))):
+                books.add(url)
+    if len(books)!=1:
+        raise ValueError('업데이트 이후 개별 확률표 링크 확인 필요')
+    workbook=books.pop()
     sheet_info=fetch.get('workbook-'+date_code,workbook).decode('cp949')
     names={compact(name).upper():href for name,href in re.findall(
         r'<x:Name>([^<]+)</x:Name>\s*<x:WorksheetSource HRef="([^"]+)"',sheet_info,re.I)}
     notice='notice-'+item['id']+'.html'
     sources=[(notice,item['url'])]
-    for alias,name in SHEETS.items():
+    sheets=SHEETS.copy()
+    if (year,number)>=(2026,20):
+        for alias,name in [(81,'TEAM SELECTIVE LIVE S A PACK'),(31,'PREFERRED TEAM LIVE B PACK')]:
+            if name in names:sheets[alias]=name
+    for alias,name in sheets.items():
         url=urljoin(workbook,names[name])
         if not re.fullmatch(re.escape(workbook[:-4])+r'\.files/sheet\d+\.htm',url):
             raise ValueError('확률표 시트 경로 확인 필요')

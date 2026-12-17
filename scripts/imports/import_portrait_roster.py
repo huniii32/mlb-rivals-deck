@@ -13,7 +13,7 @@ from import_skill_probabilities import Rows, POSITIONS
 from import_combination_roster import canonical_team, TEAMS, moment_rows, abbreviated, normalized
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SOURCE = 'https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261202/RV1202LD_1.htm'
+DEFAULT_SOURCE = 'https://futuremlb-fn.qpyou.cn/futuremlb/push/IndividualRates/261216/RV1216UD.htm'
 POOLS = {
     'Normal Scout': {'Season', 'Live'}, 'LIVE PACK': {'Live'}, 'SEASON PACK': {'Season'},
     'SIGNATURE PACK': {'Signature'}, 'PRIME PACK': {'Prime'}, 'IMPACT PACK': {'Impact'},
@@ -68,6 +68,22 @@ def read_cards(page, types, by_club):
         yield tuple(row[:3]), team
     if by_club and seen != TEAMS:
         raise ValueError('Team-selective sheet is incomplete')
+
+
+BULK_NOTICES = ['https://community.withhive.com/MLB9IRIVALS/ko/board/9/18867',
+                'https://community.withhive.com/MLB9IRIVALS/en/board/9/18868']
+
+
+def bulk_relievers(ko, en):
+    def players(page):
+        return [r[i:i+4] for r in parse_table(page) if len(r)==8 and r[2]==r[6]=='RP' for i in (0,4)]
+    local, english = players(ko), players(en)
+    if Counter(canonical_team(r[0]) for r in local) != Counter({t: 5 for t in TEAMS}):
+        raise ValueError('Expected five Bulk Relievers per club')
+    for left, right in zip(local, english, strict=True):
+        if left[0]!=right[0] or left[2:]!=right[2:] or not left[1] or not right[1]:
+            raise ValueError('Bulk Reliever team, position or OVR mismatch')
+        yield canonical_team(left[0]), left[1], right[1]
 
 
 def main():
@@ -145,6 +161,16 @@ def main():
     grade_sources['Moment'] = [sheets[theme_title], sheets[combo_title]]
     for p in moments:
         add('Moment',p['enName'],p['name'],[p['team']],theme=p['theme'])
+
+    # Achievement rewards are listed independently of the Combination draw pool.
+    if not any('BULK RELIEVER' in p['theme'].upper() or '벌크 릴리버' in p['theme'] for p in moments):
+        pages = []
+        for url in BULK_NOTICES:
+            with urlopen(url, timeout=35) as response:
+                pages.append(response.read().decode('utf-8'))
+        grade_sources['Moment'].extend(BULK_NOTICES)
+        for club, ko, en in bulk_relievers(*pages):
+            add('Moment',en,ko,[club],theme='벌크 릴리버',pos=['RP'])
 
     archive = json.loads((ROOT/'src/data/decks/combinationPlayers.json').read_text())
     supreme = [p for p in archive['players'] if p['grade']=='supreme']

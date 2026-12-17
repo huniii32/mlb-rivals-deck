@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Kind, SkillTables } from "../lib/engine";
 import { LOOKUP, fmtScore, skillScore, suggestSkills } from "../lib/engine";
 import { HOF19_SKILLS } from "../lib/hofSkills";
-import { NEW_SKILLS } from "../lib/skillUpdates";
+import { BULK_RELIEVER_SKILLS, NEW_SKILLS } from "../lib/skillUpdates";
 
 /** 스킬 입력 콤보박스: 포커스하면 전체 목록, 타이핑하면 오타 보정 검색 결과 */
 export function SkillInput({ kind, value, onChange, tables }: {
@@ -97,7 +97,7 @@ export function SkillSlot({ label, n, kind, value, tables, onChange, applied, ba
 }) {
   const sc = applied ? applied.score : value.trim() ? skillScore(kind, value, tables) : 0;
   const appliedName = applied?.name ?? value;
-  const detail = HOF19_SKILLS.find(s => s.kind === kind && s.name === appliedName) ?? NEW_SKILLS.find(s => s.kind === kind && s.name === appliedName);
+  const detail = HOF19_SKILLS.find(s => s.kind === kind && s.name === appliedName) ?? BULK_RELIEVER_SKILLS.find(s => s.kind === kind && s.name === appliedName) ?? NEW_SKILLS.find(s => s.kind === kind && s.name === appliedName);
   return (
     <div><label>
       <span className="sk-head"><SkillMark kind={kind} name={value} />{label}{n}

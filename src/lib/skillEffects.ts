@@ -1,9 +1,10 @@
+import { currentSkillName } from "./skillLabels";
 import type { Kind } from "./engine";
 import { WBC_SOURCE } from "./wbcSkills";
 
 export type EffectTarget = "본인" | "상대 투수" | "상대 타자" | "팀 타자" | "등판 중인 팀 투수";
 export type MatchRule = "always" | "country2" | "country4" | "leadoff" | "firstStarter" | "keystone" | "catcher" | "hitOrder"
-  | "relief" | "tieBehind" | "tieAhead" | "firstThreeOuts" | "velocity" | "firstThreeBatters"
+  | "relief" | "secondPitcher" | "tieBehind" | "tieAhead" | "firstThreeOuts" | "velocity" | "firstThreeBatters"
   | "starter" | "relieverRole" | "closer" | "topTwo" | "emptyBases" | "inZone" | "pull" | "opposite" | "bullpen" | "rankLive"
   | "leagueLive" | "runner" | "league" | "home" | "away" | "firstTwoPA" | "firstSevenBatters";
 export type MatchFormula = "specialDeck" | "maestro" | "contact2" | "frontLoadedPA" | { perAppearance: number } | { byInning: [number,number,number] } | { reliefStart: number } | { percent: number; basis: "stamina" | "runField" };
@@ -35,7 +36,7 @@ export function skillEffects(kind: Kind, label: string): Description | undefined
   const [, grade, rawName, variant] = parsed;
   const level = ["D", "C", "B", "A", "S0", "S1", "S2", "S3", "S4"].indexOf(grade === "S" ? "S0" : grade);
   if (level < 0) return;
-  const name = rawName.replace(/WORLD BASEBALL CLASSIC/i, "WBC").replace(/\s/g, "").toUpperCase();
+  const name = currentSkillName(rawName).replace(/WORLD BASEBALL CLASSIC/i, "WBC").replace(/\s/g, "").toUpperCase();
   const batter = kind === "batter";
   const enemy = batter ? "상대 투수" : "상대 타자";
   const own = (stats: string, change: number | string, when?: string, selected?: boolean, rule?: MatchRule, formula?: MatchFormula) => row("본인", stats, change, when, selected, rule, formula);
@@ -96,7 +97,7 @@ export function skillEffects(kind: Kind, label: string): Description | undefined
     }
     if (name === "승리공식") return describe(source(17590), own(pitch, base, rp, undefined, "relief"),
       opp(hit, [4,5,6,7,8,10,13][level], "중계 등판 후 동점 또는 리드", matchVariant(variant, /리드 O|동점·리드\)/, /리드 X|지고 있음/), "tieAhead"));
-    if (name === "레버리지릴리퍼") return describe(source(17590), opp(hit, base, rp, undefined, "relief"),
+    if (name === "레버리지릴리버") return describe(source(17590), opp(hit, base, rp, undefined, "relief"),
       opp("파워 정확 인내", [7,8,9,10,11,13,16][level], "중계 등판 후 첫 3아웃을 잡기 전", matchVariant(variant, /3아웃 O|3아웃 이전/, /3아웃 X|3아웃 이후/), "firstThreeOuts"));
   }
   if (level <= 7 && (name === "빌드업" || name === "오버페이스")) {
@@ -136,6 +137,9 @@ export function skillEffects(kind: Kind, label: string): Description | undefined
   switch (name) {
     case "파워피쳐": return batter ? undefined : describe(source(16259), own(pitch, 10),
       opp(hit, 10, "이 투수의 구속이 현재 상대 타자의 인내보다 높을 때", ox, "velocity"));
+    case "벌크릴리버": return batter ? undefined : describe(source(18867), opp(hit, 9),
+      own(pitch, 8, "동점 또는 열세", matchVariant(variant, /동점·열세/, /리드/), "tieBehind"),
+      own(pitch, 6, "팀의 두 번째 투수로 등판", ox, "secondPitcher"));
     case "릴리프앵커": return batter ? undefined : describe(source(15297), own(pitch + " 제구", 6),
       own(pitch, 8, "등판 후 첫 3타자", undefined, "firstThreeBatters"), opp(hit, 9, "동점 또는 리드", undefined, "tieAhead"));
     case "마에스트로": return batter ? undefined : describe(source(16393, 10), opp(all, 11),

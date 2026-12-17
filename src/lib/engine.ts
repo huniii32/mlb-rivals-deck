@@ -1,5 +1,6 @@
+import { currentSkillName } from "./skillLabels";
 import { HOF19_SKILLS, resolveHofSkill, handlebarTeamLevel } from "./hofSkills";
-import { NEW_SKILLS } from "./skillUpdates";
+import { BULK_RELIEVER_SKILLS, NEW_SKILLS } from "./skillUpdates";
 import { WBC_CLUB_BONUS, WBC_SKILLS, hasWbcClubBonus, resolveWbcSkill } from "./wbcSkills";
 import lookup from "../data/decks/lookup.json";
 import { flags as workbookFlags } from "../data/decks/deckrules.json";
@@ -23,7 +24,7 @@ interface Lookup {
 export const LOOKUP: Lookup = {
   ...lookup,
   batter: [...lookup.batter, ...HOF19_SKILLS.filter(s => s.kind === "batter"), ...WBC_SKILLS.filter(s => s.kind === "batter")],
-  pitcher: [...lookup.pitcher, ...HOF19_SKILLS.filter(s => s.kind === "pitcher"), ...WBC_SKILLS.filter(s => s.kind === "pitcher")],
+  pitcher: [...lookup.pitcher.map(s => ({ ...s, name: currentSkillName(s.name) })), ...BULK_RELIEVER_SKILLS, ...HOF19_SKILLS.filter(s => s.kind === "pitcher"), ...WBC_SKILLS.filter(s => s.kind === "pitcher")],
 };
 
 export interface Chem {
@@ -129,7 +130,7 @@ const normKey = (s: string): string => s.replace(/\s+/g, "");
 /** 카드가 시그니처 블랙 계열(시그니처 블랙/WBC/FA 전부 포함)인지 — 공백 무시 매칭 */
 export const isSigBlackCard = (card: string): boolean => normKey(card).includes("시그니처블랙");
 const normSkill = (s: string): string => s.replace(/\s+/g, "").toLowerCase();
-export const normalizeSkillKey = (s: string): string => s.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "").toLowerCase();
+export const normalizeSkillKey = (s: string): string => currentSkillName(s.normalize("NFKC").replace(/[\s\u200B-\u200D\uFEFF]/g, "")).toLowerCase();
 
 /** 구 스킬명 → 현행명. 저장된 덱·표에 옛 이름이 남아있으면 로드 시 치환. */
 const SKILL_RENAMES: Record<string, string> = {
@@ -143,7 +144,7 @@ const SKILL_RENAMES: Record<string, string> = {
 };
 
 export function migrateSkillName(kind: Kind, name: string): string {
-  return SKILL_RENAMES[`${kind}:${name}`] ?? name;
+  return SKILL_RENAMES[`${kind}:${name}`] ?? currentSkillName(name);
 }
 const stripBracket = (s: string): string => s.replace(/\[[^\]]*\]/g, "").replace(/\([^)]*\)/g, "");
 const stripParticle = (s: string): string =>
@@ -165,7 +166,7 @@ function lev(a: string, b: string): number {
 
 /** 스킬 후보 찾기: 정확 포함 → 조사 무시 토큰 매칭 → 오타 2자까지 허용 */
 export function suggestSkills(kind: Kind, query: string, tables: SkillTables, limit = 5): string[] {
-  const q = query.trim();
+  const q = currentSkillName(query.trim());
   if (!q) return [];
   const names = [
     ...tables.customs.filter((c) => c.kind === kind).map((c) => c.name),
@@ -358,7 +359,7 @@ export function calcPlayer(
 
   const skillDetails = p.skills.map((s, slot) => {
     // 현행 O/X·평균 이름과 이전 아웃별 이름에 같은 중계 전용 조건을 적용한다.
-    const relieverOnly = /^\[S[0-4]\](신속한처리|레버리지릴리퍼|승리공식|컴백플래그)\(/i.test(normalizeSkillKey(s));
+    const relieverOnly = /^\[S[0-4]\](신속한처리|레버리지릴리버|승리공식|컴백플래그)\(/i.test(normalizeSkillKey(s));
     if (p.kind === "pitcher" && relieverOnly && (!role || role === "closer")) {
       warnings.push(`${s}: 중계 투수 전용 효과 미적용`);
       return {name: s, score: 0, note: "중계 투수 전용 효과 미적용"};

@@ -20,7 +20,7 @@ for (let level = 0; level <= 2; level++) {
   const base = [4, 6, 9][level], early = [11, 13, 16][level];
   const win = [8, 10, 13][level], comeback = [6, 8, 11][level];
   for (const active of [false, true]) {
-    add("pitcher", `[S${level}] 레버리지 릴리퍼 (${active ? "3아웃 이전" : "3아웃 이후"})`,
+    add("pitcher", `[S${level}] 레버리지 릴리버 (${active ? "3아웃 이전" : "3아웃 이후"})`,
       base * bat + (active ? early * 2 : 0), `${base} × 2.4${active ? ` + ${early} × 2.0` : ""}`, SKILL_SOURCES.september, true);
     add("pitcher", `[S${level}] 승리 공식 (${active ? "동점·리드" : "지고 있음"})`,
       base * pitch + (active ? win * bat : 0), `${base} × 2.35${active ? ` + ${win} × 2.4` : ""}`, SKILL_SOURCES.september, true);
@@ -35,6 +35,20 @@ for (let level = 0; level <= 4; level++) {
     const value = Math.max(2, 14 + 2 * level - outs);
     add("pitcher", `[S${level}] 신속한 처리 (${outs}아웃 처리)`, value * pitch,
       `max(2, ${14 + 2 * level} − ${outs}) × 2.35`, SKILL_SOURCES.october, true);
+  }
+}
+// v4.09.00 모먼트. 두 조건은 서로 독립이며 팀의 두 번째 투수는 RP 슬롯 번호와 무관하다.
+export const BULK_RELIEVER_SKILLS: Entry[] = [];
+for (const behind of [false, true]) {
+  for (const second of [false, true]) {
+    const gain = (behind ? 8 : 0) + (second ? 6 : 0);
+    BULK_RELIEVER_SKILLS.push({
+      kind: "pitcher",
+      name: `[S0] 벌크 릴리버 (${behind ? "동점·열세" : "리드"}, 두 번째 투수 ${second ? "O" : "X"})`,
+      score: Math.round((9 * bat + gain * pitch) * 100) / 100,
+      formula: `상대 타자 감소 9 × 2.4 + 변화·구위 ${gain} × 2.35`,
+      source: "https://community.withhive.com/MLB9IRIVALS/ko/board/9/18867",
+    });
   }
 }
 export const NEW_SKILLS = entries;

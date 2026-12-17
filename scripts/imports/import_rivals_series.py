@@ -29,15 +29,38 @@ def build(cache, *, version='2026-11-19-live18', effective_at='2026-11-19T11:00:
  for row in rows(cache/'sheet025.htm'):
   if row and row[0] in POSITIONS:position=POSITIONS[row[0]]
   if row and row[0]=='Live':pos.setdefault(row[1],set()).add(position)
- s={r[1] for r in rows(cache/'sheet018.htm') if r and r[0]=='Live'}
- sa={r[1] for r in rows(cache/'sheet020.htm') if r and r[0]=='Live'}
+ def grade_counts(sheet):
+  return collections.Counter(r[1] for r in rows(cache/sheet) if r and r[0]=='Live')
+ s=grade_counts('sheet018.htm')
+ sa=grade_counts('sheet020.htm')
  for p in cards:
   if count[p['english']]==1:
    p['positions']=sorted(pos.get(p['english'],[]));p['grade']='S' if p['english'] in s else 'A' if p['english'] in sa else None
+ # The team S/A pack distinguishes identical abbreviated names across clubs.
+ # A mixed S/A group stays unknown unless every eligible row has the same grade.
+ if source_urls and any(name=='sheet081.htm' for name,_ in source_urls):
+  by_club=collections.Counter()
+  for row in rows(cache/'sheet081.htm'):
+   if row and row[0] in TEAMS+['LC','OAK','ARI']:team={'LC':'KC','OAK':'ATH','ARI':'AZ'}.get(row[0],row[0])
+   if row and row[0]=='Live':by_club[team,row[1]]+=1
+  totals=collections.Counter()
+  for (_,name),n in by_club.items():totals[name]+=n
+  if totals!=sa:raise ValueError('Team and general Live S/A packs disagree')
+  for p in cards:
+   name=p['english']
+   if count[name]>1 and seen[p['team']+':'+name]==1 and by_club[p['team'],name]==1:
+    if not s[name]:p['grade']='A'
+    elif s[name]==sa[name]:p['grade']='S'
+ if source_urls and any(name=='sheet031.htm' for name,_ in source_urls):
+  b=grade_counts('sheet031.htm')
+  for p in cards:
+   if count[p['english']]==1 and b[p['english']]==1 and not p['grade']:p['grade']='B'
  picks=[]
  for r in pick_rows if pick_rows is not None else rows(cache/'notice-18460.html','utf-8'):
   if len(r)==5 and r[0] in TEAMS and r[2]==str(year) and r[3] in POSITIONS.values() and r[4].isdigit():
    matches=[p for p in cards if p['team']==r[0] and (norm(r[1]).endswith(norm(p['name'])) or (len(norm(p['name']))>=2 and norm(r[1]).startswith(norm(p['name']))))]
+   if len(matches)>1:
+    matches=[p for p in matches if r[3] in pos.get(p['english'],set())]
    if len(matches)!=1:raise ValueError(('Rival Pick identity needs review',r,[p['name'] for p in matches]))
    p=matches[0];p['pick']=True;p['noticeName']=r[1];p['ovr']=int(r[4]);p['positions']=[r[3]]
    picks.append(p['id'])

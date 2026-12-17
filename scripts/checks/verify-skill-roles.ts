@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { blankPlayer, LINEUP, resizeBullpen, type Deck } from "../../src/lib/deck";
 import { BULLPEN_ROLES, bullpenRole } from "../../src/lib/bullpen";
-import { deckPlayerResults, skillScore } from "../../src/lib/engine";
+import { deckPlayerResults, skillScore, migrateSkillName, suggestSkills } from "../../src/lib/engine";
 import { NEW_SKILLS } from "../../src/lib/skillUpdates";
 const tables = { overrides: {}, customs: [] };
 let players = LINEUP.map(l => ({ ...blankPlayer(l.row, l.kind, l.pos, l.order), name: l.pos }));
@@ -19,6 +19,12 @@ const names = [
   "[s0] 신속한\u200b처리(중계,3아웃평균)",
   ...NEW_SKILLS.filter(s => s.rpOnly).map(s => s.name),
 ];
+const old = "[S0] 레버리지 릴리퍼 (중계, 첫 3아웃 O)";
+const renamed = "[S0] 레버리지 릴리버 (중계, 첫 3아웃 O)";
+assert.equal(migrateSkillName("pitcher",old),renamed);
+assert.equal(skillScore("pitcher",renamed,tables),31.6);
+assert.ok(suggestSkills("pitcher","레버리지 릴리퍼",tables).includes(renamed));
+names.push(renamed);
 let count = 0;
 for (const skill of names) {
   const deck: Deck = { id: "role", name: "역할 검증", updatedAt: 1, chem: {}, flags: {}, yearInputs: {},

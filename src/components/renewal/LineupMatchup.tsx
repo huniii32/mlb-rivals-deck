@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Kind, PlayerInput, PlayerResult } from "../../lib/engine";
-import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
+import { calculateMatchup, matchupSituation, type Situation, type ExtraStats } from "../../lib/lineupMatchup";
 import { effectSourceLabel } from "../../lib/skillEffects";
 import { statBar, partNames, type PartKey } from "../../lib/statChart";
 import { StatBars, chartScale, type EditorChartView } from "./StatBars";
@@ -24,7 +24,7 @@ export function LineupMatchup({players, results, back, editing}: {
   }
   const view = editing ? editorView : comparisonView;
   const [picked, setPicked] = useState<Partial<Record<Kind, number>>>({});
-  const [situation, setSituation] = useState(initialSituation);
+  const [overrides, setSituation] = useState<Partial<Situation>>({});
   const [additional, setAdditional] = useState<Record<number, ExtraStats[Kind]>>({});
   const roster = players.map((player, i) => ({player, result: results[i]})).filter(c => c.player.name.trim() || c.player.excelRow === editing?.excelRow);
   const choose = (kind: Kind) => {
@@ -33,6 +33,7 @@ export function LineupMatchup({players, results, back, editing}: {
     return options.find(c => c.player.excelRow === picked[kind]);
   };
   const batter = choose("batter"), pitcher = choose("pitcher");
+  const situation = matchupSituation(pitcher?.player, overrides);
   const extra = {batter: batter ? additional[batter.player.excelRow] ?? {} : {}, pitcher: pitcher ? additional[pitcher.player.excelRow] ?? {} : {}};
   const paired = Boolean(batter && pitcher);
   const missingRole = batter ? "pitcher" : "batter";
@@ -76,6 +77,12 @@ export function LineupMatchup({players, results, back, editing}: {
           <option value="rank">랭킹 대전</option><option value="league">리그 모드</option><option value="live">라이브 매치</option></select></label>}
         {match.controls.has("score") && <label>투수 팀 점수 상황<select value={situation.score} onChange={e=>change("score",e.target.value as Situation["score"])}>
           <option value="tie">동점</option><option value="ahead">리드</option><option value="behind">열세</option></select></label>}
+        {match.controls.has("secondPitcher") && <>
+          <label>투수 등판 순서<select value={situation.secondPitcher ? "second" : "other"} onChange={e=>change("secondPitcher",e.target.value==="second")}>
+            <option value="other">그 외 순서</option><option value="second">팀의 두 번째 투수</option></select></label>
+          <small>대결 설정은 그래프에만 반영됩니다. 덱 점수는 스킬에서 선택한 조건을 따릅니다.</small>
+          <button type="button" onClick={()=>setSituation(({score,secondPitcher,...rest})=>rest)}>스킬 선택 조건으로 복귀</button>
+        </>}
         {match.controls.has("batterHome") && <label>홈 팀<select value={situation.batterHome ? "batter" : "pitcher"} onChange={e=>change("batterHome",e.target.value==="batter")}>
           <option value="batter">타자 팀</option><option value="pitcher">투수 팀</option></select></label>}
         {match.controls.has("zone") && <label>타격한 공<select value={situation.zone ?? ""} onChange={e=>change("zone", e.target.value as Situation["zone"] || undefined)}>

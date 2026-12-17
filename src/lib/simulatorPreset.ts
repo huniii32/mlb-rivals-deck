@@ -1,10 +1,11 @@
+import { currentSkillName } from "./skillLabels";
 import {normalizeSkillKey,type PlayerInput,type SkillTables} from './engine';
 import {availableSkills,canLockFirst,momentSkills,skillId,slotCount,TICKETS,POSITIONS,type SimSettings,type DrawSkill,type Board,type SimCard,type SimPosition,type Level} from './skillSimulator';
 import {createScoreEvaluator,type ScoreChoices} from './simulatorScore';
 import {resolveHofSkill} from './hofSkills';
 import {resolveWbcSkill} from './wbcSkills';
 export interface SkillPreset {settings:SimSettings;board:Board;locked:DrawSkill|null;choices:ScoreChoices;message:string}
-const nameKey=(name:string)=>name.replace(/^\[[^\]]+\]\s*/,'').split('(')[0].replace(/\s/g,'').toLowerCase().replace(/^worldbaseballclassic/,'wbc').replace(/^파워피처$/,'파워피쳐');
+const nameKey=(name:string)=>currentSkillName(name).replace(/^\[[^\]]+\]\s*/,'').split('(')[0].replace(/\s/g,'').toLowerCase().replace(/^worldbaseballclassic/,'wbc').replace(/^파워피처$/,'파워피쳐');
 export function presetSkills(settings:SimSettings){
   const all=new Map<string,ReturnType<typeof availableSkills>[number]>();
   for(const ticket of Object.keys(TICKETS) as (keyof typeof TICKETS)[])for(const s of availableSkills({...settings,ticket}))all.set(skillId(s),s);

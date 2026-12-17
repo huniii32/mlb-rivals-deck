@@ -111,7 +111,24 @@ console.log('20차 예상 카드 대조, AZ 동률 시나리오, 19/4/5 탐색 P
 
 import {pickPages} from '../../src/lib/rivalPickRounds';
 const official18={round:18,effectiveAt:'2026-11-19T11:00:00+09:00',version:'2026-11-19-live18'};
-const official20={round:20,effectiveAt:'2026-12-03T11:00:00+09:00',version:'2026-12-03-live20'};
+import live20 from '../../src/data/rivals-series/rival-rounds/2026-12-17-live20.json';
+import releases from '../../src/data/rivals-series/rivalPickRounds.json';
+const official20=releases.find(r=>r.version===live20.version)!;
+assert.equal(official20.effectiveAt,'2026-12-17T11:00:00+09:00');
+const picks20=live20.players.filter(p=>p.pick);
+for(const team of teams) assert.equal(picks20.filter(p=>p.team===team).length,2);
+assert.equal(picks20.filter(p=>p.positions.includes('SP')).length,30);
+assert.deepEqual(['S','A','B'].map(g=>picks20.filter(p=>p.grade===g).length),[44,15,1]);
+for (const [name,english] of [['조던 워커','J. Walker'],['타지 브래들리','T. Bradley'],['닉 곤잘레스','N. Gonzales']]) {
+ assert.equal(picks20.find(p=>p.noticeName===name)?.english,english+"'26");
+}
+const currentOptions={starters:5 as const,closers:2 as const,preferredTeams:[],nonLiveCount:6,seed:19};
+const exact20=findCandidates(currentOptions,160,live20.players);
+assert.equal(exact20.length,3);
+for (const lineup of exact20) {
+ assert.ok(validateLineup(lineup,currentOptions,live20.players));
+ assert.equal(calculateBuffs(summarize(lineup)).match,'exact');
+}
 const rolloverTime=Date.parse(official20.effectiveAt);
 assert.ok(pickPages([official18],rolloverTime).pages[1].forecast);
 const before=pickPages([official20,official18],rolloverTime-1);

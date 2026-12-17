@@ -67,6 +67,19 @@ class Notices(unittest.TestCase):
             with self.assertRaises(ValueError):
                 update_release(fetch,body(content+table(rows[:-1])+link),*args)
 
+            # The Dec 17 notice linked the Dec 16 workbook and a separate older one.
+            next_day = content.replace('12/3', '12/4')
+            current = link.replace('개별 확률','이번 업데이트 이후 개별 확률')
+            old = link.replace('개별 확률','이전 개별 확률').replace('261203','261119')
+            fetch.get.side_effect=lambda key,url: raw[key.replace('261204','261203')].encode('cp949')
+            meta,snapshot=update_release(fetch,body(next_day+table(rows)+old+current),*args)
+            self.assertEqual(meta['effectiveAt'],'2026-12-04T11:00:00+09:00')
+            self.assertIn('/261203/',snapshot['sources'][1]['url'])
+            with self.assertRaises(ValueError):
+                update_release(fetch,body(next_day+table(rows)+link),*args)
+            with self.assertRaises(ValueError):
+                update_release(fetch,body(next_day+table(rows)+current.replace('이후','이전')),*args)
+
     def test_skill_source(self):
         item={**self.item,'board':11}
         root=body('<p>신규 스킬 추가</p>'+table([['스킬명','효과'],['키스톤','수비 +9']]))

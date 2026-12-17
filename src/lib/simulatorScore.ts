@@ -54,7 +54,7 @@ export function createScoreEvaluator(settings: SimSettings, tables: SkillTables,
   for (const skill of pool) {
     const key = skillId(skill);
     // Mirror calcPlayer's ranked reliever-only handling, rather than applying RP scores to SP/CP.
-    const relieverOnly = kind === "pitcher" && settings.position !== "RP" && /^(신속한처리|레버리지릴리퍼|승리공식|컴백플래그)$/.test(baseName(skill.name));
+    const relieverOnly = kind === "pitcher" && settings.position !== "RP" && /^(신속한처리|레버리지릴리버|승리공식|컴백플래그)$/.test(baseName(skill.name));
     const entries = relieverOnly ? [{ name: "중계 투수 전용 효과 미적용", score: 0 }] : [...(index.get(baseName(skill.name)) ?? [])].sort((a,b) => a.score-b.score || a.name.localeCompare(b.name,"ko"));
     options.set(key, entries);
     const chosen = entries.find(e => e.name === choices[key]) ?? entries[0];

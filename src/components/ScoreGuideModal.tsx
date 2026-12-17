@@ -124,13 +124,13 @@ export function ScoreGuideModal({ close }: { close: () => void }) {
             <div className="score-tile"><h4>투수 능력치 가중치</h4><div className="score-coefficients"><span>변화 <b>1.15</b></span><span>구위 <b>1.2</b></span></div><p className="score-caption">두 능력치가 각각 1 변하면 → 2.35점</p></div>
           </div>
           <div className="score-example">
-            <div className="score-example-head"><div><span className="score-label">조건을 바꿔 보세요</span><h4>레버리지 릴리퍼 · S (표에서는 S0)</h4></div>
+            <div className="score-example-head"><div><span className="score-label">조건을 바꿔 보세요</span><h4>레버리지 릴리버 · S (표에서는 S0)</h4></div>
               <div className="score-toggle" role="group" aria-label="첫 3아웃 조건">
                 <button aria-pressed={condition} onClick={() => setCondition(true)}>첫 3아웃 O</button>
                 <button aria-pressed={!condition} onClick={() => setCondition(false)}>첫 3아웃 X</button>
               </div>
             </div>
-            <div className="score-example-sum"><span>기본 효과<b>4 × 2.4 = {leverageBase.toFixed(2)}</b></span><i aria-hidden="true">+</i><span>조건부 효과<b>{condition ? "11 × 2.0 = 22.00" : "미충족 = 0.00"}</b></span><i aria-hidden="true">=</i><output aria-live="polite" aria-label="레버리지 릴리퍼 예시 점수">{(leverageBase + leverageExtra).toFixed(2)}<small>점</small></output></div>
+            <div className="score-example-sum"><span>기본 효과<b>4 × 2.4 = {leverageBase.toFixed(2)}</b></span><i aria-hidden="true">+</i><span>조건부 효과<b>{condition ? "11 × 2.0 = 22.00" : "미충족 = 0.00"}</b></span><i aria-hidden="true">=</i><output aria-live="polite" aria-label="레버리지 릴리버 예시 점수">{(leverageBase + leverageExtra).toFixed(2)}<small>점</small></output></div>
             <p className="score-caption">O: 처리한 아웃 0~2개 / X: 3개 이상. 추가 효과의 인내는 평가에서 제외해 파워·정확 가중치 2.0만 사용합니다.</p>
           </div>
           <Formula label="선수에게 더할 스킬 점수" emphasis>스킬 1 + 스킬 2 + 스킬 3 + 스킬 4<small>4번째 스킬은 있을 때만 합산</small></Formula>
@@ -139,7 +139,7 @@ export function ScoreGuideModal({ close }: { close: () => void }) {
             <p>첫 세 아웃을 연속 처리하는 세 타석에 같은 비중을 둔 평가값입니다. 실제 경기 전체의 통계 평균은 아닙니다.</p>
             <Formula label="기존 스킬 검산 예시 · 키플레이어 S">타자: 6 × 2.4 = <strong>14.40점</strong><br />투수: 6 × 2.35 = <strong>14.10점</strong></Formula>
             <p>리그·라이브 매치 전용 추가 효과는 제외합니다. 기존 스킬은 저장된 점수표를 사용하며, 모든 항목을 공식 효과로 다시 검산한 것은 아닙니다.</p>
-            <p>신속한 처리·레버리지 릴리퍼·승리 공식·컴백 플래그는 승리조·추격조·롱릴리프에만 적용합니다. 선발·마무리에 배치하면 0점입니다.</p>
+            <p>신속한 처리·레버리지 릴리버·승리 공식·컴백 플래그는 승리조·추격조·롱릴리프에만 적용합니다. 선발·마무리에 배치하면 0점입니다.</p>
             <p>컴백 플래그는 중계 등판·동점/열세 조건에서 공격 시 팀 타자 전체의 파워·정확을 S/S1 +3, S2 +4 올리는 효과가 있습니다. 이 조건부 팀 효과는 상시 덱 점수에 가산하지 않습니다. 투수 개인 스킬 점수는 선택한 O/X 조건에 따라 유지합니다.</p>
             <p>점수표에 없는 스킬은 제외하고 임시 점수와 경고를 표시합니다. 스킬의 O/X는 사용자가 선택하며 자동 판정하지 않습니다.</p>
           </details>

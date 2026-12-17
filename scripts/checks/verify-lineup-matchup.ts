@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { blankPlayer, DEFAULT_CHEM } from "../../src/lib/deck";
 import { deckPlayerResults, type PlayerInput } from "../../src/lib/engine";
-import { calculateMatchup, initialSituation, type Situation, type ExtraStats } from "../../src/lib/lineupMatchup";
+import { calculateMatchup, matchupSituation, initialSituation, type Situation, type ExtraStats } from "../../src/lib/lineupMatchup";
 
 const batter = blankPlayer(11, "batter", "C", 1);
 const pitcher = blankPlayer(22, "pitcher", "SP1", "");
@@ -70,3 +70,23 @@ assert.ok(ruth({}).totals.pitcher.every(row => row.base === undefined));
 batter.skills = ["[S1] 빌드업","","",""];
 assert.equal(ruth({appearance:5}).totals.batter[0].own,10);
 assert.equal(ruth({appearance:8}).totals.batter[0].own,0);
+
+import { BULK_RELIEVER_SKILLS } from "../../src/lib/skillUpdates";
+import { createScoreEvaluator } from "../../src/lib/simulatorScore";
+import { presetFromPlayer } from "../../src/lib/simulatorPreset";
+import { skillScore } from "../../src/lib/engine";
+const tables={overrides:{},customs:[]};
+batter.skills=["","","",""];
+assert.deepEqual(BULK_RELIEVER_SKILLS.map(s=>s.score),[21.6,35.7,40.4,54.5]);
+for(const [i,skill] of BULK_RELIEVER_SKILLS.entries()) {
+ const player: PlayerInput={...rp,card:"모먼트",skills:[skill.name,"","",""]};
+ const preset=presetFromPlayer(player,tables,"superior",[player]);
+ assert.equal(preset.settings.momentSkill,"벌크 릴리버");
+ assert.equal(skillScore("pitcher",skill.name,tables),skill.score);
+ assert.equal(createScoreEvaluator(preset.settings,tables,preset.choices).evaluate(preset.board[0]).score,skill.score);
+ const graph=run(matchupSituation(player,{}),undefined,player);
+ assert.deepEqual(graph.totals.batter.slice(0,3).map(stat=>stat.opponent),[-9,-9,-9]);
+ const gain=[0,6,8,14][i];
+ assert.deepEqual(graph.totals.pitcher.slice(0,2).map(stat=>stat.own),[gain,gain]);
+ assert.equal(run({score:"behind",secondPitcher:true},undefined,player).totals.pitcher[0].own,14);
+}
