@@ -25,6 +25,25 @@ def dump(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':'))+'\n'
 
 
+def listing_records(entries, board, known):
+    """Hive can return local wall times without a zone. Compare with saved KST posts."""
+    items = [record(raw, board) for raw in entries]
+    if any(not item['id'].isdigit() or not item['published_at'] for item in items):
+        raise ValueError('공지 식별 정보 누락')
+    offsets = {
+        item['id']: datetime.fromisoformat(known[item['id']]['date'])
+                    - datetime.fromisoformat(item['published_at'])
+        for item in items if item['id'] in known
+    }
+    # Only shift a page when independent posts agree on a whole-hour difference.
+    if len(offsets) >= 3 and len(set(offsets.values())) == 1:
+        delta = next(iter(offsets.values()))
+        if timedelta() < delta <= timedelta(hours=21) and not delta % timedelta(hours=1):
+            for item in items:
+                item['published_at'] = (datetime.fromisoformat(item['published_at']) + delta).isoformat(' ')
+    return items
+
+
 def update_release(fetch, article, item, match, cache):
     blocks = list(content_blocks(article))
     section = next((i for i,b in enumerate(blocks) if b.tag != 'table' and PICK.search(compact(b.text())) and not re.search(r'변경되지|변경\s*없',b.text())), None)
@@ -136,7 +155,9 @@ def process(fetch,cache,item,rounds,skills,outputs):
 
 def main():
     old=json.loads((DATA/'news/notices.json').read_text())
-    existing={n['url']:n for n in old['notices']}
+    # A post moved between boards keeps its ID but gets a new URL.
+    known={n['url'].rsplit('/', 1)[-1]:n for n in old['notices']}
+    existing=known.copy()
     rounds=json.loads((DATA/'rivals-series/rivalPickRounds.json').read_text())
     skill_path=DATA/'skills/officialSkillChanges.json'
     skills={x['url']:x for x in json.loads(skill_path.read_text())}
@@ -156,17 +177,22 @@ def main():
                 entries=listing['list']['list']
                 if not entries or any(str(raw['board_idx'])!=str(board) for raw in entries):
                     raise ValueError(f'게시판 {board} 목록 형식 확인 필요')
-                for raw in entries:
-                    item=record(raw,board)
+                items=listing_records(entries, board, known)
+                for item in items:
                     url,title,date=item['url'],item['title'],item['published_at']
-                    if not str(item['id']).isdigit() or not date: raise ValueError('공지 식별 정보 누락')
-                    existing[url]={'title':title,'date':date,'url':url,'lang':'/ko/'}
+                    previous=existing.get(item['id'])
+                    if previous and previous['url'] != url:
+                        jobs.pop(previous['url'], None)
+                        prior_skill=skills.pop(previous['url'], None)
+                        if prior_skill:
+                            skills[url]={**prior_skill,'url':url,'title':title,'date':date}
+                    existing[item['id']]={'title':title,'date':date,'url':url,'lang':'/ko/'}
                     match=ROUND.search(title) if board==10 else None
                     if board not in [9,11] and not match: continue
                     if match and (int(match[1]),int(match[2]))<(2026,18): continue
-                    if date[:10]<cutoff and not (page==1 and raw is entries[0]): continue
+                    if date[:10]<cutoff and not (page==1 and item is items[0]): continue
                     jobs[url]={key:item[key] for key in ('id','board','title','published_at','url')}
-                if min(str(r['regdate'])[:10] for r in entries)<=cutoff or page>=int(listing['paging']['last']): break
+                if min(i['published_at'][:10] for i in items)<=cutoff or page>=int(listing['paging']['last']): break
                 page+=1
         for url,item in jobs.items():
             try:
