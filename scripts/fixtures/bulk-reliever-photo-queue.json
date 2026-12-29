@@ -1,0 +1,188 @@
+[
+  {
+    "card": "42b605303d139e09",
+    "team": "ATH",
+    "subject": "Sean Newcomb",
+    "club": "Athletics"
+  },
+  {
+    "card": "e1c341a864843faa",
+    "team": "ATL",
+    "subject": "Dylan Dodd",
+    "club": "Braves"
+  },
+  {
+    "card": "b0eb86702328f9ec",
+    "team": "BAL",
+    "subject": "Mark Hendrickson",
+    "club": "Orioles"
+  },
+  {
+    "card": "642eb248ed735988",
+    "team": "BOS",
+    "subject": "Brennan Bernardino",
+    "club": "Red Sox"
+  },
+  {
+    "card": "ce2d51b0249e0526",
+    "team": "BOS",
+    "subject": "Craig Breslow",
+    "club": "Red Sox"
+  },
+  {
+    "card": "494b065b2baada83",
+    "team": "BOS",
+    "subject": "Jovani Moran",
+    "club": "Red Sox"
+  },
+  {
+    "card": "16174fc3b89007d2",
+    "team": "CIN",
+    "subject": "Brent Suter",
+    "club": "Reds"
+  },
+  {
+    "card": "860a6204f840e7d1",
+    "team": "COL",
+    "subject": "Angel Chivilli",
+    "club": "Rockies"
+  },
+  {
+    "card": "d86a553be04095bc",
+    "team": "COL",
+    "subject": "Brent Suter",
+    "club": "Rockies"
+  },
+  {
+    "card": "df2789dc4a00b8e8",
+    "team": "CWS",
+    "subject": "Brandon Eisert",
+    "club": "White Sox"
+  },
+  {
+    "card": "096f363c7606bbd9",
+    "team": "CWS",
+    "subject": "Mike Vasil",
+    "club": "White Sox"
+  },
+  {
+    "card": "eba4b18f9345f45d",
+    "team": "CWS",
+    "subject": "Trevor Richards",
+    "club": "White Sox"
+  },
+  {
+    "card": "e4ddc33182140105",
+    "team": "DET",
+    "subject": "Jason Grilli",
+    "club": "Tigers"
+  },
+  {
+    "card": "537fc1b063dce0a7",
+    "team": "KC",
+    "subject": "Chien-Ming Wang",
+    "club": "Royals"
+  },
+  {
+    "card": "ee87108062c30203",
+    "team": "LAA",
+    "subject": "José Fermin",
+    "club": "Angels"
+  },
+  {
+    "card": "51dd2e2c65509a4b",
+    "team": "LAD",
+    "subject": "Anthony Banda",
+    "club": "Dodgers"
+  },
+  {
+    "card": "946e179c003d6961",
+    "team": "LAD",
+    "subject": "Jack Dreyer",
+    "club": "Dodgers"
+  },
+  {
+    "card": "1f8a85566144235f",
+    "team": "MIA",
+    "subject": "Cade Gibson",
+    "club": "Marlins"
+  },
+  {
+    "card": "c0a2c0260809257d",
+    "team": "MIL",
+    "subject": "Grant Anderson",
+    "club": "Brewers"
+  },
+  {
+    "card": "27209995668f8f63",
+    "team": "MIN",
+    "subject": "Addison Reed",
+    "club": "Twins"
+  },
+  {
+    "card": "81daf53a1f61fa51",
+    "team": "MIN",
+    "subject": "Alex Burnett",
+    "club": "Twins"
+  },
+  {
+    "card": "fd6d747d9a3fe97b",
+    "team": "NYM",
+    "subject": "Austin Warren",
+    "club": "Mets"
+  },
+  {
+    "card": "ca67a21a5352d400",
+    "team": "NYY",
+    "subject": "Tim Hill",
+    "club": "Yankees"
+  },
+  {
+    "card": "7f50164d4b11b9ff",
+    "team": "PHI",
+    "subject": "Tanner Banks",
+    "club": "Phillies"
+  },
+  {
+    "card": "f156d49aff5a2f79",
+    "team": "PHI",
+    "subject": "Tug McGraw",
+    "club": "Phillies"
+  },
+  {
+    "card": "90d6301ade259a77",
+    "team": "PIT",
+    "subject": "Jesse Chavez",
+    "club": "Pirates"
+  },
+  {
+    "card": "42acbf75e4284251",
+    "team": "SEA",
+    "subject": "Trent Thornton",
+    "club": "Mariners"
+  },
+  {
+    "card": "eeeca454a3889c68",
+    "team": "SF",
+    "subject": "JT Brubaker",
+    "club": "Giants"
+  },
+  {
+    "card": "17df8a2c26f86708",
+    "team": "SF",
+    "subject": "Taylor Rogers",
+    "club": "Giants"
+  },
+  {
+    "card": "27425e5ce222a2e5",
+    "team": "TB",
+    "subject": "Ian Seymour",
+    "club": "Rays"
+  },
+  {
+    "card": "1071e3e0c86591bf",
+    "team": "TEX",
+    "subject": "Darren Oliver",
+    "club": "Rangers"
+  }
+]
