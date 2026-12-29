@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import {existsSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import entries from "../../src/data/portraits/portraitIndex.json";
 import {ambiguousPortraitChoices, displayPortraitEntry, searchPortraits, portraitEntry} from "../../src/lib/portraitCatalog";
 import {blankPlayer} from "../../src/lib/deck";
 import {lineupPlayerName, playerPortrait, portraitLookupTeam, unresolvedChoices, withCatalogName} from "../../src/lib/playerPortraits";
 import {portraitGrades} from "../../src/lib/portraitGrades";
+import {portraitKey} from "../../src/lib/portraitIdentity";
 import {gradeTheme} from "../../src/components/card/theme";
 
 const subjects = new Set<string>();
@@ -184,3 +185,32 @@ for (const card of ["명예의 전당", "시그니처"]) {
 }
 assert.equal(lineupPlayerName("애런 저지", "Aaron Judge", "시그니처", "NYY"), "A. 저지");
 assert.equal(lineupPlayerName("이름 확인 중", "", "시그니처", "NYY"), "이름 확인 중");
+
+// Bulk Reliever cards use official full Korean names, even when the artwork
+// index lists only initials. Verify both saved RP slots and player search.
+type RosterCard = {ko:string; en:string; teams:string[]; theme?:string};
+const roster: {cards:RosterCard[]} = JSON.parse(readFileSync("src/data/portraits/portraitRoster.json", "utf8"));
+const bulkCards = roster.cards.filter(card => card.theme === "벌크 릴리버");
+assert.equal(bulkCards.length, 150);
+let matchedBulk = 0;
+for (const {ko, en, teams: [team]} of bulkCards) {
+  const expected = entries.filter(p => p.team === team && portraitKey(p.names[1]) === portraitKey(en));
+  const actual = playerPortrait(ko, "", "모먼트", team, "", "", "RP2");
+  const label = team + " " + ko;
+  if (!expected.length) {
+    // The same player may have artwork only in another uniform.
+    assert.equal(actual, undefined, label);
+    continue;
+  }
+  assert.equal(expected.length, 1, label);
+  const {file} = expected[0];
+  assert.equal(actual?.file, file, label);
+  assert.equal(portraitEntry("Moment", team, ko, en)?.file, file, label);
+  assert.ok(searchPortraits("모먼트", ko, team, "RP2").some(p => p.file === file), label);
+  const restored = withCatalogName({...momentSlot, name:ko, team});
+  assert.equal(restored.team, team, label);
+  assert.equal(portraitKey(restored.enName ?? ""), portraitKey(en), label);
+  matchedBulk++;
+}
+assert.ok(matchedBulk >= 119, "기존 벌크 릴리버 미페 유지");
+console.log("벌크 릴리버 한글 매칭", matchedBulk, "/", bulkCards.length);
